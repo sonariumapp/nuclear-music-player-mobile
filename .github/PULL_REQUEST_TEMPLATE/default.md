@@ -1,3 +1,8 @@
-**Pull requests are not accepted on this repository and will be closed.**
+## Summary
 
-Read the [contribution guidelines](https://docs.nuclearplayer.com/nuclear/development/contributing) first. For translations, use [Crowdin](https://crowdin.com/project/nuclear).
+Describe what this PR changes.
+
+## Testing
+
+- [ ] Tested on Android
+- [ ] Not tested (explain why)
