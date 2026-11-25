@@ -25,7 +25,6 @@ import {
   Toaster,
 } from '@nuclearplayer/ui';
 
-import { ConnectedPlayerBar } from '../components/ConnectedPlayerBar';
 import {
   ConnectedQueuePanel,
   QueueHeaderActions,
@@ -35,7 +34,6 @@ import { ConnectedStreamVerification } from '../components/ConnectedStreamVerifi
 import { ConnectedTitleBar } from '../components/ConnectedTitleBar';
 import { ConnectedTopBar } from '../components/ConnectedTopBar';
 import { CustomViewSidebarEntries } from '../components/CustomViewSidebarEntries';
-import { DesktopEnhancementsShell } from '../components/DesktopEnhancementsShell';
 import { DevTools } from '../components/DevTools';
 import { FlatpakWarningBanner } from '../components/FlatpakWarningBanner';
 import { MobileAndroidShell } from '../components/MobileAndroidShell';
@@ -246,14 +244,7 @@ const RootComponent = () => {
         </PlayerWorkspace>
       </SoundProvider>
 
-      {isMobileEnv() ? (
-        <MobileAndroidShell />
-      ) : (
-        <>
-          <DesktopEnhancementsShell />
-          <ConnectedPlayerBar />
-        </>
-      )}
+      <MobileAndroidShell />
       <Toaster />
       <ConnectedSettingsModal />
       <DevTools />
