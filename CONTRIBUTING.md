@@ -1,27 +1,31 @@
-# Contributing to Nuclear Music Player Mobile
+# contributing
 
-Thanks for your interest in contributing.
+want to help? cool.
 
-## Ground rules
+## what we care about
 
-- Keep it mobile-first and lightweight.
-- Prefer simple, maintainable changes over extra features.
-- Preserve FOSS values and give credit to Nuclear and nuclear-mobile/upstream contributors.
-- Be respectful - see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+- keep it mobile-first
+- keep it fast and light
+- no useless bloat
+- make it feel native on phones
+- keep it FOSS and give proper credits
 
-## Development
+## setup
 
 ```bash
 pnpm install
 pnpm --filter @nuclearplayer/player tauri android dev
 ```
 
-## Pull requests
+you'll need node, pnpm, rust, android sdk/ndk, and java set up.
 
-- Keep PRs focused and explain the user-facing change.
-- Test on Android when possible.
-- Avoid committing secrets, generated artifacts, or unrelated formatting churn.
+## pull requests
 
-## License
+- keep PRs small and focused
+- explain what you changed and why
+- test on android if you can
+- don't commit secrets or random generated junk
 
-By contributing, you agree that your contributions will be licensed under the repository's license.
+## code of conduct
+
+be normal, be respectful. see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
