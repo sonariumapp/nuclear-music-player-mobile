@@ -1,9 +1,7 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
 import {
-  Bookmark,
   Check,
   ChevronDown,
-  Dices,
   Disc,
   Download,
   FolderDown,
@@ -43,8 +41,6 @@ import { useQueue } from '../hooks/useQueue';
 import { useStreamVerification } from '../hooks/useStreamVerification';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { haptic } from '../services/androidMediaBridge';
-import { spinForgottenGem } from '../services/endlessRadio';
-import { useKaraokeAiStore } from '../services/karaokeAi';
 import {
   isAiInstrumentalUrl,
   shuffleRemainingQueue,
@@ -117,8 +113,6 @@ export const MobileAndroidShell: FC = () => {
   const clearQueue = useQueueStore((s) => s.clearQueue);
 
   const { src, status, seek: position, duration } = useSoundStore();
-  const { stage: karaokeAiStage, percent: karaokeAiPercent } =
-    useKaraokeAiStore();
   const isPlaying = status === 'playing';
 
   const [shuffleEnabled, setShuffleEnabled] =
@@ -146,34 +140,18 @@ export const MobileAndroidShell: FC = () => {
     sleepEndAt,
     oledBlackMode,
     sponsorBlockEnabled,
-    preResolveEnabled,
     playbackSpeed,
-    preservePitch,
     dominantColor,
     syncedLyrics,
     plainLyrics,
     lyricsLoading,
-    preResolvedIds,
-    loopA,
-    loopB,
-    trackBookmarks,
-    visualizerEnabled,
     floatingLyricsEnabled,
-    karaokeEnabled,
-    karaokeMode,
     setNowPlayingOpen,
     setNowPlayingTab,
     cycleSleepTimer,
     setOledBlackMode,
     setFloatingLyricsEnabled,
     setSponsorBlockEnabled,
-    setPreResolveEnabled,
-    setLoopA,
-    setLoopB,
-    clearLoop,
-    setTrackBookmark,
-    setKaraokeEnabled,
-    setKaraokeMode,
   } = useMobileEnhancementsStore();
 
   const wrappedStats = useWrappedStatsStore();
@@ -238,13 +216,6 @@ export const MobileAndroidShell: FC = () => {
   const isTrackDownloaded = Boolean(dlKey && downloadedItems[dlKey]);
   const isTrackDownloading = Boolean(dlKey && downloadingKeys[dlKey]);
   const isTrackFavorite = track ? trackActions.isFavorite(track) : false;
-
-  const nextItem = queueItems[currentIndex + 1];
-  const isNextPreResolved = Boolean(
-    nextItem &&
-    (preResolvedIds[nextItem.id] ||
-      downloadedItems[getTrackDownloadKey(nextItem.track)]),
-  );
 
   const handleToggleShuffle = () => {
     haptic('light');
@@ -504,54 +475,54 @@ export const MobileAndroidShell: FC = () => {
         )}
         {/* Live PC Remote Control Bar (shows when PC is playing & phone is idle) */}
         {remoteState?.isPlaying && !isPlaying && (
-          <div className="border-border/50 flex items-center justify-between gap-2 border-b bg-emerald-500/15 px-3 py-1.5 text-xs">
+          <div className="border-border/40 flex items-center justify-between gap-2 border-b bg-emerald-500/10 px-4 py-2 text-xs">
             <div className="min-w-0 flex-1">
-              <MarqueeText className="font-extrabold text-emerald-300">
+              <MarqueeText className="font-semibold text-emerald-300">
                 {`💻 ${remoteState.deviceName}: ${remoteState.title || 'Playing'}`}
               </MarqueeText>
               {remoteState.artist && (
-                <div className="truncate text-[10px] opacity-75">
+                <div className="truncate text-[11px] opacity-70">
                   {remoteState.artist}
                 </div>
               )}
             </div>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 onClick={() => {
                   haptic('light');
                   void sendRemoteControl('previous');
                 }}
-                className="flex size-7 items-center justify-center rounded-full bg-black/25 active:scale-90"
+                className="flex size-8 items-center justify-center rounded-full bg-white/10 active:scale-95"
                 aria-label="PC Previous"
               >
-                <SkipBack size={13} />
+                <SkipBack size={14} />
               </button>
               <button
                 onClick={() => {
                   haptic('medium');
                   void sendRemoteControl('toggle');
                 }}
-                className="flex size-7 items-center justify-center rounded-full bg-emerald-500 text-black active:scale-90"
+                className="flex size-8 items-center justify-center rounded-full bg-emerald-500 text-black active:scale-95"
                 aria-label="PC Play/Pause"
               >
-                <Pause size={13} />
+                <Pause size={14} />
               </button>
               <button
                 onClick={() => {
                   haptic('light');
                   void sendRemoteControl('next');
                 }}
-                className="flex size-7 items-center justify-center rounded-full bg-black/25 active:scale-90"
+                className="flex size-8 items-center justify-center rounded-full bg-white/10 active:scale-95"
                 aria-label="PC Next"
               >
-                <SkipForward size={13} />
+                <SkipForward size={14} />
               </button>
               <button
                 onClick={() => {
                   haptic('medium');
                   void pullHandoffFromPeer(false);
                 }}
-                className="rounded-full bg-white/15 px-2 py-1 text-[10px] font-bold active:scale-95"
+                className="rounded-full bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold active:scale-95"
               >
                 Here
               </button>
@@ -561,11 +532,8 @@ export const MobileAndroidShell: FC = () => {
         <LiveLyricTicker variant="mobile" />
         {track && (
           <div
-            className="relative flex cursor-pointer items-center gap-2.5 px-3 py-2 select-none"
+            className="relative flex cursor-pointer items-center gap-3 px-4 py-2.5 select-none"
             style={{
-              backgroundImage: oledBlackMode
-                ? `linear-gradient(90deg, rgba(0,0,0,0.95), ${dominantColor}28)`
-                : `linear-gradient(90deg, var(--muted), ${dominantColor}33)`,
               backgroundColor: oledBlackMode ? '#000000' : 'var(--muted)',
             }}
             onTouchStart={(e) => {
@@ -584,10 +552,8 @@ export const MobileAndroidShell: FC = () => {
                 haptic('medium');
                 if (dx < 0) {
                   goToNext();
-                  toast.info('⏭ Next track');
                 } else {
                   goToPrevious();
-                  toast.info('⏮ Previous track');
                 }
               } else if (dy < -40) {
                 haptic('light');
@@ -600,121 +566,79 @@ export const MobileAndroidShell: FC = () => {
             }}
           >
             {/* Progress line along top of Mini-Player */}
-            <div className="bg-border/30 absolute top-0 right-0 left-0 h-0.5">
+            <div className="bg-foreground/10 absolute top-0 right-0 left-0 h-[2px]">
               <div
-                className="bg-primary h-full transition-all duration-150"
+                className="bg-primary h-full transition-[width] duration-150"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
 
-            <div className="border-border bg-background relative size-10 shrink-0 overflow-hidden rounded-md border">
+            <div className="bg-background/60 relative size-11 shrink-0 overflow-hidden rounded-[6px] shadow-sm">
               {coverUrl ? (
                 <img src={coverUrl} alt="" className="size-full object-cover" />
               ) : (
                 <div className="flex size-full items-center justify-center">
-                  <Music2 size={18} />
-                </div>
-              )}
-              {isPlaying && (
-                <div className="absolute inset-0 flex items-center justify-center bg-black/35 text-white">
-                  <EqualizerBars playing />
+                  <Music2 size={18} className="opacity-60" />
                 </div>
               )}
             </div>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex min-w-0 items-center gap-1.5">
-                <MarqueeText
-                  className="min-w-0 text-sm font-bold"
-                  data-testid="mobile-mini-player-title"
-                >
-                  {track.title}
-                </MarqueeText>
-                {isTrackDownloaded && (
-                  <span className="py-0.2 shrink-0 rounded bg-emerald-500/20 px-1 text-[9px] font-bold text-emerald-400">
-                    OFFLINE
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 text-xs opacity-75">
+            <div className="min-w-0 flex-1 py-0.5">
+              <MarqueeText
+                className="min-w-0 text-[13px] leading-tight font-semibold"
+                data-testid="mobile-mini-player-title"
+              >
+                {track.title}
+              </MarqueeText>
+              <div className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-tight opacity-65">
                 <span className="truncate">{artistName}</span>
-                {isNextPreResolved && (
-                  <span className="shrink-0 text-[9px] text-amber-400">
-                    • ⚡ Next ready
+                {isTrackDownloaded && (
+                  <span className="shrink-0 text-[10px] font-medium text-emerald-400">
+                    • Offline
                   </span>
                 )}
               </div>
             </div>
 
-            <button
-              className="flex size-8 items-center justify-center rounded-full transition-transform active:scale-90"
-              onClick={(e) => {
-                e.stopPropagation();
-                haptic('light');
-                void shareTrack(track);
-              }}
-              aria-label="Share song"
-            >
-              <Share2 size={15} />
-            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                className="flex size-10 items-center justify-center rounded-full transition-transform active:scale-90"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  haptic('medium');
+                  playbackManager.toggle();
+                }}
+                aria-label="Play or Pause"
+              >
+                {isPlaying ? (
+                  <Pause size={22} fill="currentColor" strokeWidth={0} />
+                ) : (
+                  <Play size={22} fill="currentColor" strokeWidth={0} />
+                )}
+              </button>
 
-            <button
-              className="flex size-9 items-center justify-center rounded-full"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (isTrackDownloading) {
-                  return;
-                }
-                if (isTrackDownloaded) {
-                  void removeDownload(track);
-                } else {
-                  void downloadTrack(track);
-                }
-              }}
-              aria-label="Download song"
-            >
-              {isTrackDownloading ? (
-                <Loader2 size={16} className="animate-spin" />
-              ) : isTrackDownloaded ? (
-                <Check size={16} className="text-emerald-400" />
-              ) : (
-                <Download size={16} />
-              )}
-            </button>
-
-            <button
-              className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-full shadow transition-transform active:scale-90"
-              onClick={(e) => {
-                e.stopPropagation();
-                haptic('medium');
-                playbackManager.toggle();
-              }}
-              aria-label="Play or Pause"
-            >
-              {isPlaying ? <Pause size={17} /> : <Play size={17} />}
-            </button>
-
-            <button
-              className="flex size-8 items-center justify-center rounded-full transition-transform active:scale-90"
-              onClick={(e) => {
-                e.stopPropagation();
-                haptic('medium');
-                goToNext();
-              }}
-              aria-label="Next track"
-            >
-              <SkipForward size={17} />
-            </button>
+              <button
+                className="flex size-10 items-center justify-center rounded-full opacity-80 transition-transform active:scale-90"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  haptic('medium');
+                  goToNext();
+                }}
+                aria-label="Next track"
+              >
+                <SkipForward size={20} fill="currentColor" strokeWidth={0} />
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Native Android 5-Tab Bottom Navigation Bar */}
-        <nav className="border-border/40 grid h-13 grid-cols-5 items-center border-t px-1 text-[10px] font-semibold">
+        {/* Bottom Navigation Bar */}
+        <nav className="border-border/30 grid min-h-[56px] grid-cols-5 items-center border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-[11px]">
           <button
-            className={`flex flex-col items-center justify-center gap-0.5 py-1 transition-transform active:scale-90 ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
               location.pathname.startsWith('/dashboard')
-                ? 'text-primary font-bold'
-                : 'opacity-70'
+                ? 'text-primary'
+                : 'text-foreground/60'
             }`}
             onClick={() => {
               haptic('light');
@@ -723,17 +647,20 @@ export const MobileAndroidShell: FC = () => {
               void navigate({ to: '/dashboard' });
             }}
           >
-            <Home size={17} />
-            <span>Home</span>
+            <Home
+              size={22}
+              strokeWidth={location.pathname.startsWith('/dashboard') ? 2.4 : 2}
+            />
+            <span className="leading-none font-medium">Home</span>
           </button>
 
           <button
-            className={`flex flex-col items-center justify-center gap-0.5 py-1 transition-transform active:scale-90 ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
               location.pathname.startsWith('/playlists') &&
               !nowPlayingOpen &&
               !offlineDrawerOpen
-                ? 'text-primary font-bold'
-                : 'opacity-70'
+                ? 'text-primary'
+                : 'text-foreground/60'
             }`}
             onClick={() => {
               haptic('light');
@@ -742,15 +669,24 @@ export const MobileAndroidShell: FC = () => {
               void navigate({ to: '/playlists' });
             }}
           >
-            <ListMusic size={17} />
-            <span>Playlists</span>
+            <ListMusic
+              size={22}
+              strokeWidth={
+                location.pathname.startsWith('/playlists') &&
+                !nowPlayingOpen &&
+                !offlineDrawerOpen
+                  ? 2.4
+                  : 2
+              }
+            />
+            <span className="leading-none font-medium">Playlists</span>
           </button>
 
           <button
-            className={`flex flex-col items-center justify-center gap-0.5 py-1 transition-transform active:scale-90 ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
               nowPlayingOpen && nowPlayingTab === 'lyrics'
-                ? 'text-primary font-bold'
-                : 'opacity-70'
+                ? 'text-primary'
+                : 'text-foreground/60'
             }`}
             onClick={() => {
               haptic('light');
@@ -759,15 +695,20 @@ export const MobileAndroidShell: FC = () => {
               setNowPlayingOpen(true);
             }}
           >
-            <MicVocal size={17} />
-            <span>Synced LRC</span>
+            <MicVocal
+              size={22}
+              strokeWidth={
+                nowPlayingOpen && nowPlayingTab === 'lyrics' ? 2.4 : 2
+              }
+            />
+            <span className="leading-none font-medium">Lyrics</span>
           </button>
 
           <button
-            className={`flex flex-col items-center justify-center gap-0.5 py-1 transition-transform active:scale-90 ${
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
               nowPlayingOpen && nowPlayingTab === 'dsp'
-                ? 'text-primary font-bold'
-                : 'opacity-70'
+                ? 'text-primary'
+                : 'text-foreground/60'
             }`}
             onClick={() => {
               haptic('light');
@@ -776,13 +717,16 @@ export const MobileAndroidShell: FC = () => {
               setNowPlayingOpen(true);
             }}
           >
-            <Sliders size={17} />
-            <span>EQ & DSP</span>
+            <Sliders
+              size={22}
+              strokeWidth={nowPlayingOpen && nowPlayingTab === 'dsp' ? 2.4 : 2}
+            />
+            <span className="leading-none font-medium">EQ</span>
           </button>
 
           <button
-            className={`flex flex-col items-center justify-center gap-0.5 py-1 transition-transform active:scale-90 ${
-              offlineDrawerOpen ? 'text-primary font-bold' : 'opacity-70'
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
+              offlineDrawerOpen ? 'text-primary' : 'text-foreground/60'
             }`}
             onClick={() => {
               haptic('light');
@@ -790,8 +734,8 @@ export const MobileAndroidShell: FC = () => {
               setOfflineDrawerOpen(!offlineDrawerOpen);
             }}
           >
-            <FolderDown size={17} />
-            <span>Hub ({Object.keys(downloadedItems).length})</span>
+            <FolderDown size={22} strokeWidth={offlineDrawerOpen ? 2.4 : 2} />
+            <span className="leading-none font-medium">Hub</span>
           </button>
         </nav>
       </div>
@@ -1011,22 +955,6 @@ export const MobileAndroidShell: FC = () => {
                     <Zap size={18} className="shrink-0 text-amber-400" />
                   </button>
                 )}
-              {/* Quick Actions: Forgotten Gem Roulette, Local Files, Backup Export/Import */}
-              <button
-                className="bg-primary text-primary-foreground flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold shadow transition active:scale-95"
-                onClick={() => {
-                  haptic('heavy');
-                  void spinForgottenGem().then((picked) => {
-                    if (picked) {
-                      setOfflineDrawerOpen(false);
-                    }
-                  });
-                }}
-              >
-                <Dices size={16} />
-                <span>🎲 Spin Forgotten Gem Roulette</span>
-              </button>
-
               <div className="grid grid-cols-2 gap-2">
                 <button
                   className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
@@ -1062,16 +990,6 @@ export const MobileAndroidShell: FC = () => {
 
               {/* Smart Toggles */}
               <div className="border-border space-y-2 rounded-lg border p-3">
-                <label className="flex items-center justify-between text-xs font-semibold">
-                  <span>
-                    ⚡ Smart Stream Pre-Resolving (0ms track transitions)
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={preResolveEnabled}
-                    onChange={(e) => setPreResolveEnabled(e.target.checked)}
-                  />
-                </label>
                 <label className="flex items-center justify-between text-xs font-semibold">
                   <span>
                     📥 Auto-download played songs (off by default to save space)
@@ -1231,9 +1149,9 @@ export const MobileAndroidShell: FC = () => {
                 }
           }
         >
-          {/* Drag Handle Pill (swipe down to dismiss) */}
+          {/* Drag Handle + Header */}
           <div
-            className="flex justify-center pt-1 pb-0.5"
+            className="flex flex-col items-center pt-2 pb-1"
             onTouchStart={(e) => {
               const t = e.touches[0];
               sheetTouchStartRef.current = { x: t.clientX, y: t.clientY };
@@ -1251,37 +1169,36 @@ export const MobileAndroidShell: FC = () => {
               }
             }}
           >
-            <div className="h-1 w-10 rounded-full bg-current opacity-30" />
+            <div className="h-1 w-9 rounded-full bg-current/25" />
           </div>
 
-          {/* Sheet Header + Tabs */}
-          <div className="flex items-center justify-between px-3 pt-1.5 pb-2">
+          <div className="mx-auto flex w-full max-w-[560px] items-center justify-between px-4 pb-3">
             <button
-              className="flex size-9 items-center justify-center rounded-full bg-black/20 transition-transform active:scale-90"
+              className="flex size-10 items-center justify-center rounded-full text-current/80 transition active:scale-90 active:bg-white/10"
               onClick={() => {
                 haptic('light');
                 setNowPlayingOpen(false);
               }}
               aria-label="Dismiss Now Playing"
             >
-              <ChevronDown size={22} />
+              <ChevronDown size={24} />
             </button>
 
-            <div className="flex items-center gap-1 rounded-full bg-black/25 p-1 text-xs font-bold">
+            <div className="flex items-center rounded-full bg-black/20 p-0.5 text-[12px] font-medium backdrop-blur-sm">
               {(
                 [
                   ['player', 'Player'],
                   ['lyrics', 'Lyrics'],
-                  ['dsp', 'EQ / DSP'],
-                  ['queue', `Queue (${queueItems.length})`],
+                  ['dsp', 'EQ'],
+                  ['queue', 'Queue'],
                 ] as const
               ).map(([tabKey, label]) => (
                 <button
                   key={tabKey}
-                  className={`rounded-full px-3 py-1 transition active:scale-95 ${
+                  className={`rounded-full px-2.5 py-1.5 text-[11px] transition min-[380px]:px-3 min-[380px]:text-[12px] ${
                     nowPlayingTab === tabKey
-                      ? 'bg-primary text-primary-foreground shadow'
-                      : 'opacity-75'
+                      ? 'bg-white/15 text-current shadow-sm'
+                      : 'text-current/65'
                   }`}
                   onClick={() => {
                     haptic('light');
@@ -1289,31 +1206,36 @@ export const MobileAndroidShell: FC = () => {
                   }}
                 >
                   {label}
+                  {tabKey === 'queue' && queueItems.length > 0 ? (
+                    <span className="ml-1 text-[11px] opacity-70">
+                      {queueItems.length}
+                    </span>
+                  ) : null}
                 </button>
               ))}
             </div>
 
             <button
-              className={`flex h-9 items-center justify-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-transform active:scale-90 ${
+              className={`flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-medium transition active:scale-90 ${
                 sleepRemainingMin
-                  ? 'bg-primary text-primary-foreground shadow'
-                  : 'bg-black/20'
+                  ? 'bg-primary/90 text-primary-foreground'
+                  : 'text-current/80 active:bg-white/10'
               }`}
               onClick={handleCycleSleepTimer}
               title="Sleep Timer"
               aria-label="Sleep Timer"
             >
-              <Moon size={15} />
+              <Moon size={18} />
               {sleepRemainingMin ? <span>{sleepRemainingMin}m</span> : null}
             </button>
           </div>
 
           {/* TAB 1: NOW PLAYING */}
           {nowPlayingTab === 'player' && (
-            <div className="flex flex-1 flex-col justify-between overflow-y-auto px-6 py-3">
+            <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col justify-between overflow-y-auto px-[clamp(16px,5vw,28px)] py-3">
               {/* Album Art (Double-tap to favorite, Swipe left/right to skip, Swipe down to close) */}
               <div
-                className="my-auto flex flex-col items-center"
+                className="flex flex-col items-center pt-2"
                 onTouchStart={(e) => {
                   const t = e.touches[0];
                   sheetTouchStartRef.current = { x: t.clientX, y: t.clientY };
@@ -1330,10 +1252,8 @@ export const MobileAndroidShell: FC = () => {
                     haptic('medium');
                     if (dx < 0) {
                       goToNext();
-                      toast.info('⏭ Next track');
                     } else {
                       goToPrevious();
-                      toast.info('⏮ Previous track');
                     }
                   } else if (dy > 80 && Math.abs(dy) > Math.abs(dx)) {
                     haptic('light');
@@ -1341,15 +1261,12 @@ export const MobileAndroidShell: FC = () => {
                   }
                 }}
               >
-                <div className="relative">
+                <div className="relative w-full max-w-[min(78vw,42vh,400px)] sm:max-w-[min(60vw,42vh,440px)]">
                   <div
                     onClick={handleArtTap}
-                    className={`border-border relative aspect-square w-60 max-w-[68vw] overflow-hidden border-2 shadow-2xl transition-all duration-300 ${
-                      vinylMode ? 'rounded-full' : 'rounded-2xl'
-                    } ${isPlaying ? 'scale-100' : 'scale-[0.93] opacity-90'}`}
-                    style={{
-                      boxShadow: `0 18px 50px -12px ${dominantColor}88`,
-                    }}
+                    className={`relative aspect-square w-full overflow-hidden shadow-[0_16px_40px_-12px_rgba(0,0,0,0.55)] transition-transform duration-300 ${
+                      vinylMode ? 'rounded-full' : 'rounded-xl'
+                    } ${isPlaying ? 'scale-100' : 'scale-[0.97]'}`}
                   >
                     <div
                       className={`size-full ${vinylMode ? 'nuclear-vinyl-spin' : ''}`}
@@ -1394,16 +1311,15 @@ export const MobileAndroidShell: FC = () => {
                     )}
                   </div>
 
-                  {/* Vinyl Mode Toggle Button */}
                   <button
                     onClick={() => {
                       haptic('light');
                       setVinylMode((v) => !v);
                     }}
-                    className={`absolute -right-2 -bottom-2 flex size-9 items-center justify-center rounded-full border border-white/20 shadow-lg backdrop-blur-md transition-transform active:scale-90 ${
+                    className={`absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full shadow-lg backdrop-blur-md transition active:scale-90 ${
                       vinylMode
                         ? 'bg-primary text-primary-foreground'
-                        : 'bg-black/55 text-white'
+                        : 'bg-black/45 text-white'
                     }`}
                     title={
                       vinylMode ? 'Switch to Cover Art' : 'Spinning Vinyl Mode'
@@ -1417,27 +1333,22 @@ export const MobileAndroidShell: FC = () => {
                   </button>
                 </div>
 
-                {/* Live Beat-Reactive Visualizer */}
-                {visualizerEnabled && (
-                )}
-
-                {/* Status Badges + Switch Stream Button */}
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold">
+                {/* Status / Stream */}
+                <div className="mt-4 flex w-full max-w-[min(78vw,42vh,400px)] flex-wrap items-center justify-center gap-1.5 text-[11px] font-medium sm:max-w-[min(60vw,42vh,440px)]">
                   {track && currentItem && (
                     <button
                       onClick={() => {
                         haptic('light');
                         setStreamPickerOpen(true);
                       }}
-                      className="rounded-full border border-white/20 bg-black/35 px-2.5 py-0.5 text-white transition active:scale-95"
+                      className="rounded-full bg-white/10 px-3 py-1 text-current/90 transition active:scale-95"
                     >
-                      🔀 Switch Stream (
+                      Source:{' '}
                       {isTrackDownloaded &&
                       !isOfflineBypassed(currentItem.id) &&
                       (track.streamCandidates?.length ?? 0) === 0
                         ? 'Offline'
-                        : (track.streamCandidates?.length ?? 0)}
-                      )
+                        : `${track.streamCandidates?.length ?? 0}`}
                     </button>
                   )}
                   {streamVerification.isVisible && (
@@ -1456,68 +1367,70 @@ export const MobileAndroidShell: FC = () => {
                           void streamVerification.onVerify();
                         }
                       }}
-                      className={`rounded-full border px-2.5 py-0.5 transition active:scale-95 disabled:opacity-50 ${
+                      className={`rounded-full px-3 py-1 transition active:scale-95 disabled:opacity-50 ${
                         streamVerification.status === 'verifiedByUser' ||
                         streamVerification.status === 'verified'
-                          ? 'border-emerald-400/40 bg-emerald-500/25 text-emerald-200'
+                          ? 'bg-emerald-500/20 text-emerald-200'
                           : streamVerification.status === 'weaklyVerified'
-                            ? 'border-amber-400/40 bg-amber-500/25 text-amber-200'
-                            : 'border-white/20 bg-black/35 text-white'
+                            ? 'bg-amber-500/20 text-amber-200'
+                            : 'bg-white/10 text-current/90'
                       }`}
                     >
                       {streamVerification.isBusy
-                        ? '⏳ Saving...'
+                        ? 'Saving...'
                         : streamVerification.status === 'verifiedByUser'
-                          ? '✓ Verified (Tap to Unverify)'
+                          ? 'Verified'
                           : streamVerification.status === 'verified'
-                            ? '✓ Verified • Verify'
+                            ? 'Verified • Tap to confirm'
                             : streamVerification.status === 'weaklyVerified'
-                              ? '◐ Weakly Verified • Verify'
-                              : '✓ Verify Track'}
+                              ? 'Weak match • Verify'
+                              : 'Verify'}
                     </button>
                   )}
                   {isTrackDownloaded && (
-                    <span className="rounded-full bg-emerald-500/25 px-2.5 py-0.5 text-emerald-300">
-                      ✓ Offline Ready
+                    <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300">
+                      Offline
                     </span>
                   )}
                   {sponsorBlockEnabled && (
-                    <span className="rounded-full bg-amber-500/25 px-2.5 py-0.5 text-amber-300">
-                      ⚡ SponsorBlock
+                    <span className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-300">
+                      SponsorBlock
                     </span>
                   )}
                   {isNextPreResolved && (
-                    <span className="rounded-full bg-cyan-500/25 px-2.5 py-0.5 text-cyan-300">
-                      🚀 Next Track Pre-Resolved
+                    <span className="rounded-full bg-cyan-500/15 px-3 py-1 text-cyan-300">
+                      Next ready
                     </span>
                   )}
                   {playbackSpeed !== 1 && (
-                    <span className="rounded-full bg-purple-500/25 px-2.5 py-0.5 text-purple-300">
-                      {playbackSpeed}x {!preservePitch ? '(Pitch Shift)' : ''}
+                    <span className="rounded-full bg-purple-500/15 px-3 py-1 text-purple-300">
+                      {playbackSpeed}x
                     </span>
                   )}
                 </div>
               </div>
 
               {/* Title, Artist & Quick Actions */}
-              <div className="mt-4 space-y-4">
-                <div className="flex items-center justify-between gap-3">
+              <div className="mt-5 space-y-5">
+                <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <MarqueeText
                       as="h2"
-                      className="text-xl font-extrabold"
+                      className="text-[clamp(20px,5.2vw,26px)] leading-tight font-bold tracking-tight"
                       data-testid="mobile-now-playing-title"
                     >
                       {track?.title ?? 'No Track Playing'}
                     </MarqueeText>
-                    <p className="truncate text-sm opacity-75">{artistName}</p>
+                    <p className="mt-1 truncate text-[clamp(13px,3.6vw,15px)] text-current/70">
+                      {artistName}
+                    </p>
                   </div>
 
                   {track && (
-                    <div className="flex shrink-0 items-center gap-1.5">
+                    <div className="flex shrink-0 items-center gap-0 pt-0.5">
                       {p2pPeerAddress.trim() && (
                         <button
-                          className="flex size-9 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                          className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                           onClick={() => {
                             haptic('medium');
                             void sendHandoffToPeer();
@@ -1525,11 +1438,11 @@ export const MobileAndroidShell: FC = () => {
                           aria-label="Handoff to PC"
                           title="Handoff Playback to Paired Device"
                         >
-                          <Send size={16} />
+                          <Send size={19} />
                         </button>
                       )}
                       <button
-                        className="flex size-9 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                        className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                         onClick={() => {
                           haptic('medium');
                           void shareTrack(track);
@@ -1537,10 +1450,10 @@ export const MobileAndroidShell: FC = () => {
                         aria-label="Share Song"
                         title="Share Song"
                       >
-                        <Share2 size={17} />
+                        <Share2 size={19} />
                       </button>
                       <button
-                        className="flex size-9 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                        className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                         onClick={() => {
                           haptic('medium');
                           void shareTrackVibeCard({
@@ -1557,10 +1470,10 @@ export const MobileAndroidShell: FC = () => {
                         aria-label="Share Vibe Card"
                         title="Share Vibe Card"
                       >
-                        <Sparkles size={16} />
+                        <Sparkles size={18} />
                       </button>
                       <button
-                        className="flex size-9 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                        className="flex size-9 items-center justify-center rounded-full transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                         onClick={() => {
                           haptic('medium');
                           trackActions.toggleFavorite(track);
@@ -1571,13 +1484,17 @@ export const MobileAndroidShell: FC = () => {
                         aria-label="Favorite"
                       >
                         <Heart
-                          size={18}
+                          size={20}
                           fill={isTrackFavorite ? 'currentColor' : 'none'}
-                          className={isTrackFavorite ? 'text-rose-500' : ''}
+                          className={
+                            isTrackFavorite
+                              ? 'text-rose-500'
+                              : 'text-current/75'
+                          }
                         />
                       </button>
                       <button
-                        className="flex size-9 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                        className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                         onClick={() => {
                           haptic('light');
                           if (isTrackDownloading) {
@@ -1592,11 +1509,11 @@ export const MobileAndroidShell: FC = () => {
                         aria-label="Download"
                       >
                         {isTrackDownloading ? (
-                          <Loader2 size={18} className="animate-spin" />
+                          <Loader2 size={19} className="animate-spin" />
                         ) : isTrackDownloaded ? (
-                          <Check size={18} className="text-emerald-400" />
+                          <Check size={19} className="text-emerald-400" />
                         ) : (
-                          <Download size={18} />
+                          <Download size={19} />
                         )}
                       </button>
                     </div>
@@ -1623,143 +1540,28 @@ export const MobileAndroidShell: FC = () => {
                     onTouchCancel={commitSeekScrub}
                     onKeyUp={commitSeekScrub}
                     onBlur={commitSeekScrub}
-                    className="accent-primary h-1.5 w-full cursor-pointer rounded-lg"
+                    className="accent-primary h-1 w-full cursor-pointer appearance-none rounded-full"
                   />
-                  <div className="flex justify-between font-mono text-[11px] opacity-75">
+                  <div className="mt-1 flex justify-between text-[11px] text-current/60 tabular-nums">
                     <span>{formatSeconds(scrubTime ?? position)}</span>
                     <span>{formatSeconds(duration)}</span>
                   </div>
-
-                  {/* A-B Loop & Drop/Chorus Bookmark */}
-                  {track && (
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1 text-[11px] font-bold">
-                      <div className="flex items-center gap-1">
-                        <button
-                          onClick={() => {
-                            haptic('light');
-                            setLoopA(position);
-                            toast.info(
-                              `Loop A set at ${formatSeconds(position)}`,
-                            );
-                          }}
-                          className={`rounded-full px-2.5 py-1 transition active:scale-95 ${
-                            loopA !== null
-                              ? 'bg-primary text-primary-foreground'
-                              : 'bg-black/25 opacity-80'
-                          }`}
-                        >
-                          A{loopA !== null ? ` ${formatSeconds(loopA)}` : ''}
-                        </button>
-                        <button
-                          onClick={() => {
-                            haptic('light');
-                            if (loopA === null) {
-                              toast.info('Set point A first');
-                              return;
-                            }
-                            if (position <= loopA + 0.5) {
-                              toast.info('Point B must be after point A');
-                              return;
-                            }
-                            setLoopB(position);
-                            toast.info(
-                              `🔁 Looping ${formatSeconds(loopA)} → ${formatSeconds(position)}`,
-                            );
-                          }}
-                          className={`rounded-full px-2.5 py-1 transition active:scale-95 ${
-                            loopB !== null
-                              ? 'bg-primary text-primary-foreground animate-pulse'
-                              : 'bg-black/25 opacity-80'
-                          }`}
-                        >
-                          B{loopB !== null ? ` ${formatSeconds(loopB)}` : ''}
-                        </button>
-                        {(loopA !== null || loopB !== null) && (
-                          <button
-                            onClick={() => {
-                              haptic('light');
-                              clearLoop();
-                            }}
-                            className="rounded-full bg-black/25 px-2 py-1 opacity-75 active:scale-95"
-                            title="Clear A-B Loop"
-                          >
-                            ×
-                          </button>
-                        )}
-                      </div>
-
-                      {(() => {
-                        const savedDrop = dlKey
-                          ? trackBookmarks[dlKey]
-                          : undefined;
-                        return (
-                          <div className="flex items-center gap-1">
-                            {savedDrop !== undefined ? (
-                              <>
-                                <button
-                                  onClick={() => {
-                                    haptic('medium');
-                                    useSoundStore.getState().seekTo(savedDrop);
-                                    playbackManager.play();
-                                  }}
-                                  className="flex items-center gap-1 rounded-full bg-amber-500/25 px-2.5 py-1 text-amber-300 active:scale-95"
-                                >
-                                  <Bookmark size={11} fill="currentColor" />
-                                  <span>Drop {formatSeconds(savedDrop)}</span>
-                                </button>
-                                <button
-                                  onClick={() => {
-                                    haptic('light');
-                                    if (dlKey) {
-                                      setTrackBookmark(dlKey, null);
-                                    }
-                                  }}
-                                  className="rounded-full bg-black/25 px-2 py-1 opacity-70 active:scale-95"
-                                  title="Clear Drop Bookmark"
-                                >
-                                  ×
-                                </button>
-                              </>
-                            ) : (
-                              <button
-                                onClick={() => {
-                                  haptic('medium');
-                                  if (dlKey) {
-                                    setTrackBookmark(dlKey, position);
-                                    toast.success(
-                                      `🔖 Saved Drop bookmark at ${formatSeconds(position)}`,
-                                    );
-                                  }
-                                }}
-                                className="flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-1 opacity-80 active:scale-95"
-                              >
-                                <Bookmark size={11} />
-                                <span>Mark Drop</span>
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
                 </div>
 
                 {/* Primary Playback Transport Controls */}
-                <div className="flex items-center justify-between pb-2">
+                <div className="flex items-center justify-between px-1 pb-1">
                   <button
-                    className={`flex size-10 items-center justify-center rounded-full ${
-                      shuffleEnabled
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-black/20 opacity-75'
+                    className={`flex size-10 items-center justify-center rounded-full transition active:scale-90 ${
+                      shuffleEnabled ? 'text-primary' : 'text-current/60'
                     }`}
                     onClick={handleToggleShuffle}
                     aria-label="Shuffle"
                   >
-                    <Shuffle size={18} />
+                    <Shuffle size={20} />
                   </button>
 
                   <button
-                    className="flex size-12 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                    className="flex size-11 items-center justify-center rounded-full text-current transition active:scale-90 min-[380px]:size-12"
                     onClick={() => {
                       haptic('medium');
                       if (position > 3) {
@@ -1770,44 +1572,57 @@ export const MobileAndroidShell: FC = () => {
                     }}
                     aria-label="Previous"
                   >
-                    <SkipBack size={22} />
+                    <SkipBack size={26} fill="currentColor" strokeWidth={0} />
                   </button>
 
                   <button
-                    className="bg-primary text-primary-foreground flex size-16 items-center justify-center rounded-full shadow-xl transition-transform active:scale-90"
+                    className="flex size-[clamp(56px,16vw,68px)] items-center justify-center rounded-full bg-white text-black shadow-lg transition active:scale-95"
                     onClick={() => {
                       haptic('medium');
                       playbackManager.toggle();
                     }}
                     aria-label="Play/Pause"
                   >
-                    {isPlaying ? <Pause size={28} /> : <Play size={28} />}
+                    {isPlaying ? (
+                      <Pause size={28} fill="currentColor" strokeWidth={0} />
+                    ) : (
+                      <Play
+                        size={28}
+                        fill="currentColor"
+                        strokeWidth={0}
+                        className="ml-0.5"
+                      />
+                    )}
                   </button>
 
                   <button
-                    className="flex size-12 items-center justify-center rounded-full bg-black/25 transition-transform active:scale-90"
+                    className="flex size-11 items-center justify-center rounded-full text-current transition active:scale-90 min-[380px]:size-12"
                     onClick={() => {
                       haptic('medium');
                       goToNext();
                     }}
                     aria-label="Next"
                   >
-                    <SkipForward size={22} />
+                    <SkipForward
+                      size={26}
+                      fill="currentColor"
+                      strokeWidth={0}
+                    />
                   </button>
 
                   <button
-                    className={`flex size-10 items-center justify-center rounded-full ${
+                    className={`flex size-10 items-center justify-center rounded-full transition active:scale-90 ${
                       repeatMode && repeatMode !== 'off'
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-black/20 opacity-75'
+                        ? 'text-primary'
+                        : 'text-current/60'
                     }`}
                     onClick={handleToggleRepeat}
                     aria-label="Repeat"
                   >
                     {repeatMode === 'one' ? (
-                      <Repeat1 size={18} />
+                      <Repeat1 size={20} />
                     ) : (
-                      <Repeat size={18} />
+                      <Repeat size={20} />
                     )}
                   </button>
                 </div>
@@ -1817,7 +1632,7 @@ export const MobileAndroidShell: FC = () => {
 
           {/* TAB 2: SYNCED LYRICS (LRCLIB WITH TAP-TO-SEEK + KARAOKE MODE) */}
           {nowPlayingTab === 'lyrics' && (
-            <div className="flex-1 overflow-y-auto px-5 py-4">
+            <div className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-[clamp(16px,5vw,24px)] py-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="text-[11px] opacity-65">
                   Tap any line to seek
@@ -1955,14 +1770,14 @@ export const MobileAndroidShell: FC = () => {
 
           {/* TAB 3: AUDIO DSP, EQUALIZER, SPEED/PITCH & SPONSORBLOCK */}
           {nowPlayingTab === 'dsp' && (
-            <div className="flex-1 overflow-y-auto px-5 py-3">
+            <div className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-[clamp(16px,5vw,24px)] py-3">
               <AudioDspPanel showMobileOnlyControls />
             </div>
           )}
 
           {/* TAB 4: UP NEXT QUEUE */}
           {nowPlayingTab === 'queue' && (
-            <div className="flex flex-1 flex-col overflow-hidden px-4 py-2">
+            <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col overflow-hidden px-[clamp(16px,5vw,24px)] py-2">
               <div className="mb-2 flex items-center justify-between gap-1.5">
                 <button
                   className="flex items-center gap-1 rounded-lg bg-black/25 px-2.5 py-1.5 text-xs font-bold active:scale-95"
@@ -2003,7 +1818,6 @@ export const MobileAndroidShell: FC = () => {
                   const isCurrent = idx === currentIndex;
                   const key = getTrackDownloadKey(item.track);
                   const isDl = Boolean(downloadedItems[key]);
-                  const isPre = Boolean(preResolvedIds[item.id]);
                   return (
                     <div
                       key={item.id}
@@ -2011,34 +1825,42 @@ export const MobileAndroidShell: FC = () => {
                         goToId(item.id);
                         playbackManager.play();
                       }}
-                      className={`flex cursor-pointer items-center justify-between rounded-lg px-3 py-2 ${
+                      className={`flex min-h-[52px] cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 transition-colors ${
                         isCurrent
-                          ? 'bg-primary text-primary-foreground font-bold'
-                          : 'bg-black/20'
+                          ? 'bg-white/15 font-semibold'
+                          : 'active:bg-white/5'
                       }`}
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 truncate text-xs font-bold">
+                        <div className="flex items-center gap-2 truncate text-[14px]">
                           {isCurrent ? (
-                            <EqualizerBars playing={isPlaying} />
+                            <span className="text-primary shrink-0">
+                              <EqualizerBars playing={isPlaying} />
+                            </span>
                           ) : (
-                            <span>{idx + 1}.</span>
+                            <span className="w-4 shrink-0 text-center text-[12px] text-current/45 tabular-nums">
+                              {idx + 1}
+                            </span>
                           )}
-                          <span className="truncate">{item.track.title}</span>
+                          <span
+                            className={`truncate ${isCurrent ? 'text-primary' : ''}`}
+                          >
+                            {item.track.title}
+                          </span>
                         </div>
-                        <div className="truncate text-[11px] opacity-75">
+                        <div className="mt-0.5 truncate pl-6 text-[12px] text-current/60">
                           {item.track.artists?.map((a) => a.name).join(', ')}
                         </div>
                       </div>
-                      <div className="ml-2 flex items-center gap-1 text-[10px]">
+                      <div className="ml-3 flex shrink-0 items-center gap-1.5 text-[11px]">
                         {isDl && (
-                          <span className="rounded bg-emerald-500/30 px-1.5 py-0.5 text-emerald-300">
-                            ✓ Offline
+                          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-emerald-300">
+                            Offline
                           </span>
                         )}
                         {!isDl && isPre && (
-                          <span className="rounded bg-amber-500/30 px-1.5 py-0.5 text-amber-300">
-                            <Zap size={10} className="inline" /> Ready
+                          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-300">
+                            Ready
                           </span>
                         )}
                       </div>

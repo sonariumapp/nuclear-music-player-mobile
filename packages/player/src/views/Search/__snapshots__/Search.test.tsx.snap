@@ -1581,7 +1581,7 @@ exports[`Search view > (Snapshot) renders the search view 1`] = `
             <button
               aria-label="Open Expanded Now Playing"
               class="hover:bg-muted flex size-8 items-center justify-center rounded-md opacity-80 transition hover:opacity-100"
-              title="Expanded Now Playing & Visualizer"
+              title="Expanded Now Playing"
               type="button"
             >
               <svg

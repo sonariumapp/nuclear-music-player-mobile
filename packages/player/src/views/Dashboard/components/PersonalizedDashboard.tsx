@@ -4,7 +4,6 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
-  Dices,
   Flame,
   Headphones,
   Heart,
@@ -14,7 +13,6 @@ import {
   Music2,
   Play,
   Plus,
-  Radio,
   RefreshCw,
   Sparkles,
   Sun,
@@ -27,7 +25,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type FormEvent,
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
@@ -45,20 +42,17 @@ import {
   Card,
   CardGrid,
   EmptyState,
-  Input,
   Mosaic,
   Popover,
   StatChip,
 } from '@nuclearplayer/ui';
 
 import { haptic } from '../../../services/androidMediaBridge';
-import { spinForgottenGem } from '../../../services/endlessRadio';
 import {
   useMobileEnhancementsStore,
   type DashboardShelfLayout,
 } from '../../../services/mobileEnhancements';
 import {
-  parseCustomSeeds,
   playOrSaveRecommendedMix,
   playRecommendedAlbum,
   playSimilarArtistMix,
@@ -300,21 +294,9 @@ export const PersonalizedDashboard: FC = () => {
     loaded: favsLoaded,
     loadFromDisk,
   } = useFavoritesStore();
-  const endlessRadioEnabled = useMobileEnhancementsStore(
-    (s) => s.endlessRadioEnabled,
-  );
-  const setEndlessRadioEnabled = useMobileEnhancementsStore(
-    (s) => s.setEndlessRadioEnabled,
-  );
   const shelfLayout = useMobileEnhancementsStore((s) => s.dashboardShelfLayout);
   const setShelfLayout = useMobileEnhancementsStore(
     (s) => s.setDashboardShelfLayout,
-  );
-  const customSeedArtists = useMobileEnhancementsStore(
-    (s) => s.customSeedArtists,
-  );
-  const setCustomSeedArtists = useMobileEnhancementsStore(
-    (s) => s.setCustomSeedArtists,
   );
 
   const feed = usePersonalizedFeedStore((s) => s.feed);
@@ -325,7 +307,6 @@ export const PersonalizedDashboard: FC = () => {
   const [expandedShelves, setExpandedShelves] = useState<
     Record<string, boolean>
   >({});
-  const [seedInput, setSeedInput] = useState('');
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [containerWidth, setContainerWidth] = useState(0);
 
@@ -443,34 +424,13 @@ export const PersonalizedDashboard: FC = () => {
     [playlistIndex],
   );
 
-  const parsedCustomSeeds = useMemo(
-    () => parseCustomSeeds(customSeedArtists),
-    [customSeedArtists],
-  );
-
   const hasSeeds =
-    parsedCustomSeeds.length > 0 ||
     topArtists.length > 0 ||
     favoriteTracks.length > 0 ||
     favoriteArtists.length > 0 ||
     playlists.length > 0 ||
     historyTopTracks.length > 0 ||
     Boolean(feed && feed.seedArtists.length > 0);
-
-  const handleSeedSubmit = (e: FormEvent) => {
-    e.preventDefault();
-    const added = parseCustomSeeds(seedInput);
-    if (added.length === 0) {
-      return;
-    }
-    const merged = Array.from(new Set([...parsedCustomSeeds, ...added])).join(
-      ', ',
-    );
-    setCustomSeedArtists(merged);
-    setSeedInput('');
-    toast.success(`Added seed artists: ${added.join(', ')}`);
-    void refreshFeed(true);
-  };
 
   const currentHour =
     import.meta.env.MODE === 'test' ? 20 : new Date().getHours();
@@ -619,18 +579,6 @@ export const PersonalizedDashboard: FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="default"
-            size="sm"
-            className="gap-2"
-            onClick={() => {
-              haptic('heavy');
-              void spinForgottenGem();
-            }}
-          >
-            <Dices size={14} />
-            <span>Forgotten Gem</span>
-          </Button>
           {favoriteTracks.length > 0 && (
             <Button
               variant="secondary"
@@ -642,23 +590,6 @@ export const PersonalizedDashboard: FC = () => {
               <span>Shuffle Favorites ({favoriteTracks.length})</span>
             </Button>
           )}
-          <Button
-            variant={endlessRadioEnabled ? 'default' : 'secondary'}
-            size="sm"
-            className="gap-2"
-            onClick={() => {
-              haptic('light');
-              setEndlessRadioEnabled(!endlessRadioEnabled);
-              toast.info(
-                !endlessRadioEnabled
-                  ? 'Endless Vibe Radio ON'
-                  : 'Endless Vibe Radio OFF',
-              );
-            }}
-          >
-            <Radio size={13} />
-            <span>Endless Radio {endlessRadioEnabled ? 'ON' : 'OFF'}</span>
-          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -724,50 +655,30 @@ export const PersonalizedDashboard: FC = () => {
           data-testid="personalized-empty-state"
           icon={<Music2 size={32} />}
           title="Start listening to build your feed"
-          description="Play a few songs, favorite tracks, import a playlist, or enter favorite artists below to build your feed right away."
+          description="Play a few songs, favorite tracks, or import a playlist to build your feed."
           action={
-            <div className="flex flex-col items-center gap-3">
-              <form
-                onSubmit={handleSeedSubmit}
-                className="flex flex-wrap items-center justify-center gap-2"
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button
+                data-testid="personalized-empty-search"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  haptic('light');
+                  void navigate({ to: '/search' });
+                }}
               >
-                <div className="w-64 max-w-full">
-                  <Input
-                    size="sm"
-                    tone="secondary"
-                    value={seedInput}
-                    onChange={(e) => setSeedInput(e.target.value)}
-                    placeholder="Enter artists (e.g. Duster, Current Joys, Kino)"
-                  />
-                </div>
-                <Button type="submit" size="sm" className="gap-2">
-                  <Sparkles size={13} />
-                  <span>Build Feed</span>
-                </Button>
-              </form>
-              <div className="flex flex-wrap justify-center gap-2">
-                <Button
-                  data-testid="personalized-empty-search"
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    haptic('light');
-                    void navigate({ to: '/search' });
-                  }}
-                >
-                  Search Music
-                </Button>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    haptic('light');
-                    void navigate({ to: '/playlists' });
-                  }}
-                >
-                  Playlists
-                </Button>
-              </div>
+                Search Music
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  haptic('light');
+                  void navigate({ to: '/playlists' });
+                }}
+              >
+                Playlists
+              </Button>
             </div>
           }
         />

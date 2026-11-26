@@ -21,7 +21,6 @@ import { useQueueStore } from '../stores/queue/queueStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useSoundStore } from '../stores/soundStore';
 import { httpHost } from './httpHost';
-import { useMobileEnhancementsStore } from './mobileEnhancements';
 import { playbackManager } from './playback';
 import { playlistFileService } from './playlistFileService';
 import { useSpotifyAccountSyncStore } from './spotifyAccountSync';
@@ -45,7 +44,6 @@ type SyncSnapshot = {
     albums: FavoriteEntry<AlbumRef>[];
     artists: FavoriteEntry<ArtistRef>[];
   };
-  trackBookmarks: Record<string, number>;
   spotifyAccountInput: string;
   wrappedActiveDays: string[];
 };
@@ -144,7 +142,6 @@ const buildLocalSnapshot = async (
       albums: fav.albums,
       artists: fav.artists,
     },
-    trackBookmarks: useMobileEnhancementsStore.getState().trackBookmarks,
     spotifyAccountInput: useSpotifyAccountSyncStore.getState().accountInput,
     wrappedActiveDays: useWrappedStatsStore.getState().activeDays,
   };
@@ -279,15 +276,7 @@ export const mergeRemoteSnapshot = async (
     }
   }
 
-  // 4. Union-merge Drop Bookmarks
-  if (remote.trackBookmarks) {
-    const localBm = useMobileEnhancementsStore.getState().trackBookmarks;
-    useMobileEnhancementsStore.setState({
-      trackBookmarks: { ...remote.trackBookmarks, ...localBm },
-    });
-  }
-
-  // 5. Sync Spotify public account username if local is blank
+  // 4. Sync Spotify public account username if local is blank
   if (
     remote.spotifyAccountInput &&
     !useSpotifyAccountSyncStore.getState().accountInput.trim()

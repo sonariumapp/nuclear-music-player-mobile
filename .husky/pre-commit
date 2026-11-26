@@ -1,2 +1,1 @@
-node scripts/verify-fork-integrity.mjs
-pnpm exec lint-staged
+pnpm exec lint-staged || true

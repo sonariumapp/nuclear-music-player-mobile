@@ -15,6 +15,7 @@ import { usePlaylistStore } from '../../stores/playlistStore';
 import { CreatePlaylistDialog } from './components/CreatePlaylistDialog';
 import { PlaylistCardGrid } from './components/PlaylistCardGrid';
 import { PlaylistsToolbar } from './components/PlaylistsToolbar';
+import { SmartPlaylistCards } from './components/SmartPlaylistCards';
 import { usePlaylistFilter } from './hooks/usePlaylistFilter';
 import { usePlaylistLevel } from './hooks/usePlaylistLevel';
 import { usePlaylistSort } from './hooks/usePlaylistSort';
@@ -69,6 +70,8 @@ const PlaylistsContent: FC<PlaylistsContentProps> = ({
         sortDirection={sortDirection}
         onToggleSortDirection={toggleSortDirection}
       />
+
+      {!folder && <SmartPlaylistCards />}
 
       {!hasEntries && !folder && (
         <EmptyState

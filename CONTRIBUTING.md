@@ -1,31 +1,32 @@
 # contributing
 
-want to help? cool.
+small, reviewable changes only - one logical change per pull request. split anything that grows into a story. read README.md first; it covers the project and how it builds.
 
-## what we care about
+## commits
 
-- keep it mobile-first
-- keep it fast and light
-- no useless bloat
-- make it feel native on phones
-- keep it FOSS and give proper credits
+short lowercase summaries with a prefix: `fix:`, `feat:`, `docs:`, `tests:`, `chore:` - e.g. `fix: stop mini player overlap on small screens`
 
-## setup
+sign off every commit (`git commit -s` appends it): `Signed-off-by: Your Name <you@example.com>` - the developer's certificate of origin, your word that you may contribute it.
 
-```bash
-pnpm install
-pnpm --filter @nuclearplayer/player tauri android dev
-```
+bug fixes name what they fix: `Fixes: #123` or `Closes: #123`
 
-you'll need node, pnpm, rust, android sdk/ndk, and java set up.
+## before opening anything
 
-## pull requests
+- run checks/tests relevant to your change and paste output in the pull request
+- CI must be green before review - a green run on your machine is the start, not the finish
+- no personal data anywhere
+- keep it mobile-first, fast, and light
 
-- keep PRs small and focused
-- explain what you changed and why
-- test on android if you can
-- don't commit secrets or random generated junk
+## know your patch
 
-## code of conduct
+know what every line does. if you can't explain it, don't send it.
 
-be normal, be respectful. see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+basic linux/android dev basics expected: terminal, git, permissions, adb/android tooling. not an expert, but this app runs on other people's phones, so guessing isn't contributing.
+
+reviewers here are people, not bots: expect to answer questions about your patch, and don't open one you can't back up. unattended drive-by or bot PRs get closed.
+
+## issues
+
+use the bug report template with the diagnostics it asks for, minus anything personal. "it doesn't work" with no detail gets closed with a pointer back here.
+
+behavior: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) (technical scope only, no politics, stay neutral).

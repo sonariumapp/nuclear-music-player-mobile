@@ -1,4 +1,5 @@
 import {
+  ActivityIcon,
   BlocksIcon,
   KeyboardIcon,
   Link2Icon,
@@ -14,6 +15,7 @@ import { SettingsNavigationSection } from '@nuclearplayer/ui';
 
 import { useSettingsModalStore } from '../stores/settingsModalStore';
 import { KeyboardShortcuts } from '../views/KeyboardShortcuts';
+import { LibraryHealth } from '../views/LibraryHealth/LibraryHealth';
 import { Logs } from '../views/Logs/Logs';
 import { Plugins } from '../views/Plugins/Plugins';
 import { Settings } from '../views/Settings/Settings';
@@ -67,6 +69,12 @@ const APP_TABS = [
         <P2pSyncPanel />
       </div>
     ),
+  },
+  {
+    id: 'library-health',
+    labelKey: 'Library health',
+    icon: <ActivityIcon />,
+    view: <LibraryHealth />,
   },
   {
     id: 'whats-new',

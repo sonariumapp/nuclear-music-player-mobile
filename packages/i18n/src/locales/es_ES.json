@@ -121,7 +121,9 @@
     "emptyTracksDescription": "Añade canciones desde los resultados de búsqueda o desde tu biblioteca",
     "create": "Crear nueva lista de reproducción",
     "importJson": "Importar desde JSON",
+    "importM3u8": "Import from M3U/M3U8",
     "exportJson": "Exportar como JSON",
+    "exportM3u8": "Export as M3U/M3U8",
     "add": "Añadir",
     "delete": "Eliminar lista de reproducción",
     "deleteConfirm": "¿Estás seguro de querer eliminar esta lista de reproducción?",
@@ -177,6 +179,15 @@
       "removeFrom": "Quitar de la carpeta",
       "empty": "Esta carpeta está vacía",
       "emptyDescription": "Mueve aquí listas de reproducción desde el menú o crea una nueva"
+    },
+    "smart": {
+      "recentlyAdded": "Recently added",
+      "recentlyAddedDescription": "Tracks you recently added to favorites or downloads",
+      "neverPlayed": "Never played",
+      "neverPlayedDescription": "Tracks in your favorites or downloads with no play history",
+      "empty": "No tracks found",
+      "emptyDescription": "Add tracks to favorites or downloads to populate smart playlists",
+      "title": "Smart playlists"
     }
   },
   "search": {

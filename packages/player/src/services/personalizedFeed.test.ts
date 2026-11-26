@@ -10,7 +10,6 @@ import { getSetting, useSettingsStore } from '../stores/settingsStore';
 import { resetInMemoryTauriStore } from '../test/utils/inMemoryTauriStore';
 import { registerBuiltInCoreSettings } from './coreSettings';
 import { httpHost } from './httpHost';
-import { useMobileEnhancementsStore } from './mobileEnhancements';
 import {
   collectSeedProfile,
   fetchPersonalizedFeedFromSeeds,
@@ -53,7 +52,6 @@ describe('personalizedFeed & auto-download defaults', () => {
     });
     usePersonalizedFeedStore.getState().clearFeed();
     useDownloadStore.setState({ items: {}, downloadingKeys: {} });
-    useMobileEnhancementsStore.setState({ customSeedArtists: '' });
   });
 
   it('collects seed artists weighted by wrapped stats and favorites and filters invalid names', async () => {
@@ -477,11 +475,17 @@ describe('personalizedFeed & auto-download defaults', () => {
       .getState()
       .addTrack(makeTrack('Known Song', 'Known Artist', 'k1'));
 
-    useMobileEnhancementsStore
-      .getState()
-      .setCustomSeedArtists(
-        'SeedOne, SeedTwo, SeedThree, SeedFour, SeedFive, SeedSix, SeedSeven',
-      );
+    useWrappedStatsStore.setState({
+      artistStats: {
+        seedone: { name: 'SeedOne', plays: 20, seconds: 2000 },
+        seedtwo: { name: 'SeedTwo', plays: 18, seconds: 1800 },
+        seedthree: { name: 'SeedThree', plays: 16, seconds: 1600 },
+        seedfour: { name: 'SeedFour', plays: 14, seconds: 1400 },
+        seedfive: { name: 'SeedFive', plays: 12, seconds: 1200 },
+        seedsix: { name: 'SeedSix', plays: 10, seconds: 1000 },
+        seedseven: { name: 'SeedSeven', plays: 8, seconds: 800 },
+      },
+    });
 
     vi.spyOn(httpHost, 'fetch').mockImplementation(async (url) => {
       const seedMatch = url.match(/artist:"([^"]+)"/) ?? url.match(/q=([^&]+)/);
@@ -636,9 +640,12 @@ describe('personalizedFeed & auto-download defaults', () => {
   });
 
   it('balances similar artists across seeds, promotes multi-seed overlaps, and deduplicates mix titles', async () => {
-    useMobileEnhancementsStore
-      .getState()
-      .setCustomSeedArtists('Duster, Current Joys');
+    useWrappedStatsStore.setState({
+      artistStats: {
+        duster: { name: 'Duster', plays: 10, seconds: 1000 },
+        'current joys': { name: 'Current Joys', plays: 8, seconds: 800 },
+      },
+    });
 
     vi.spyOn(httpHost, 'fetch').mockImplementation(async (url) => {
       if (url.includes('/search/artist')) {

@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
-import { ShareIcon, Trash2Icon } from 'lucide-react';
+import { ListMusic, ShareIcon, Trash2Icon } from 'lucide-react';
 import { useState, type FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
@@ -27,7 +27,7 @@ export const PlaylistDetailActions: FC<PlaylistDetailActionsProps> = ({
   const navigate = useNavigate();
   const deletePlaylist = usePlaylistStore((state) => state.deletePlaylist);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
-  const { exportAsJson } = usePlaylistExport(playlistId);
+  const { exportAsJson, exportAsM3u8 } = usePlaylistExport(playlistId);
 
   const handleDelete = async () => {
     const folder = new PlaylistIndexTree(
@@ -51,6 +51,13 @@ export const PlaylistDetailActions: FC<PlaylistDetailActionsProps> = ({
               data-testid="export-json-action"
             >
               {t('exportJson')}
+            </Popover.Item>
+            <Popover.Item
+              icon={<ListMusic size={16} />}
+              onClick={exportAsM3u8}
+              data-testid="export-m3u8-action"
+            >
+              {t('exportM3u8')}
             </Popover.Item>
             <Popover.Item
               intent="danger"

@@ -1098,92 +1098,6 @@ exports[`App > should render snapshot 1`] = `
                         class="flex flex-wrap items-center gap-2"
                       >
                         <button
-                          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-9 px-3 gap-2"
-                          data-headlessui-state=""
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="lucide lucide-dices"
-                            fill="none"
-                            height="14"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="14"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <rect
-                              height="12"
-                              rx="2"
-                              ry="2"
-                              width="12"
-                              x="2"
-                              y="10"
-                            />
-                            <path
-                              d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"
-                            />
-                            <path
-                              d="M6 18h.01"
-                            />
-                            <path
-                              d="M10 14h.01"
-                            />
-                            <path
-                              d="M15 6h.01"
-                            />
-                            <path
-                              d="M18 9h.01"
-                            />
-                          </svg>
-                          <span>
-                            Forgotten Gem
-                          </span>
-                        </button>
-                        <button
-                          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-background border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-9 px-3 gap-2"
-                          data-headlessui-state=""
-                          type="button"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="lucide lucide-radio"
-                            fill="none"
-                            height="13"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="13"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path
-                              d="M16.247 7.761a6 6 0 0 1 0 8.478"
-                            />
-                            <path
-                              d="M19.075 4.933a10 10 0 0 1 0 14.134"
-                            />
-                            <path
-                              d="M4.925 19.067a10 10 0 0 1 0-14.134"
-                            />
-                            <path
-                              d="M7.753 16.239a6 6 0 0 1 0-8.478"
-                            />
-                            <circle
-                              cx="12"
-                              cy="12"
-                              r="2"
-                            />
-                          </svg>
-                          <span>
-                            Endless Radio OFF
-                          </span>
-                        </button>
-                        <button
                           class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-background border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-9 px-3 gap-2"
                           data-headlessui-state=""
                           title="Switch between Responsive Grid (Show all) and Arrow Carousel"
@@ -1856,7 +1770,7 @@ exports[`App > should render snapshot 1`] = `
             <button
               aria-label="Open Expanded Now Playing"
               class="hover:bg-muted flex size-8 items-center justify-center rounded-md opacity-80 transition hover:opacity-100"
-              title="Expanded Now Playing & Visualizer"
+              title="Expanded Now Playing"
               type="button"
             >
               <svg

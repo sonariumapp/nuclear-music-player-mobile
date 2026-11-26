@@ -5,33 +5,22 @@ import { persist } from 'zustand/middleware';
 import { pickArtwork, type Track } from '@nuclearplayer/model';
 
 import { useDownloadStore } from '../stores/downloadStore';
-import { orderQueueItems } from '../stores/queue/playOrder';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useSoundStore } from '../stores/soundStore';
 import { haptic, initAndroidMediaBridge } from './androidMediaBridge';
-import { triggerEndlessRadio } from './endlessRadio';
 import { httpHost } from './httpHost';
-import { initKaraokeAi } from './karaokeAi';
 import { initP2pSync } from './p2pSync';
 import { playbackManager } from './playback';
 import { playbackSettings } from './playbackSettings';
-import { syncAmbientSoundSpace, type AmbientSpace } from './soundSpaces';
+
 import { useSpotifyAccountSyncStore } from './spotifyAccountSync';
-import { hasFreshStream, streamingHost } from './streamingHost';
-import { candidatesForTrack } from './streamResolution/candidateSource';
 import { useWrappedStatsStore } from './wrappedStats';
 
 export type LrcLine = {
   timeSec: number;
   text: string;
 };
-
-export type KaraokeMode = 'ai' | 'realtime';
-export type KaraokeAiModel = 'hq' | 'fast';
-
-export const isAiInstrumentalUrl = (url?: string | null): boolean =>
-  Boolean(url && url.includes('/karaoke/'));
 
 export const getActiveLyricLine = (
   syncedLyrics: LrcLine[],
@@ -95,7 +84,6 @@ type MobileEnhancementsState = {
   sleepEndAt: number | null;
   oledBlackMode: boolean;
   sponsorBlockEnabled: boolean;
-  preResolveEnabled: boolean;
   smartAutoCacheEnabled: boolean;
   playbackSpeed: number;
   preservePitch: boolean;
@@ -108,25 +96,12 @@ type MobileEnhancementsState = {
   plainLyrics: string | null;
   lyricsLoading: boolean;
   sponsorSegments: Array<[number, number]>;
-  preResolvedIds: Record<string, boolean>;
-  ambientSpace: AmbientSpace;
-  ambientVolume: number;
-  spatial8dEnabled: boolean;
   shakeToSkipEnabled: boolean;
   shakeSensitivity: 'low' | 'medium' | 'high';
-  loopA: number | null;
-  loopB: number | null;
-  trackBookmarks: Record<string, number>;
-  visualizerEnabled: boolean;
   floatingLyricsEnabled: boolean;
-  karaokeEnabled: boolean;
-  karaokeMode: KaraokeMode;
-  karaokeAiModel: KaraokeAiModel;
   crossfadeSeconds: number;
   silenceTrimEnabled: boolean;
-  endlessRadioEnabled: boolean;
   dashboardShelfLayout: DashboardShelfLayout;
-  customSeedArtists: string;
 
   setNowPlayingOpen: (open: boolean) => void;
   setNowPlayingTab: (tab: NowPlayingTab) => void;
@@ -137,7 +112,6 @@ type MobileEnhancementsState = {
   cycleSleepTimer: () => void;
   setOledBlackMode: (enabled: boolean) => void;
   setSponsorBlockEnabled: (enabled: boolean) => void;
-  setPreResolveEnabled: (enabled: boolean) => void;
   setSmartAutoCacheEnabled: (enabled: boolean) => void;
   setPlaybackSpeed: (speed: number) => void;
   setPreservePitch: (preserve: boolean) => void;
@@ -146,26 +120,13 @@ type MobileEnhancementsState = {
   setEqBand: (index: number, db: number) => void;
   applyEqPreset: (presetName: string) => void;
   resetDsp: () => void;
-  setAmbientSpace: (space: AmbientSpace) => void;
-  setAmbientVolume: (vol: number) => void;
-  setSpatial8dEnabled: (enabled: boolean) => void;
   setShakeToSkipEnabled: (enabled: boolean) => void;
   setShakeSensitivity: (sens: 'low' | 'medium' | 'high') => void;
-  setLoopA: (sec: number | null) => void;
-  setLoopB: (sec: number | null) => void;
-  clearLoop: () => void;
-  setTrackBookmark: (trackKey: string, sec: number | null) => void;
-  setVisualizerEnabled: (enabled: boolean) => void;
   setFloatingLyricsEnabled: (enabled: boolean) => void;
   toggleFloatingLyrics: () => void;
-  setKaraokeEnabled: (enabled: boolean) => void;
-  setKaraokeMode: (mode: KaraokeMode) => void;
-  setKaraokeAiModel: (model: KaraokeAiModel) => void;
   setCrossfadeSeconds: (sec: number) => void;
   setSilenceTrimEnabled: (enabled: boolean) => void;
-  setEndlessRadioEnabled: (enabled: boolean) => void;
   setDashboardShelfLayout: (layout: DashboardShelfLayout) => void;
-  setCustomSeedArtists: (seeds: string) => void;
 };
 
 export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
@@ -179,7 +140,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       sleepEndAt: null,
       oledBlackMode: false,
       sponsorBlockEnabled: true,
-      preResolveEnabled: true,
       smartAutoCacheEnabled: false,
       playbackSpeed: 1.0,
       preservePitch: true,
@@ -192,25 +152,12 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       plainLyrics: null,
       lyricsLoading: false,
       sponsorSegments: [],
-      preResolvedIds: {},
-      ambientSpace: 'off',
-      ambientVolume: 0.35,
-      spatial8dEnabled: false,
       shakeToSkipEnabled: false,
       shakeSensitivity: 'medium',
-      loopA: null,
-      loopB: null,
-      trackBookmarks: {},
-      visualizerEnabled: true,
       floatingLyricsEnabled: true,
-      karaokeEnabled: false,
-      karaokeMode: 'ai',
-      karaokeAiModel: 'hq',
       crossfadeSeconds: 0,
       silenceTrimEnabled: false,
-      endlessRadioEnabled: false,
       dashboardShelfLayout: 'grid',
-      customSeedArtists: '',
 
       setNowPlayingOpen: (nowPlayingOpen) => set({ nowPlayingOpen }),
       setNowPlayingTab: (nowPlayingTab) => set({ nowPlayingTab }),
@@ -245,7 +192,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       setOledBlackMode: (oledBlackMode) => set({ oledBlackMode }),
       setSponsorBlockEnabled: (sponsorBlockEnabled) =>
         set({ sponsorBlockEnabled }),
-      setPreResolveEnabled: (preResolveEnabled) => set({ preResolveEnabled }),
       setSmartAutoCacheEnabled: (smartAutoCacheEnabled) => {
         set({ smartAutoCacheEnabled });
         void useSettingsStore
@@ -281,47 +227,21 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
           bassBoostDb: 0,
           loudnessBoostDb: 0,
           eqBands: [0, 0, 0, 0, 0],
-          ambientSpace: 'off',
-          spatial8dEnabled: false,
-          karaokeEnabled: false,
         }),
-      setAmbientSpace: (ambientSpace) => set({ ambientSpace }),
-      setAmbientVolume: (ambientVolume) => set({ ambientVolume }),
-      setSpatial8dEnabled: (spatial8dEnabled) => set({ spatial8dEnabled }),
       setShakeToSkipEnabled: (shakeToSkipEnabled) =>
         set({ shakeToSkipEnabled }),
       setShakeSensitivity: (shakeSensitivity) => set({ shakeSensitivity }),
-      setLoopA: (loopA) => set({ loopA }),
-      setLoopB: (loopB) => set({ loopB }),
-      clearLoop: () => set({ loopA: null, loopB: null }),
-      setTrackBookmark: (trackKey, sec) =>
-        set((state) => {
-          const next = { ...state.trackBookmarks };
-          if (sec === null) {
-            delete next[trackKey];
-          } else {
-            next[trackKey] = sec;
-          }
-          return { trackBookmarks: next };
-        }),
-      setVisualizerEnabled: (visualizerEnabled) => set({ visualizerEnabled }),
       setFloatingLyricsEnabled: (floatingLyricsEnabled) =>
         set({ floatingLyricsEnabled }),
       toggleFloatingLyrics: () =>
         set((state) => ({
           floatingLyricsEnabled: !state.floatingLyricsEnabled,
         })),
-      setKaraokeEnabled: (karaokeEnabled) => set({ karaokeEnabled }),
-      setKaraokeMode: (karaokeMode) => set({ karaokeMode }),
-      setKaraokeAiModel: (karaokeAiModel) => set({ karaokeAiModel }),
       setCrossfadeSeconds: (crossfadeSeconds) => set({ crossfadeSeconds }),
       setSilenceTrimEnabled: (silenceTrimEnabled) =>
         set({ silenceTrimEnabled }),
-      setEndlessRadioEnabled: (endlessRadioEnabled) =>
-        set({ endlessRadioEnabled }),
       setDashboardShelfLayout: (dashboardShelfLayout) =>
         set({ dashboardShelfLayout }),
-      setCustomSeedArtists: (customSeedArtists) => set({ customSeedArtists }),
     }),
     {
       name: 'nuclear-mobile-enhancements',
@@ -335,27 +255,18 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       partialize: (state) => ({
         oledBlackMode: state.oledBlackMode,
         sponsorBlockEnabled: state.sponsorBlockEnabled,
-        preResolveEnabled: state.preResolveEnabled,
         smartAutoCacheEnabled: state.smartAutoCacheEnabled,
         playbackSpeed: state.playbackSpeed,
         preservePitch: state.preservePitch,
         bassBoostDb: state.bassBoostDb,
         loudnessBoostDb: state.loudnessBoostDb,
         eqBands: state.eqBands,
-        ambientVolume: state.ambientVolume,
-        spatial8dEnabled: state.spatial8dEnabled,
         shakeToSkipEnabled: state.shakeToSkipEnabled,
         shakeSensitivity: state.shakeSensitivity,
-        trackBookmarks: state.trackBookmarks,
-        visualizerEnabled: state.visualizerEnabled,
         floatingLyricsEnabled: state.floatingLyricsEnabled,
-        karaokeMode: state.karaokeMode,
-        karaokeAiModel: state.karaokeAiModel,
         crossfadeSeconds: state.crossfadeSeconds,
         silenceTrimEnabled: state.silenceTrimEnabled,
-        endlessRadioEnabled: state.endlessRadioEnabled,
         dashboardShelfLayout: state.dashboardShelfLayout,
-        customSeedArtists: state.customSeedArtists,
       }),
     },
   ),
@@ -809,83 +720,6 @@ const fetchSponsorBlockForVideo = async (videoId: string) => {
   }
 };
 
-// Pre-resolve the next 2 tracks in the queue so transitions are 0ms
-let preResolveInFlight = false;
-const preResolveUpcomingTracks = async () => {
-  if (
-    preResolveInFlight ||
-    !useMobileEnhancementsStore.getState().preResolveEnabled
-  ) {
-    return;
-  }
-  preResolveInFlight = true;
-  try {
-    const {
-      items,
-      currentIndex,
-      playOrder,
-      playCursor,
-      updateItemState,
-      updateCandidate,
-    } = useQueueStore.getState();
-    const isShuffled = playbackSettings.shuffleEnabled && playOrder.length > 0;
-    const orderedItems = isShuffled ? orderQueueItems(items, playOrder) : items;
-    const activeIndex = isShuffled ? playCursor : currentIndex;
-    const upcoming = [
-      orderedItems[activeIndex + 1],
-      orderedItems[activeIndex + 2],
-    ].filter(Boolean);
-
-    for (const nextItem of upcoming) {
-      if (
-        useDownloadStore.getState().isDownloaded(nextItem.track) ||
-        nextItem.track.streamCandidates?.some(
-          (c) => !c.failed && hasFreshStream(c),
-        )
-      ) {
-        continue;
-      }
-      const candidates = await candidatesForTrack(nextItem.track);
-      if (!candidates?.length) {
-        continue;
-      }
-      {
-        const liveState = useQueueStore.getState();
-        if (
-          !liveState.getItemById(nextItem.id) ||
-          liveState.getCurrentItem()?.id === nextItem.id
-        ) {
-          continue;
-        }
-      }
-      updateItemState(nextItem.id, {
-        track: { ...nextItem.track, streamCandidates: candidates },
-      });
-      const head = candidates.find((c) => !c.failed);
-      if (head) {
-        const resolved = await streamingHost.resolveStreamForCandidate(head);
-        if (resolved && !resolved.failed && resolved.stream?.url) {
-          const liveState = useQueueStore.getState();
-          if (
-            !liveState.getItemById(nextItem.id) ||
-            liveState.getCurrentItem()?.id === nextItem.id
-          ) {
-            continue;
-          }
-          updateCandidate(nextItem.id, resolved);
-          useMobileEnhancementsStore.setState((s) => ({
-            preResolvedIds: { ...s.preResolvedIds, [nextItem.id]: true },
-          }));
-        }
-      }
-    }
-  } catch {
-    // Ignore pre-resolve errors
-  } finally {
-    preResolveInFlight = false;
-  }
-};
-
 // Web Audio DSP Graph attached to active <audio> element
 type DspGraph = {
   ctx: AudioContext;
@@ -894,11 +728,6 @@ type DspGraph = {
   eqFilters: BiquadFilterNode[];
   loudnessGain: GainNode;
   masterVolumeGain: GainNode;
-  panner: StereoPannerNode | null;
-  lfo: OscillatorNode | null;
-  lfoGain: GainNode | null;
-  normalGain: GainNode;
-  karaokeGain: GainNode;
   analyser: AnalyserNode;
   cleanupListeners: () => void;
 };
@@ -908,7 +737,7 @@ let activeDspAudio: HTMLAudioElement | null = null;
 let activeDspGraph: DspGraph | null = null;
 let activeAnalyser: AnalyserNode | null = null;
 
-export const getAudioAnalyser = (): AnalyserNode | null => activeAnalyser;
+
 
 const isAndroidDevice = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
@@ -927,11 +756,6 @@ export const disposeActiveDspGraph = () => {
     graph.cleanupListeners();
   } catch {
     // ignore listener cleanup errors
-  }
-  try {
-    graph.lfo?.stop();
-  } catch {
-    // ignore already-stopped oscillator
   }
   try {
     graph.source.disconnect();
@@ -957,8 +781,6 @@ export const syncAudioElementDsp = () => {
     bassBoostDb,
     loudnessBoostDb,
     eqBands,
-    spatial8dEnabled,
-    karaokeEnabled,
     silenceTrimEnabled,
   } = useMobileEnhancementsStore.getState();
 
@@ -986,20 +808,12 @@ export const syncAudioElementDsp = () => {
     // Ignore speed errors
   }
 
-  const currentSrcUrl = useSoundStore.getState().src?.url;
-  const aiInstrumentalActive =
-    karaokeEnabled && isAiInstrumentalUrl(currentSrcUrl);
-  const useRealTimeKaraoke = karaokeEnabled && !aiInstrumentalActive;
-
   // Only attach Web Audio when an explicit DSP effect is active.
   // Keeping <audio> off Web Audio by default preserves Android's native hardware audio path
   // (instant track starts, full loudness, and zero resampling distortion).
-  // BeatVisualizer automatically renders a smooth animated wave when no AudioContext is attached.
   const needsGraph =
     bassBoostDb > 0 ||
     loudnessBoostDb > 0 ||
-    spatial8dEnabled ||
-    useRealTimeKaraoke ||
     silenceTrimEnabled ||
     eqBands.some((gain) => Math.abs(gain) > 0.1);
 
@@ -1055,93 +869,7 @@ export const syncAudioElementDsp = () => {
       audio.addEventListener('play', onAudioPlay);
       audio.addEventListener('playing', onAudioPlay);
 
-      let panner: StereoPannerNode | null = null;
-      let lfo: OscillatorNode | null = null;
-      let lfoGain: GainNode | null = null;
-
-      // Parallel Normal vs Band-Limited LR4 (180 Hz – 6 kHz) Center-Vocal Cancellation.
-      // Placed BEFORE Bass Boost / EQ / 8D Panner so stereo panning and EQ never break L-R symmetry.
-      const normalGain = ctx.createGain();
-      normalGain.gain.value = useRealTimeKaraoke ? 0 : 1;
-
-      const karaokeGain = ctx.createGain();
-      karaokeGain.gain.value = useRealTimeKaraoke ? 1 : 0;
-
-      const vocalStageOut = ctx.createGain();
-
-      if (typeof ctx.createBiquadFilter === 'function') {
-        const LR4_Q = Math.SQRT1_2;
-        const makeLr4 = (type: BiquadFilterType, freq: number) => {
-          const f1 = ctx.createBiquadFilter();
-          f1.type = type;
-          f1.frequency.value = freq;
-          f1.Q.value = LR4_Q;
-          const f2 = ctx.createBiquadFilter();
-          f2.type = type;
-          f2.frequency.value = freq;
-          f2.Q.value = LR4_Q;
-          f1.connect(f2);
-          return { input: f1, output: f2 };
-        };
-
-        // Low band (< 180 Hz): kick & bass preserved full-stereo, phase-matched at 6 kHz crossover
-        const low180 = makeLr4('lowpass', 180);
-        const lowAllpass = ctx.createBiquadFilter();
-        lowAllpass.type = 'allpass';
-        lowAllpass.frequency.value = 6000;
-        lowAllpass.Q.value = LR4_Q;
-
-        // Above 180 Hz split into Mid (180 Hz - 6 kHz) and High (> 6 kHz)
-        const high180 = makeLr4('highpass', 180);
-        const mid6k = makeLr4('lowpass', 6000);
-        const high6k = makeLr4('highpass', 6000);
-
-        // Center-vocal cancellation on the 180 Hz - 6 kHz vocal band only
-        const splitter = ctx.createChannelSplitter(2);
-        const invertR = ctx.createGain();
-        invertR.gain.value = -1;
-        const midDiffBus = ctx.createGain();
-        midDiffBus.gain.value = 0.78;
-        const karaokeBus = ctx.createGain();
-
-        source.connect(normalGain);
-        normalGain.connect(vocalStageOut);
-
-        source.connect(low180.input);
-        low180.output.connect(lowAllpass);
-        lowAllpass.connect(karaokeBus);
-
-        source.connect(high180.input);
-        high180.output.connect(mid6k.input);
-        high180.output.connect(high6k.input);
-
-        mid6k.output.connect(splitter);
-        splitter.connect(midDiffBus, 0);
-        splitter.connect(invertR, 1);
-        invertR.connect(midDiffBus);
-        midDiffBus.connect(karaokeBus);
-
-        high6k.output.connect(karaokeBus);
-        karaokeBus.connect(karaokeGain);
-        karaokeGain.connect(vocalStageOut);
-      } else {
-        const splitter = ctx.createChannelSplitter(2);
-        const invertR = ctx.createGain();
-        invertR.gain.value = -1;
-        const diffBus = ctx.createGain();
-        diffBus.gain.value = 0.85;
-
-        source.connect(normalGain);
-        source.connect(splitter);
-        splitter.connect(diffBus, 0);
-        splitter.connect(invertR, 1);
-        invertR.connect(diffBus);
-        diffBus.connect(karaokeGain);
-        normalGain.connect(vocalStageOut);
-        karaokeGain.connect(vocalStageOut);
-      }
-
-      let prevNode: AudioNode = vocalStageOut;
+      let prevNode: AudioNode = source;
       prevNode.connect(bassFilter);
       prevNode = bassFilter;
       for (const f of eqFilters) {
@@ -1150,20 +878,6 @@ export const syncAudioElementDsp = () => {
       }
       prevNode.connect(loudnessGain);
       prevNode = loudnessGain;
-
-      if (typeof ctx.createStereoPanner === 'function') {
-        panner = ctx.createStereoPanner();
-        lfo = ctx.createOscillator();
-        lfo.type = 'sine';
-        lfo.frequency.value = 0.13;
-        lfoGain = ctx.createGain();
-        lfoGain.gain.value = spatial8dEnabled ? 0.85 : 0;
-        lfo.connect(lfoGain);
-        lfoGain.connect(panner.pan);
-        lfo.start();
-        prevNode.connect(panner);
-        prevNode = panner;
-      }
 
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 128;
@@ -1180,11 +894,6 @@ export const syncAudioElementDsp = () => {
         eqFilters,
         loudnessGain,
         masterVolumeGain,
-        panner,
-        lfo,
-        lfoGain,
-        normalGain,
-        karaokeGain,
         analyser,
         cleanupListeners: () => {
           audio.removeEventListener('volumechange', syncVol);
@@ -1227,26 +936,7 @@ export const syncAudioElementDsp = () => {
         0.02,
       );
     }
-    graph.normalGain.gain.setTargetAtTime(
-      useRealTimeKaraoke ? 0 : 1,
-      graph.ctx.currentTime,
-      0.06,
-    );
-    graph.karaokeGain.gain.setTargetAtTime(
-      useRealTimeKaraoke ? 1 : 0,
-      graph.ctx.currentTime,
-      0.06,
-    );
-    if (graph.lfoGain && graph.panner) {
-      graph.lfoGain.gain.setTargetAtTime(
-        spatial8dEnabled ? 0.85 : 0,
-        graph.ctx.currentTime,
-        0.15,
-      );
-      if (!spatial8dEnabled) {
-        graph.panner.pan.setTargetAtTime(0, graph.ctx.currentTime, 0.15);
-      }
-    }
+
   }
 };
 
@@ -1303,7 +993,6 @@ export const initMobileEnhancements = () => {
 
   initAndroidMediaBridge();
   initP2pSync();
-  initKaraokeAi();
 
   if (typeof window !== 'undefined') {
     const resumeDspOnGesture = () => {
@@ -1388,7 +1077,6 @@ export const initMobileEnhancements = () => {
       lastSponsorSkipAt = 0;
       sponsorBlockRequestSeq++;
       lyricsRequestSeq++;
-      useMobileEnhancementsStore.getState().clearLoop();
       // Immediately clear previous track's lyrics and SponsorBlock segments so stale data never carries over
       useMobileEnhancementsStore.setState({
         sponsorSegments: [],
@@ -1442,18 +1130,6 @@ export const initMobileEnhancements = () => {
       skippedSponsorSegments.clear();
       void fetchSponsorBlockForVideo(activeCand.id);
     }
-
-    void preResolveUpcomingTracks();
-
-    // Endless Vibe Radio: auto-queue similar tracks when reaching the last track
-    const qState = useQueueStore.getState();
-    if (
-      useMobileEnhancementsStore.getState().endlessRadioEnabled &&
-      qState.items.length > 0 &&
-      qState.currentIndex >= qState.items.length - 1
-    ) {
-      void triggerEndlessRadio(currentItem.track);
-    }
   };
 
   useQueueStore.subscribe(onQueueChanged);
@@ -1503,8 +1179,6 @@ export const initMobileEnhancements = () => {
     const {
       sponsorBlockEnabled,
       sponsorSegments,
-      loopA,
-      loopB,
       crossfadeSeconds,
       silenceTrimEnabled,
     } = useMobileEnhancementsStore.getState();
@@ -1589,18 +1263,6 @@ export const initMobileEnhancements = () => {
       }
     }
 
-    // A-B Loop enforcement
-    if (
-      soundState.status === 'playing' &&
-      loopA !== null &&
-      loopB !== null &&
-      loopB > loopA + 0.5 &&
-      soundState.seek >= loopB
-    ) {
-      useSoundStore.getState().seekTo(loopA);
-      return;
-    }
-
     // Record local listening seconds every 5s while playing for Wrapped Anytime
     const now = Date.now();
     if (soundState.status === 'playing' && now - lastStatsTickAt >= 5000) {
@@ -1648,7 +1310,6 @@ export const initMobileEnhancements = () => {
   });
 
   let prevDspSig: string | null = null;
-  let prevAmbientSig: string | null = null;
   let prevShakeSig: string | null = null;
   let prevOled: boolean | null = null;
 
@@ -1661,20 +1322,11 @@ export const initMobileEnhancements = () => {
       state.bassBoostDb,
       state.loudnessBoostDb,
       ...state.eqBands,
-      state.spatial8dEnabled,
-      state.karaokeEnabled,
-      state.karaokeMode,
       state.silenceTrimEnabled,
     ].join('|');
     if (dspSig !== prevDspSig) {
       prevDspSig = dspSig;
       syncAudioElementDsp();
-    }
-
-    const ambientSig = `${state.ambientSpace}|${state.ambientVolume}`;
-    if (ambientSig !== prevAmbientSig) {
-      prevAmbientSig = ambientSig;
-      syncAmbientSoundSpace(state.ambientSpace, state.ambientVolume);
     }
 
     const shakeSig = `${state.shakeToSkipEnabled}|${state.shakeSensitivity}`;
