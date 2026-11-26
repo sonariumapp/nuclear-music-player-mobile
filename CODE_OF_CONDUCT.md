@@ -33,5 +33,5 @@ politics out, judge contributions technically, treat people neutrally.
 
 ## ai / vibe-coded contributions
 
-no AI-agent contributions from new contributors. no vibe-coded PRs. every patch must be written and understood by the contributor personally.
+no AI-agent contributions from new contributors. no vibe-coded PRs. every change must be written and understood by the contributor personally.
 this is an unfortunate measure we had to take to reduce spam and to make my life easier.
