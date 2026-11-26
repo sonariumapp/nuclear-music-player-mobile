@@ -3,7 +3,7 @@
   "productName": "Nuclear Music Player",
   "mainBinaryName": "nuclear-music-player",
   "version": "1.1.4",
-  "identifier": "com.nuclearplayermobile",
+  "identifier": "com.nuclearmusicplayer",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",

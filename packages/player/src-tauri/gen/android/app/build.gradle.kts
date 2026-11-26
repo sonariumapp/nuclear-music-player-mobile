@@ -18,7 +18,7 @@ android {
     namespace = "com.nuclearplayer"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "true"
-        applicationId = "com.nuclearplayer"
+        applicationId = "com.nuclearmusicplayer"
         minSdk = 24
         targetSdk = 36
         val rawVersionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
