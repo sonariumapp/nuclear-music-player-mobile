@@ -29,3 +29,8 @@ the big-project codes of conduct have repeatedly been used to
 silence feedback and criticism over ideological disagreements.
 we won't run that system here. the rule above replaces it: keep
 politics out, judge contributions technically, treat people neutrally.
+
+
+## ai / vibe-coded contributions
+
+no AI-agent contributions from new contributors. no vibe-coded PRs. every patch must be written and understood by the contributor personally.
