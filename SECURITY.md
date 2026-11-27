@@ -1,6 +1,6 @@
 # security
 
-Nuclear Music Player Mobile is a mobile music player. how it is kept safe:
+Nuclear Music Player is a mobile music player. how it is kept safe:
 
 - no random shell-string execution. commands should be argv/structured where possible.
 - network access is limited to what the app actually needs (streaming, metadata, lyrics, plugins, updates) and should work fine with VPN/proxy setups.
