@@ -13,7 +13,7 @@ import { getSetting } from './settingsStore';
 
 export const CURRENT_RELEASE_VERSION = '1.1.4';
 const GITHUB_LATEST_RELEASE_URL =
-  'https://api.github.com/repos/ivan-petrovich1/nuclear-mobile/releases/latest';
+  'https://api.github.com/repos/visadaking/nuclear-music-player-mobile/releases/latest';
 
 const externalFallbackUpdates = new WeakSet<object>();
 const externalFallbackUrls = new WeakMap<object, string>();
@@ -155,7 +155,7 @@ const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
   const downloadUrl =
     preferredAsset?.browser_download_url ??
     release.html_url ??
-    'https://github.com/ivan-petrovich1/nuclear-mobile/releases/latest';
+    'https://github.com/visadaking/nuclear-music-player-mobile/releases/latest';
 
   const syntheticUpdate = {
     version,
@@ -166,8 +166,8 @@ const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
       await openDownloadUrl(downloadUrl);
       toast.info(
         isAndroid
-          ? `Downloading Nuclear v${version} APK...`
-          : `Opening Nuclear v${version} download...`,
+          ? `Downloading Nuclear Music Player v${version} APK...`
+          : `Opening Nuclear Music Player v${version} download...`,
       );
     },
   } as unknown as Update;

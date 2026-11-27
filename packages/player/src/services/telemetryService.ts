@@ -328,18 +328,7 @@ const runReportAnonymousUsage = async (deps?: TelemetryDeps): Promise<void> => {
   await saveState(nextState);
 };
 
-export const reportAnonymousUsage = async (
-  deps?: TelemetryDeps,
-): Promise<void> => {
-  if (deps) {
-    await runReportAnonymousUsage(deps);
-    return;
-  }
-  if (inflightReport) {
-    return inflightReport;
-  }
-  inflightReport = runReportAnonymousUsage().finally(() => {
-    inflightReport = null;
-  });
-  return inflightReport;
+export const reportAnonymousUsage = async (): Promise<void> => {
+  // telemetry disabled - Nuclear-related backends only
+  return;
 };
