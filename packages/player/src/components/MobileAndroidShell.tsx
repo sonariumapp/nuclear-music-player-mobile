@@ -42,7 +42,6 @@ import { useStreamVerification } from '../hooks/useStreamVerification';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { haptic } from '../services/androidMediaBridge';
 import {
-  isAiInstrumentalUrl,
   shuffleRemainingQueue,
   useMobileEnhancementsStore,
 } from '../services/mobileEnhancements';
@@ -112,7 +111,7 @@ export const MobileAndroidShell: FC = () => {
   const goToId = useQueueStore((s) => s.goToId);
   const clearQueue = useQueueStore((s) => s.clearQueue);
 
-  const { src, status, seek: position, duration } = useSoundStore();
+  const { status, seek: position, duration } = useSoundStore();
   const isPlaying = status === 'playing';
 
   const [shuffleEnabled, setShuffleEnabled] =
@@ -1397,11 +1396,6 @@ export const MobileAndroidShell: FC = () => {
                       SponsorBlock
                     </span>
                   )}
-                  {isNextPreResolved && (
-                    <span className="rounded-full bg-cyan-500/15 px-3 py-1 text-cyan-300">
-                      Next ready
-                    </span>
-                  )}
                   {playbackSpeed !== 1 && (
                     <span className="rounded-full bg-purple-500/15 px-3 py-1 text-purple-300">
                       {playbackSpeed}x
@@ -1637,61 +1631,6 @@ export const MobileAndroidShell: FC = () => {
                 <span className="text-[11px] opacity-65">
                   Tap any line to seek
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() => {
-                      haptic('medium');
-                      const nextEnabled = !karaokeEnabled;
-                      setKaraokeEnabled(nextEnabled);
-                      toast.info(
-                        nextEnabled
-                          ? karaokeMode === 'ai'
-                            ? '✨ AI Karaoke ON (Instant DSP active while preparing)'
-                            : '🎤 Karaoke Vocal Remover ON'
-                          : '🎤 Karaoke OFF',
-                      );
-                    }}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition active:scale-95 ${
-                      karaokeEnabled
-                        ? 'bg-primary text-primary-foreground shadow'
-                        : 'bg-black/25 opacity-85'
-                    }`}
-                  >
-                    {karaokeEnabled &&
-                    karaokeMode === 'ai' &&
-                    !isAiInstrumentalUrl(src?.url) &&
-                    karaokeAiStage !== 'idle' &&
-                    karaokeAiStage !== 'error' ? (
-                      <Loader2 size={13} className="animate-spin" />
-                    ) : (
-                      <MicVocal size={13} />
-                    )}
-                    <span>
-                      {!karaokeEnabled
-                        ? 'Karaoke Mode'
-                        : isAiInstrumentalUrl(src?.url)
-                          ? '✨ AI Karaoke ON'
-                          : karaokeMode === 'ai' &&
-                              karaokeAiStage !== 'idle' &&
-                              karaokeAiStage !== 'error'
-                            ? `AI Karaoke ${karaokeAiPercent}%`
-                            : 'Karaoke ON'}
-                    </span>
-                  </button>
-                  {karaokeEnabled && (
-                    <button
-                      onClick={() => {
-                        haptic('light');
-                        setKaraokeMode(
-                          karaokeMode === 'ai' ? 'realtime' : 'ai',
-                        );
-                      }}
-                      className="rounded-full bg-black/30 px-2.5 py-1 text-[10px] font-extrabold opacity-90"
-                    >
-                      {karaokeMode === 'ai' ? 'AI' : 'DSP'}
-                    </button>
-                  )}
-                </div>
               </div>
               {lyricsLoading ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 opacity-75">
@@ -1790,15 +1729,6 @@ export const MobileAndroidShell: FC = () => {
                 </button>
                 <button
                   className="flex items-center gap-1 rounded-lg bg-black/25 px-2.5 py-1.5 text-xs font-bold active:scale-95"
-                  onClick={() => {
-                    haptic('heavy');
-                    void spinForgottenGem();
-                  }}
-                >
-                  <Dices size={13} /> Gem
-                </button>
-                <button
-                  className="flex items-center gap-1 rounded-lg bg-black/25 px-2.5 py-1.5 text-xs font-bold active:scale-95"
                   onClick={() =>
                     void downloadTracks(queueItems.map((i) => i.track))
                   }
@@ -1856,11 +1786,6 @@ export const MobileAndroidShell: FC = () => {
                         {isDl && (
                           <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-emerald-300">
                             Offline
-                          </span>
-                        )}
-                        {!isDl && isPre && (
-                          <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-amber-300">
-                            Ready
                           </span>
                         )}
                       </div>
