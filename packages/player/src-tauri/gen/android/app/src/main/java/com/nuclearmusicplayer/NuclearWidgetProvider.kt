@@ -1,4 +1,4 @@
-package com.nuclearplayer
+package com.nuclearmusicplayer
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
