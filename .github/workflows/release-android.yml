@@ -2,6 +2,7 @@ name: Release Android
 
 on:
   push:
+    branches: [main]
     tags:
       - 'v*'
   workflow_dispatch:
