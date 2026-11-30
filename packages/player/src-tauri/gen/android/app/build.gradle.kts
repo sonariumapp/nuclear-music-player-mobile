@@ -81,7 +81,10 @@ val patchTauriConfig by tasks.registering {
     }
 }
 
-tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
+tasks.matching {
+    (it.name.startsWith("merge") && it.name.endsWith("Assets")) ||
+    it.name.startsWith("rustBuild")
+}.configureEach {
     dependsOn(patchTauriConfig)
 }
 

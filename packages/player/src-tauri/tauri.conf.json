@@ -11,6 +11,14 @@
     "beforeBuildCommand": "cd ../.. && pnpm --filter @nuclearplayer/player build:frontend"
   },
   "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Nuclear Music Player",
+        "width": 1280,
+        "height": 720
+      }
+    ],
     "security": {
       "csp": "default-src 'self' tauri: asset: http://asset.localhost; script-src 'self' 'unsafe-inline' 'unsafe-eval' tauri:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http: tauri: asset: http://asset.localhost; media-src 'self' data: blob: https: http: tauri: asset: http://asset.localhost http://127.0.0.1:*; connect-src 'self' tauri: ipc: http://ipc.localhost https: http: ws: wss: http://127.0.0.1:*; font-src 'self' data: https:; frame-src https: http: blob:;"
     }
