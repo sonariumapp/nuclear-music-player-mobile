@@ -68,4 +68,21 @@ dependencies {
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.0")
 }
 
+val patchTauriConfig by tasks.registering {
+    doLast {
+        val tauriConf = file("src/main/assets/tauri.conf.json")
+        if (tauriConf.exists()) {
+            var text = tauriConf.readText()
+            text = text.replace("\"pattern\":{\"use\":\"brownfield\"},", "")
+            text = text.replace("\"pattern\":{\"use\":\"brownfield\"}", "")
+            text = text.replace("\"capabilities\":[]", "\"capabilities\":[\"default\"]")
+            tauriConf.writeText(text)
+        }
+    }
+}
+
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
+    dependsOn(patchTauriConfig)
+}
+
 apply(from = "tauri.build.gradle.kts")
