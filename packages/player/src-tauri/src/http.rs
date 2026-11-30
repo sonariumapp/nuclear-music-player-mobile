@@ -127,6 +127,13 @@ fn shared_http_client() -> Result<&'static Client, String> {
 #[command]
 #[specta::specta]
 pub async fn http_fetch(request: HttpRequest) -> Result<HttpResponse, String> {
+    let parsed_url = reqwest::Url::parse(&request.url)
+        .map_err(|e| format!("Invalid URL: {}", e))?;
+    match parsed_url.scheme() {
+        "http" | "https" => {}
+        scheme => return Err(format!("Blocked URL scheme: {}", scheme)),
+    }
+
     let client = shared_http_client()?;
 
     let method = request
