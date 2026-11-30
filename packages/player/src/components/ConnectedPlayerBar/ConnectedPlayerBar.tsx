@@ -8,7 +8,6 @@ import {
   Moon,
   Send,
   Share2,
-  Sliders,
 } from 'lucide-react';
 import { FC, useEffect, useState } from 'react';
 
@@ -47,19 +46,11 @@ export const ConnectedPlayerBar: FC = () => {
   const toggleFloatingLyrics = useMobileEnhancementsStore(
     (s) => s.toggleFloatingLyrics,
   );
-  const openDesktopHub = useMobileEnhancementsStore((s) => s.openDesktopHub);
   const setDesktopStreamPickerOpen = useMobileEnhancementsStore(
     (s) => s.setDesktopStreamPickerOpen,
   );
   const setNowPlayingOpen = useMobileEnhancementsStore(
     (s) => s.setNowPlayingOpen,
-  );
-  const dspActive = useMobileEnhancementsStore(
-    (s) =>
-      s.playbackSpeed !== 1 ||
-      s.bassBoostDb > 0 ||
-      s.loudnessBoostDb > 0 ||
-      s.eqBands.some((g) => Math.abs(g) > 0.1),
   );
 
   const p2pPeerAddress = useP2pSyncStore((s) => s.peerAddress);
@@ -175,19 +166,6 @@ export const ConnectedPlayerBar: FC = () => {
             >
               <Moon size={15} />
               {sleepMin ? <span>{sleepMin}m</span> : null}
-            </button>
-            <button
-              type="button"
-              onClick={() => openDesktopHub('dsp')}
-              title="Audio DSP & Smart Engine"
-              aria-label="Open Audio DSP"
-              className={`hover:bg-muted flex size-8 items-center justify-center rounded-md transition ${
-                dspActive
-                  ? 'text-primary opacity-100'
-                  : 'opacity-80 hover:opacity-100'
-              }`}
-            >
-              <Sliders size={15} />
             </button>
             {p2pPeerAddress.trim() && track && (
               <button

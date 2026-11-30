@@ -25,8 +25,6 @@ import {
   Sliders,
   Sparkles,
   Trash2,
-  Trophy,
-  Upload,
   Zap,
 } from 'lucide-react';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
@@ -52,26 +50,14 @@ import { resolveAllProviderCandidates } from '../services/streamingHost';
 import { isOfflineBypassed } from '../services/streamResolution/offlineBypass';
 import {
   shareTrackVibeCard,
-  shareWrappedCard,
 } from '../services/vibeCardGenerator';
-import {
-  computeListeningPersona,
-  computeListeningStreak,
-  useWrappedStatsStore,
-} from '../services/wrappedStats';
-import { useCustomWallpaperStore } from '../stores/customWallpaperStore';
 import { getTrackDownloadKey, useDownloadStore } from '../stores/downloadStore';
-import { usePlaylistStore } from '../stores/playlistStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { useSoundStore } from '../stores/soundStore';
 import { useUpdaterStore } from '../stores/updaterStore';
 import { AudioDspPanel } from './AudioDspPanel';
 import { ConnectedStreamVerification } from './ConnectedStreamVerification';
-import { CustomWallpaperSection } from './CustomWallpaperSection';
-import { FakeBankModal } from './FakeBankModal';
 import { LiveLyricTicker } from './LiveLyricTicker';
-import { P2pSyncPanel } from './P2pSyncPanel';
-import { SpotifyAccountSyncPanel } from './SpotifyAccountSyncPanel';
 
 const formatSeconds = (sec: number): string => {
   if (!Number.isFinite(sec) || sec < 0) {
@@ -118,14 +104,8 @@ export const MobileAndroidShell: FC = () => {
     useCoreSetting<boolean>('playback.shuffle');
   const [repeatMode, setRepeatMode] =
     useCoreSetting<RepeatMode>('playback.repeat');
-  const [autoDownloadPlayed, setAutoDownloadPlayed] = useCoreSetting<boolean>(
-    'playback.autoDownloadPlayed',
-  );
-  const [exportDownloadsToPublic, setExportDownloadsToPublic] =
-    useCoreSetting<boolean>('playback.exportDownloadsToPublicFolder');
 
   const trackActions = useTrackActions();
-  const customWallpaper = useCustomWallpaperStore();
   const downloadedItems = useDownloadStore((s) => s.items);
   const downloadingKeys = useDownloadStore((s) => s.downloadingKeys);
   const downloadTrack = useDownloadStore((s) => s.downloadTrack);
@@ -138,22 +118,16 @@ export const MobileAndroidShell: FC = () => {
     nowPlayingTab,
     sleepEndAt,
     oledBlackMode,
-    sponsorBlockEnabled,
     playbackSpeed,
     dominantColor,
     syncedLyrics,
     plainLyrics,
     lyricsLoading,
-    floatingLyricsEnabled,
     setNowPlayingOpen,
     setNowPlayingTab,
     cycleSleepTimer,
-    setOledBlackMode,
-    setFloatingLyricsEnabled,
-    setSponsorBlockEnabled,
   } = useMobileEnhancementsStore();
 
-  const wrappedStats = useWrappedStatsStore();
   const p2pPeerAddress = useP2pSyncStore((s) => s.peerAddress);
   const remoteState = useP2pSyncStore((s) => s.remoteState);
   const sendHandoffToPeer = useP2pSyncStore((s) => s.sendHandoffToPeer);
@@ -166,12 +140,8 @@ export const MobileAndroidShell: FC = () => {
   const downloadUpdate = useUpdaterStore((s) => s.downloadUpdate);
 
   const [offlineDrawerOpen, setOfflineDrawerOpen] = useState(false);
-  const [fakeBankOpen, setFakeBankOpen] = useState(false);
   const [streamPickerOpen, setStreamPickerOpen] = useState(false);
   const [searchingAllStreams, setSearchingAllStreams] = useState(false);
-  const [hubTab, setHubTab] = useState<
-    'offline' | 'spotify' | 'wrapped' | 'p2p'
-  >('offline');
   const [vinylMode, setVinylMode] = useState(false);
   const [heartBurstKey, setHeartBurstKey] = useState(0);
   const [scrubTime, setScrubTime] = useState<number | null>(null);
@@ -199,6 +169,49 @@ export const MobileAndroidShell: FC = () => {
     pendingScrubRef.current = null;
     setScrubTime(null);
   }, [currentItem?.id]);
+
+  useEffect(() => {
+    const key = 'nuclear.mobile.permissionsPrompted.v1';
+    if (localStorage.getItem(key)) return;
+    const android = window.NuclearAndroid;
+    if (!android) return;
+    localStorage.setItem(key, '1');
+    const needsBattery = android.isIgnoringBatteryOptimizations && !android.isIgnoringBatteryOptimizations();
+    if (needsBattery) {
+      toast('Allow background playback and saving', {
+        description: 'Disable battery optimizations for uninterrupted playback, and allow storage/media access when prompted so downloads can be saved.',
+        action: {
+          label: 'Allow',
+          onClick: () => android.requestIgnoreBatteryOptimizations?.(),
+        },
+        duration: 12000,
+      });
+    } else {
+      toast('Background playback and saving', {
+        description: 'If Android asks for notification or media/storage access, allow it so playback and downloads work reliably.',
+        duration: 8000,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const applyDeviceScale = () => {
+      const w = Math.min(window.innerWidth, window.innerHeight);
+      const h = Math.max(window.innerWidth, window.innerHeight);
+      // Base 390x844 phone = 16px. Scale gently for small phones and tablets.
+      const scale = Math.max(0.92, Math.min(1.18, w / 390));
+      document.documentElement.style.fontSize = `${(16 * scale).toFixed(2)}px`;
+      document.documentElement.style.setProperty('--app-device-scale', String(scale));
+      document.documentElement.dataset.deviceClass = w >= 700 ? 'tablet' : h < 700 ? 'small-phone' : 'phone';
+    };
+    applyDeviceScale();
+    window.addEventListener('resize', applyDeviceScale);
+    window.addEventListener('orientationchange', applyDeviceScale);
+    return () => {
+      window.removeEventListener('resize', applyDeviceScale);
+      window.removeEventListener('orientationchange', applyDeviceScale);
+    };
+  }, []);
 
   // Touch gesture state for Mini-Player & Full-Screen Sheet
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -293,29 +306,6 @@ export const MobileAndroidShell: FC = () => {
     toast.success(`Added ${localTracks.length} local audio file(s) to queue`);
   };
 
-  const handleExportBackup = () => {
-    try {
-      const playlistState = usePlaylistStore.getState();
-      const backup = {
-        exportedAt: new Date().toISOString(),
-        playlistsIndex: playlistState.index,
-        playlists: playlistState.playlists,
-        queue: useQueueStore.getState().items,
-      };
-      const blob = new Blob([JSON.stringify(backup, null, 2)], {
-        type: 'application/json',
-      });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nuclear-mobile-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      toast.success('Exported Nuclear backup JSON');
-    } catch {
-      toast.error('Failed to export backup');
-    }
-  };
 
   const handleImportBackup = async (file: File | undefined) => {
     if (!file) {
@@ -529,7 +519,7 @@ export const MobileAndroidShell: FC = () => {
           </div>
         )}
         <LiveLyricTicker variant="mobile" />
-        {track && (
+        {track && isPlaying && (
           <div
             className="relative flex cursor-pointer items-center gap-3 px-4 py-2.5 select-none"
             style={{
@@ -632,7 +622,7 @@ export const MobileAndroidShell: FC = () => {
         )}
 
         {/* Bottom Navigation Bar */}
-        <nav className="border-border/30 grid min-h-[56px] grid-cols-5 items-center border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-[11px]">
+        <nav className="border-border/30 grid min-h-[56px] grid-cols-4 items-center border-t px-2 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-[11px]">
           <button
             className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
               location.pathname.startsWith('/dashboard')
@@ -650,7 +640,7 @@ export const MobileAndroidShell: FC = () => {
               size={22}
               strokeWidth={location.pathname.startsWith('/dashboard') ? 2.4 : 2}
             />
-            <span className="leading-none font-medium">Home</span>
+            <span className="text-[11px] leading-none font-medium">Home</span>
           </button>
 
           <button
@@ -678,30 +668,9 @@ export const MobileAndroidShell: FC = () => {
                   : 2
               }
             />
-            <span className="leading-none font-medium">Playlists</span>
+            <span className="text-[11px] leading-none font-medium">Playlists</span>
           </button>
 
-          <button
-            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
-              nowPlayingOpen && nowPlayingTab === 'lyrics'
-                ? 'text-primary'
-                : 'text-foreground/60'
-            }`}
-            onClick={() => {
-              haptic('light');
-              setOfflineDrawerOpen(false);
-              setNowPlayingTab('lyrics');
-              setNowPlayingOpen(true);
-            }}
-          >
-            <MicVocal
-              size={22}
-              strokeWidth={
-                nowPlayingOpen && nowPlayingTab === 'lyrics' ? 2.4 : 2
-              }
-            />
-            <span className="leading-none font-medium">Lyrics</span>
-          </button>
 
           <button
             className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
@@ -720,7 +689,7 @@ export const MobileAndroidShell: FC = () => {
               size={22}
               strokeWidth={nowPlayingOpen && nowPlayingTab === 'dsp' ? 2.4 : 2}
             />
-            <span className="leading-none font-medium">EQ</span>
+            <span className="text-[11px] leading-none font-medium">EQ</span>
           </button>
 
           <button
@@ -734,12 +703,12 @@ export const MobileAndroidShell: FC = () => {
             }}
           >
             <FolderDown size={22} strokeWidth={offlineDrawerOpen ? 2.4 : 2} />
-            <span className="leading-none font-medium">Hub</span>
+            <span className="text-[11px] leading-none font-medium">Downloads</span>
           </button>
         </nav>
       </div>
 
-      {/* Hub Drawer: Offline Library, Public Spotify Account Sync & Wrapped Anytime */}
+      {/* Downloads / Offline Drawer */}
       {offlineDrawerOpen && (
         <div
           className="animate-in slide-in-from-bottom-6 fixed inset-0 z-50 flex flex-col overflow-hidden pt-[max(0.5rem,env(safe-area-inset-top))] duration-200"
@@ -750,307 +719,67 @@ export const MobileAndroidShell: FC = () => {
         >
           <div className="border-border flex items-center justify-between border-b px-4 py-3">
             <div className="flex items-center gap-2">
-              <Sparkles size={19} />
-              <span className="text-base font-extrabold">Nuclear Hub</span>
+              <FolderDown size={19} />
+              <span className="text-base font-extrabold">Downloads</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                className="rounded-md border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-xs font-bold text-amber-300 active:scale-95"
-                onClick={() => {
-                  haptic('light');
-                  setFakeBankOpen(true);
-                }}
-              >
-                🏦 Loans
-              </button>
-              <button
-                className="rounded-md border px-2.5 py-1 text-xs font-bold active:scale-95"
-                onClick={() => {
-                  haptic('light');
-                  setOfflineDrawerOpen(false);
-                }}
-              >
-                Close
-              </button>
-            </div>
+            <button
+              className="rounded-md border px-2.5 py-1 text-xs font-bold active:scale-95"
+              onClick={() => {
+                haptic('light');
+                setOfflineDrawerOpen(false);
+              }}
+            >
+              Close
+            </button>
           </div>
 
-          {/* 4-Tab Switcher: Offline | Spotify | Wrapped | P2P Sync */}
-          <div className="border-border/60 grid grid-cols-4 gap-1 border-b px-2.5 py-2 text-[11px] font-bold">
-            {(
-              [
-                ['offline', 'Offline'],
-                ['spotify', 'Spotify'],
-                ['wrapped', 'Wrapped'],
-                ['p2p', 'P2P Sync'],
-              ] as const
-            ).map(([key, label]) => (
+          <div className="flex-1 space-y-4 overflow-y-auto p-4">
+            {window.NuclearAndroid?.isIgnoringBatteryOptimizations &&
+              !window.NuclearAndroid.isIgnoringBatteryOptimizations() && (
+                <button
+                  onClick={() => {
+                    haptic('medium');
+                    window.NuclearAndroid?.requestIgnoreBatteryOptimizations?.();
+                  }}
+                  className="flex w-full items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2.5 text-left text-xs text-amber-200 transition active:scale-95"
+                >
+                  <div>
+                    <div className="font-extrabold">
+                      Fix background playback stopping
+                    </div>
+                    <div className="text-[11px] opacity-85">
+                      Allow unrestricted battery so Android does not freeze
+                      playback when the screen is off.
+                    </div>
+                  </div>
+                  <Zap size={18} className="shrink-0 text-amber-400" />
+                </button>
+              )}
+
+            <div className="grid grid-cols-2 gap-2">
               <button
-                key={key}
-                onClick={() => {
-                  haptic('light');
-                  setHubTab(key);
-                }}
-                className={`rounded-lg py-1.5 transition active:scale-95 ${
-                  hubTab === key
-                    ? 'bg-primary text-primary-foreground shadow'
-                    : 'bg-muted/60 opacity-75'
-                }`}
+                className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
+                onClick={() => localAudioInputRef.current?.click()}
               >
-                {label}
+                <Disc size={16} />
+                <span>Play local files</span>
               </button>
-            ))}
-          </div>
-
-          {hubTab === 'p2p' && (
-            <div className="flex-1 overflow-y-auto p-4">
-              <P2pSyncPanel />
+              <button
+                className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
+                onClick={() =>
+                  void downloadTracks(queueItems.map((i) => i.track))
+                }
+              >
+                <Download size={16} />
+                <span>Download queue</span>
+              </button>
             </div>
-          )}
-
-          {hubTab === 'spotify' && (
-            <div className="flex-1 overflow-y-auto p-4">
-              <SpotifyAccountSyncPanel />
-            </div>
-          )}
-
-          {hubTab === 'wrapped' &&
-            (() => {
-              const persona = computeListeningPersona(wrappedStats.hourBuckets);
-              const streak = computeListeningStreak(wrappedStats.activeDays);
-              const mins = Math.round(wrappedStats.totalSeconds / 60);
-              const topArtists = Object.values(wrappedStats.artistStats)
-                .sort((a, b) => b.seconds - a.seconds || b.plays - a.plays)
-                .slice(0, 5);
-              const topTracks = Object.values(wrappedStats.trackStats)
-                .sort((a, b) => b.seconds - a.seconds || b.plays - a.plays)
-                .slice(0, 5);
-
-              return (
-                <div className="flex-1 space-y-4 overflow-y-auto p-4">
-                  {/* Persona Hero Card */}
-                  <div
-                    className="rounded-2xl border border-white/15 p-5 text-center text-white shadow-xl"
-                    style={{
-                      backgroundImage: `linear-gradient(135deg, ${dominantColor}, #141024 85%)`,
-                      backgroundColor: '#141024',
-                    }}
-                  >
-                    <div className="text-4xl">{persona.emoji}</div>
-                    <div className="mt-1 text-xl font-extrabold">
-                      {persona.title}
-                    </div>
-                    <div className="mt-0.5 text-xs opacity-80">
-                      {persona.subtitle}
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-3 gap-2">
-                      <div className="rounded-xl bg-black/30 p-2.5">
-                        <div className="text-lg font-extrabold">{mins}</div>
-                        <div className="text-[10px] opacity-75">MINUTES</div>
-                      </div>
-                      <div className="rounded-xl bg-black/30 p-2.5">
-                        <div className="text-lg font-extrabold">
-                          {wrappedStats.totalPlays}
-                        </div>
-                        <div className="text-[10px] opacity-75">PLAYS</div>
-                      </div>
-                      <div className="rounded-xl bg-black/30 p-2.5">
-                        <div className="text-lg font-extrabold">
-                          {streak}d 🔥
-                        </div>
-                        <div className="text-[10px] opacity-75">STREAK</div>
-                      </div>
-                    </div>
-
-                    <button
-                      onClick={() => {
-                        haptic('medium');
-                        shareWrappedCard(dominantColor);
-                      }}
-                      className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-black shadow transition active:scale-95"
-                    >
-                      <Share2 size={14} /> Share Wrapped Card
-                    </button>
-                  </div>
-
-                  {/* Top Artists */}
-                  <div className="border-border space-y-2 rounded-xl border p-3">
-                    <div className="flex items-center gap-1.5 text-xs font-extrabold">
-                      <Trophy size={14} /> Top Artists
-                    </div>
-                    {topArtists.length === 0 ? (
-                      <div className="py-3 text-center text-xs opacity-60">
-                        Play some songs to build your on-device Wrapped!
-                      </div>
-                    ) : (
-                      topArtists.map((artist, idx) => (
-                        <div
-                          key={artist.name}
-                          className="flex items-center justify-between rounded-lg bg-black/15 px-3 py-2 text-xs"
-                        >
-                          <span className="truncate font-bold">
-                            {idx + 1}. {artist.name}
-                          </span>
-                          <span className="shrink-0 font-mono text-[11px] opacity-75">
-                            {artist.plays} plays •{' '}
-                            {Math.max(1, Math.round(artist.seconds / 60))}m
-                          </span>
-                        </div>
-                      ))
-                    )}
-                  </div>
-
-                  {/* Top Tracks */}
-                  {topTracks.length > 0 && (
-                    <div className="border-border space-y-2 rounded-xl border p-3">
-                      <div className="text-xs font-extrabold">
-                        🎵 Most Played Tracks
-                      </div>
-                      {topTracks.map((t, idx) => (
-                        <div
-                          key={t.key}
-                          className="flex items-center justify-between rounded-lg bg-black/15 px-3 py-2 text-xs"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate font-bold">
-                              {idx + 1}. {t.title}
-                            </div>
-                            <div className="truncate text-[11px] opacity-70">
-                              {t.artist}
-                            </div>
-                          </div>
-                          <span className="ml-2 shrink-0 font-mono text-[11px] opacity-75">
-                            {t.plays}×
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-
-          {hubTab === 'offline' && (
-            <div className="flex-1 space-y-4 overflow-y-auto p-4">
-              {window.NuclearAndroid?.isIgnoringBatteryOptimizations &&
-                !window.NuclearAndroid.isIgnoringBatteryOptimizations() && (
-                  <button
-                    onClick={() => {
-                      haptic('medium');
-                      window.NuclearAndroid?.requestIgnoreBatteryOptimizations?.();
-                    }}
-                    className="flex w-full items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2.5 text-left text-xs text-amber-200 transition active:scale-95"
-                  >
-                    <div>
-                      <div className="font-extrabold">
-                        ⚡ Fix Background Playback Stopping
-                      </div>
-                      <div className="text-[11px] opacity-85">
-                        Tap to allow Unrestricted battery so Android never
-                        freezes Nuclear when the screen is off.
-                      </div>
-                    </div>
-                    <Zap size={18} className="shrink-0 text-amber-400" />
-                  </button>
-                )}
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
-                  onClick={() => localAudioInputRef.current?.click()}
-                >
-                  <Disc size={16} />
-                  <span>Play Local Audio Files</span>
-                </button>
-                <button
-                  className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
-                  onClick={() =>
-                    void downloadTracks(queueItems.map((i) => i.track))
-                  }
-                >
-                  <Download size={16} />
-                  <span>Download Full Queue</span>
-                </button>
-                <button
-                  className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
-                  onClick={handleExportBackup}
-                >
-                  <FolderDown size={16} />
-                  <span>Export Desktop Backup</span>
-                </button>
-                <button
-                  className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
-                  onClick={() => backupInputRef.current?.click()}
-                >
-                  <Upload size={16} />
-                  <span>Import Backup JSON</span>
-                </button>
-              </div>
-
-              {/* Smart Toggles */}
-              <div className="border-border space-y-2 rounded-lg border p-3">
-                <label className="flex items-center justify-between text-xs font-semibold">
-                  <span>
-                    📥 Auto-download played songs (off by default to save space)
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(autoDownloadPlayed)}
-                    onChange={(e) => {
-                      haptic('light');
-                      void setAutoDownloadPlayed(e.target.checked);
-                    }}
-                  />
-                </label>
-                <label className="flex items-center justify-between text-xs font-semibold">
-                  <span>📂 Export copy to Downloads/Nuclear folder</span>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(exportDownloadsToPublic)}
-                    onChange={(e) => {
-                      haptic('light');
-                      void setExportDownloadsToPublic(e.target.checked);
-                    }}
-                  />
-                </label>
-                <label className="flex items-center justify-between text-xs font-semibold">
-                  <span>
-                    ⏭ SponsorBlock (auto-skip non-music intros/outros)
-                  </span>
-                  <input
-                    type="checkbox"
-                    checked={sponsorBlockEnabled}
-                    onChange={(e) => setSponsorBlockEnabled(e.target.checked)}
-                  />
-                </label>
-                <label className="flex items-center justify-between text-xs font-semibold">
-                  <span>🎤 Live Floating Lyric Bar (above Mini-Player)</span>
-                  <input
-                    type="checkbox"
-                    checked={floatingLyricsEnabled}
-                    onChange={(e) => setFloatingLyricsEnabled(e.target.checked)}
-                  />
-                </label>
-                <label className="flex items-center justify-between text-xs font-semibold">
-                  <span>🌑 True OLED Black Mode (#000000 AMOLED)</span>
-                  <input
-                    type="checkbox"
-                    checked={oledBlackMode}
-                    onChange={(e) => setOledBlackMode(e.target.checked)}
-                  />
-                </label>
-              </div>
-
-              <CustomWallpaperSection compact />
 
               {/* Downloaded Songs List */}
               <div>
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold">
-                    Downloaded Songs ({Object.keys(downloadedItems).length})
-                    {exportDownloadsToPublic
-                      ? ' — Saved in App & Downloads/Nuclear/'
-                      : ' — Offline App Cache'}
+                    Downloaded songs ({Object.keys(downloadedItems).length})
                   </h3>
                   {Object.keys(downloadedItems).length > 0 && (
                     <button
@@ -1120,33 +849,17 @@ export const MobileAndroidShell: FC = () => {
                 )}
               </div>
             </div>
-          )}
         </div>
       )}
 
-      {/* Full-Screen Now Playing Sheet (Material You Dynamic Palette + Synced Lyrics + Audio DSP) */}
+      {/* Full-Screen Now Playing Sheet */}
       {nowPlayingOpen && (
         <div
           className="animate-in slide-in-from-bottom-6 fixed inset-0 z-50 flex flex-col overflow-hidden pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(3.5rem,env(safe-area-inset-bottom))] duration-200 select-none"
-          style={
-            customWallpaper.enabled && customWallpaper.imageDataUrl
-              ? {
-                  backgroundImage: `linear-gradient(rgba(0, 0, 0, ${Math.max(0.35, customWallpaper.dim)}), rgba(0, 0, 0, ${Math.max(0.5, customWallpaper.dim)})), url("${customWallpaper.imageDataUrl.replace(/["\\\r\n]/g, '')}")`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  backgroundColor: '#000000',
-                  color: '#ffffff',
-                }
-              : {
-                  backgroundImage: oledBlackMode
-                    ? `radial-gradient(circle at 50% 18%, ${dominantColor}44 0%, #000000 70%)`
-                    : `radial-gradient(circle at 50% 18%, ${dominantColor}66 0%, var(--background) 75%)`,
-                  backgroundColor: oledBlackMode
-                    ? '#000000'
-                    : 'var(--background)',
-                  color: oledBlackMode ? '#ffffff' : 'var(--foreground)',
-                }
-          }
+          style={{
+            backgroundColor: oledBlackMode ? '#000000' : 'var(--background)',
+            color: oledBlackMode ? '#ffffff' : 'var(--foreground)',
+          }}
         >
           {/* Drag Handle + Header */}
           <div
@@ -1188,7 +901,6 @@ export const MobileAndroidShell: FC = () => {
                 [
                   ['player', 'Player'],
                   ['lyrics', 'Lyrics'],
-                  ['dsp', 'EQ'],
                   ['queue', 'Queue'],
                 ] as const
               ).map(([tabKey, label]) => (
@@ -1389,11 +1101,6 @@ export const MobileAndroidShell: FC = () => {
                   {isTrackDownloaded && (
                     <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300">
                       Offline
-                    </span>
-                  )}
-                  {sponsorBlockEnabled && (
-                    <span className="rounded-full bg-amber-500/15 px-3 py-1 text-amber-300">
-                      SponsorBlock
                     </span>
                   )}
                   {playbackSpeed !== 1 && (
@@ -1707,7 +1414,7 @@ export const MobileAndroidShell: FC = () => {
             </div>
           )}
 
-          {/* TAB 3: AUDIO DSP, EQUALIZER, SPEED/PITCH & SPONSORBLOCK */}
+          {/* TAB 3: EQUALIZER, SPEED/PITCH & SPONSORBLOCK */}
           {nowPlayingTab === 'dsp' && (
             <div className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-[clamp(16px,5vw,24px)] py-3">
               <AudioDspPanel showMobileOnlyControls />
@@ -1937,10 +1644,6 @@ export const MobileAndroidShell: FC = () => {
         </div>
       )}
 
-      <FakeBankModal
-        open={fakeBankOpen}
-        onClose={() => setFakeBankOpen(false)}
-      />
     </>
   );
 };

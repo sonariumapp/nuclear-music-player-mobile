@@ -9,8 +9,14 @@ import { copyDirRecursive } from '../tauri/commands';
 
 export const PLUGINS_DIR_NAME = 'plugins';
 
+let appDataDirPromise: Promise<string> | null = null;
+const getCachedAppDataDir = (): Promise<string> => {
+  appDataDirPromise ??= appDataDir();
+  return appDataDirPromise;
+};
+
 export const getPluginsDir = async (): Promise<string> => {
-  const base = await appDataDir();
+  const base = await getCachedAppDataDir();
   return join(base, PLUGINS_DIR_NAME);
 };
 
@@ -64,7 +70,7 @@ export const installPluginToManagedDir = async (
     });
   }
 
-  const appData = await appDataDir();
+  const appData = await getCachedAppDataDir();
   const absoluteDestination = await join(appData, destination);
   Logger.plugins.debug(`Copying plugin files to ${absoluteDestination}`);
   await copyDirRecursive(fromPath, absoluteDestination);
@@ -78,7 +84,7 @@ const resolveRelativeManagedPath = async (
   absolutePath: string,
 ): Promise<string | undefined> => {
   const normalizedPath = await normalize(absolutePath);
-  const normalizedBase = await normalize(await appDataDir());
+  const normalizedBase = await normalize(await getCachedAppDataDir());
   if (!normalizedPath.startsWith(normalizedBase)) {
     return undefined;
   }

@@ -9,8 +9,6 @@ import {
   MicVocalIcon,
   MusicIcon,
   SettingsIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
   UserIcon,
 } from 'lucide-react';
 import { useEffect } from 'react';
@@ -58,7 +56,6 @@ const RootComponent = () => {
   } = useLayoutStore();
   const router = useRouter();
   const openSettings = useSettingsModalStore((state) => state.open);
-  const openDesktopHub = useMobileEnhancementsStore((s) => s.openDesktopHub);
   useStartupStore((state) => state.isStartingUp);
   useEffect(() => {
     if (
@@ -209,16 +206,6 @@ const RootComponent = () => {
                 />
                 <CustomViewSidebarEntries />
               </div>
-              <SidebarNavigationItem
-                icon={<SparklesIcon />}
-                label="Nuclear Hub"
-                onClick={() => openDesktopHub('spotify')}
-              />
-              <SidebarNavigationItem
-                icon={<SlidersHorizontalIcon />}
-                label="Audio DSP"
-                onClick={() => openDesktopHub('dsp')}
-              />
               <SidebarNavigationItem
                 icon={<SettingsIcon />}
                 label={tPrefs('title')}

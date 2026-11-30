@@ -1,4 +1,10 @@
 import { appDataDir, join } from '@tauri-apps/api/path';
+
+let appDataDirPromise: Promise<string> | null = null;
+const getCachedAppDataDir = (): Promise<string> => {
+  appDataDirPromise ??= appDataDir();
+  return appDataDirPromise;
+};
 import { BaseDirectory, remove } from '@tauri-apps/plugin-fs';
 import { LazyStore } from '@tauri-apps/plugin-store';
 import { toast } from 'sonner';
@@ -258,7 +264,7 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
 
       const artistName =
         track.artists?.map((a) => a.name).join(', ') || 'Unknown Artist';
-      const baseDir = await appDataDir();
+      const baseDir = await getCachedAppDataDir();
       const downloadsDir = await join(baseDir, DOWNLOADS_DIR_NAME);
 
       let downloadedFrom: StreamCandidate | undefined;

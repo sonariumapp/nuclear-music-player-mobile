@@ -82,7 +82,6 @@ type MobileEnhancementsState = {
   desktopStreamPickerOpen: boolean;
   sleepEndAt: number | null;
   oledBlackMode: boolean;
-  sponsorBlockEnabled: boolean;
   smartAutoCacheEnabled: boolean;
   playbackSpeed: number;
   preservePitch: boolean;
@@ -110,7 +109,6 @@ type MobileEnhancementsState = {
   setSleepEndAt: (ts: number | null) => void;
   cycleSleepTimer: () => void;
   setOledBlackMode: (enabled: boolean) => void;
-  setSponsorBlockEnabled: (enabled: boolean) => void;
   setSmartAutoCacheEnabled: (enabled: boolean) => void;
   setPlaybackSpeed: (speed: number) => void;
   setPreservePitch: (preserve: boolean) => void;
@@ -138,7 +136,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       desktopStreamPickerOpen: false,
       sleepEndAt: null,
       oledBlackMode: false,
-      sponsorBlockEnabled: true,
       smartAutoCacheEnabled: false,
       playbackSpeed: 1.0,
       preservePitch: true,
@@ -189,8 +186,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
         }
       },
       setOledBlackMode: (oledBlackMode) => set({ oledBlackMode }),
-      setSponsorBlockEnabled: (sponsorBlockEnabled) =>
-        set({ sponsorBlockEnabled }),
       setSmartAutoCacheEnabled: (smartAutoCacheEnabled) => {
         set({ smartAutoCacheEnabled });
         void useSettingsStore
@@ -253,7 +248,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       }),
       partialize: (state) => ({
         oledBlackMode: state.oledBlackMode,
-        sponsorBlockEnabled: state.sponsorBlockEnabled,
         smartAutoCacheEnabled: state.smartAutoCacheEnabled,
         playbackSpeed: state.playbackSpeed,
         preservePitch: state.preservePitch,
@@ -1173,7 +1167,6 @@ export const initMobileEnhancements = () => {
     }
 
     const {
-      sponsorBlockEnabled,
       sponsorSegments,
       crossfadeSeconds,
       silenceTrimEnabled,
@@ -1275,7 +1268,7 @@ export const initMobileEnhancements = () => {
     }
 
     if (
-      sponsorBlockEnabled &&
+      true &&
       soundState.status === 'playing' &&
       sponsorSegments.length > 0 &&
       now - lastSponsorSkipAt >= 1500

@@ -216,22 +216,9 @@ describe('ConnectedVolume', () => {
 });
 
 describe('Desktop Android-Parity Controls', () => {
-  it('opens Nuclear Hub to Spotify Sync and Audio DSP without shake-to-skip', async () => {
+  it('toggles sleep timer from player bar', async () => {
     await Wrapper.mount();
-
     await userEvent.click(screen.getByRole('button', { name: 'Sleep Timer' }));
     expect(useMobileEnhancementsStore.getState().sleepEndAt).not.toBeNull();
-
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Open Audio DSP' }),
-    );
-    expect(screen.getByTestId('desktop-hub-modal')).toBeInTheDocument();
-    expect(screen.getByText('Audio DSP & Output Engine')).toBeInTheDocument();
-    expect(
-      screen.queryByText('Shake Phone to Skip Track'),
-    ).not.toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Spotify Sync' }));
-    expect(screen.getByText('Public Spotify Account Sync')).toBeInTheDocument();
   });
 });
