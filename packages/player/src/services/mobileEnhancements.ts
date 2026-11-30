@@ -13,7 +13,6 @@ import { httpHost } from './httpHost';
 import { initP2pSync } from './p2pSync';
 import { playbackManager } from './playback';
 import { playbackSettings } from './playbackSettings';
-
 import { useSpotifyAccountSyncStore } from './spotifyAccountSync';
 import { useWrappedStatsStore } from './wrappedStats';
 
@@ -737,8 +736,6 @@ let activeDspAudio: HTMLAudioElement | null = null;
 let activeDspGraph: DspGraph | null = null;
 let activeAnalyser: AnalyserNode | null = null;
 
-
-
 const isAndroidDevice = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
@@ -936,7 +933,6 @@ export const syncAudioElementDsp = () => {
         0.02,
       );
     }
-
   }
 };
 

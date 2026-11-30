@@ -6,12 +6,7 @@ export type MobileLrcLine = {
 };
 
 export type MobileLyricsSource =
-  | 'nuclear'
-  | 'lrclib'
-  | 'netease'
-  | 'kugou'
-  | 'genius'
-  | 'ovh';
+  'nuclear' | 'lrclib' | 'netease' | 'kugou' | 'genius' | 'ovh';
 
 export type MobileLyricsResult = {
   source: string;

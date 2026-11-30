@@ -31,7 +31,9 @@ const fetchJson = async <T>(
     return JSON.parse(response.body) as T;
   } catch (error) {
     if (signal?.aborted) {
-      throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
+      throw error instanceof Error
+        ? error
+        : new DOMException('Aborted', 'AbortError');
     }
     Logger.lyrics?.debug?.(`Lyrics provider request failed: ${url}`);
     return null;
@@ -79,7 +81,9 @@ const attributedLyricsToLrc = (lyrics: Lyrics): string => {
         .trim();
       return { timeSec, text };
     })
-    .filter((line) => Number.isFinite(line.timeSec) && line.timeSec >= 0 && line.text)
+    .filter(
+      (line) => Number.isFinite(line.timeSec) && line.timeSec >= 0 && line.text,
+    )
     .sort((a, b) => a.timeSec - b.timeSec);
 
   return lines
@@ -123,7 +127,12 @@ const pickAttributedResult = (
       }
     }
 
-    if (!firstPlain && (lyr.type === 'plain' || lyr.type === 'lineSynced' || lyr.type === 'wordSynced')) {
+    if (
+      !firstPlain &&
+      (lyr.type === 'plain' ||
+        lyr.type === 'lineSynced' ||
+        lyr.type === 'wordSynced')
+    ) {
       const plain = attributedLyricsToPlain(lyr);
       if (plain) {
         firstPlain = {
@@ -153,7 +162,9 @@ export const fetchNuclearLyrics = async (
     return pickAttributedResult(attributed);
   } catch (error) {
     if (signal?.aborted) {
-      throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
+      throw error instanceof Error
+        ? error
+        : new DOMException('Aborted', 'AbortError');
     }
     Logger.lyrics?.warn?.('Nuclear lyrics lookup failed');
     return null;
@@ -208,7 +219,8 @@ export const fetchLrclibLyrics = async (
       if (response.status === 429 || response.status >= 500) {
         lrclibFailures++;
         lrclibCooldownUntil =
-          Date.now() + Math.min(10 * 60 * 1000, 15000 * Math.pow(2, lrclibFailures - 1));
+          Date.now() +
+          Math.min(10 * 60 * 1000, 15000 * Math.pow(2, lrclibFailures - 1));
         return null;
       }
 
@@ -229,7 +241,9 @@ export const fetchLrclibLyrics = async (
       }
     } catch (error) {
       if (signal?.aborted) {
-        throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
+        throw error instanceof Error
+          ? error
+          : new DOMException('Aborted', 'AbortError');
       }
       Logger.lyrics?.debug?.(`LRCLIB request failed: ${url}`);
     }
