@@ -2,7 +2,7 @@ name: Upstream sync
 
 on:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '17 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -93,8 +93,8 @@ jobs:
               core.info(`Release ${release.tag_name} already tracked.`);
             }
 
-            const watchPaths = ['packages/plugin-sdk', 'packages/api', 'docs'];
-            const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+            const watchPaths = ['packages/plugin-sdk', 'packages/api', 'packages/player', 'packages/ui', 'packages/model', 'packages/themes'];
+            const since = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
             for (const path of watchPaths) {
               const { data: commits } = await github.rest.repos.listCommits({
                 owner,
