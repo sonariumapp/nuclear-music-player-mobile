@@ -497,16 +497,6 @@
           "description": "Podstawowy adres URL HTTP API do dostępu programistycznego."
         }
       },
-      "mcp": {
-        "enabled": {
-          "title": "Włącz serwer MCP",
-          "description": "Uruchom lokalny serwer MCP, który pozwala narzędziom AI sterować Nuclear."
-        },
-        "serverUrl": {
-          "title": "Adres URL serwera MCP",
-          "description": "Podłącz narzędzie AI pod ten adres URL, aby połączyć się z Nuclear."
-        }
-      },
       "mpd": {
         "enabled": {
           "title": "Włącz serwer MPD",

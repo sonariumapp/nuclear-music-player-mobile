@@ -21,9 +21,9 @@ export const TEST_CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: '2026-02-20T14:00',
-    description: 'MCP server for controlling Nuclear from AI agents',
+    description: 'HTTP API for controlling Nuclear from external tools',
     type: 'feature',
-    tags: [{ label: 'MCP', color: 'green' }],
+    tags: [{ label: 'HTTP API', color: 'green' }],
   },
   {
     date: '2026-02-20T12:00',

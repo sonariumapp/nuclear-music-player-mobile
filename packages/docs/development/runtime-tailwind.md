@@ -4,7 +4,7 @@ description: How Nuclear makes Tailwind CSS for custom views at runtime
 
 # Runtime Tailwind
 
-Plugins and MCP clients can add custom views to the player. These views use Tailwind classes. The player builds its CSS only from its own source files. Thus a class that only a custom view uses has no CSS in the player build.
+Plugins and external clients can add custom views to the player. These views use Tailwind classes. The player builds its CSS only from its own source files. Thus a class that only a custom view uses has no CSS in the player build.
 
 As a solution, the player compiles Tailwind CSS at runtime, only for the open custom view. When a custom view opens, the player collects the classes in the page and compiles them with the Tailwind compiler. The page is monitored for new classes. When they're added to the page, the player compiles again. When the view closes, the player removes the CSS and stops the observer. When no custom view is open, Tailwind does not operate.
 

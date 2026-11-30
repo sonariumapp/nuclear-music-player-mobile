@@ -123,7 +123,7 @@ type ViewsHost = {
 };
 ```
 
-MCP and HTTP clients send views as TSX source. They use this type:
+HTTP clients can also send views as TSX source. They use this type:
 
 ```typescript
 type RawViewDefinition = {
@@ -134,5 +134,3 @@ type RawViewDefinition = {
   routes: { path: string; export?: string }[];
 };
 ```
-
-For more information, see [MCP server](../integrations/mcp-server.md#views-from-mcp-clients).

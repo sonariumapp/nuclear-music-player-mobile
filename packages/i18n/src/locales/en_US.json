@@ -523,16 +523,6 @@
           "description": "HTTP API base URL for programmatic access."
         }
       },
-      "mcp": {
-        "enabled": {
-          "title": "Enable MCP Server",
-          "description": "Start a local MCP server that allows AI tools to control Nuclear."
-        },
-        "serverUrl": {
-          "title": "MCP Server URL",
-          "description": "Point your AI tool to this URL to connect to Nuclear."
-        }
-      },
       "mpd": {
         "enabled": {
           "title": "Enable MPD Server",
