@@ -12,6 +12,7 @@ this fork is what i want from a mobile music player: fast, clean, native-feeling
 - clean and native ui, not oversized
 - better performance, less ram
 - works on older and newer androids
+- should run fine on waydroid too
 - local files, downloads, playlists, lyrics
 - plugins stay
 - better sound, better security, works fine with vpn/proxy
