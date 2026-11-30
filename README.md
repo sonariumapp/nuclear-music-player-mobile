@@ -4,6 +4,17 @@ nuclear music player, but actually made for mobile.
 
 built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by ivan, and based on [nuclear](https://github.com/nukeop/nuclear) by nukeop and contributors.
 
+## what it is?
+
+- android only fork
+- clean and native ui
+- better performance
+- works on older and newer androids
+- should run fine on waydroid
+- local files, downloads, playlists, lyrics
+- plugins stay
+- better sound, better security, works fine with vpn/proxy
+
 ## downloads
 
 get apk from [github releases](https://github.com/visadaking/nuclear-music-player-mobile/releases).
