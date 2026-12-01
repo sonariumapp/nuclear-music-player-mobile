@@ -19,7 +19,7 @@ this fork is what i want from a mobile music player: fast, clean, native-feeling
 
 ## downloads
 
-get apk from [github releases](https://github.com/visadaking/nuclear-music-player-mobile/releases). releases only - no random apk mirrors.
+get apk from [github releases](https://github.com/visadaking/nuclear-music-player-mobile/releases).
 
 ## build it yourself
 
