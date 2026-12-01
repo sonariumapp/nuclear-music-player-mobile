@@ -1,6 +1,6 @@
-# nuclear music player mobile
+# sonarium
 
-nuclear music player, but actually made for mobile.
+sonarium a fork based on nuclear music player
 
 built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by ivan, and based on [nuclear](https://github.com/nukeop/nuclear) by nukeop and contributors.
 
