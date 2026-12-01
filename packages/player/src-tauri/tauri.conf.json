@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nuclear Music Player Mobile",
+  "productName": "Nuclear Music Player",
   "mainBinaryName": "nuclear-music-player",
   "version": "1.1.4",
   "identifier": "com.nuclearplayermobile",
@@ -18,8 +18,8 @@
   "bundle": {
     "active": true,
     "category": "Music",
-    "shortDescription": "Mobile-first music player based on Nuclear",
-    "longDescription": "Nuclear Music Player Mobile is a FOSS mobile-focused fork of Nuclear. Credits to nukeop/Nuclear and Ivan (nuclear-mobile).",
+    "shortDescription": "Music player for Android, based on Nuclear",
+    "longDescription": "Nuclear Music Player is a FOSS mobile-first fork based on Nuclear. Credits to nukeop/Nuclear and Ivan (nuclear-mobile).",
     "copyright": "Copyright 2025-2026 nukeop",
     "homepage": "https://nuclearplayer.com",
     "createUpdaterArtifacts": false,

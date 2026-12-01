@@ -40,7 +40,7 @@
         <receiver
             android:name=".NuclearWidgetProvider"
             android:exported="true"
-            android:label="Nuclear Player">
+            android:label="Nuclear Music Player">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
