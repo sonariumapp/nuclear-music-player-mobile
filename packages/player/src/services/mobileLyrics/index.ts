@@ -73,7 +73,11 @@ const toResult = (
   synced,
   instrumental,
   lines: synced && !instrumental ? parseLrc(text) : [],
-  plainText: instrumental ? '' : synced ? stripLrcTimestamps(text) : text.trim(),
+  plainText: instrumental
+    ? ''
+    : synced
+      ? stripLrcTimestamps(text)
+      : text.trim(),
   raw: instrumental ? '' : text,
 });
 
@@ -189,13 +193,16 @@ export const fetchMobileLyrics = async (
       }
     } catch (error) {
       if (isAbortError(error) || signal?.aborted) {
-        throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
+        throw error instanceof Error
+          ? error
+          : new DOMException('Aborted', 'AbortError');
       }
       Logger.lyrics.debug(`Mobile lyrics provider failed: ${provider}`);
     }
   }
 
-  const finalPick = selected ?? (firstPlain ? { ...firstPlain, synced: false } : null);
+  const finalPick =
+    selected ?? (firstPlain ? { ...firstPlain, synced: false } : null);
   if (!finalPick) {
     return null;
   }

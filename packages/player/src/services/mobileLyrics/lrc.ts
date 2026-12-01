@@ -65,20 +65,19 @@ export const parseLrc = (
       const seconds = Number(match[2]);
       const fractionText = match[3] || '0';
 
-      let fraction = 0;
-      if (fractionText.length === 1) {
-        fraction = Number(fractionText) / 10;
-      } else if (fractionText.length === 2) {
-        fraction = Number(fractionText) / 100;
-      } else {
-        fraction = Number(fractionText.slice(0, 3)) / 1000;
-      }
+      const fraction =
+        fractionText.length === 1
+          ? Number(fractionText) / 10
+          : fractionText.length === 2
+            ? Number(fractionText) / 100
+            : Number(fractionText.slice(0, 3)) / 1000;
+      const timeSec = Math.max(
+        0,
+        minutes * 60 + seconds + fraction - offsetSeconds,
+      );
 
       result.push({
-        timeSec: Math.max(
-          0,
-          minutes * 60 + seconds + fraction - offsetSeconds,
-        ),
+        timeSec,
         text: lyricText,
       });
     }
@@ -112,7 +111,9 @@ export const findCurrentLyricIndex = (
 };
 
 export const isInstrumentalLyrics = (value: unknown): boolean => {
-  const text = cleanLyricsText(value, { cleanSectionHeaders: false }).toLowerCase();
+  const text = cleanLyricsText(value, {
+    cleanSectionHeaders: false,
+  }).toLowerCase();
   if (!text) {
     return false;
   }

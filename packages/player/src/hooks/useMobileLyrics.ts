@@ -9,7 +9,10 @@ import {
   type MobileLyricsResult,
 } from '../services/mobileLyrics';
 
-type UseMobileLyricsOptions = Omit<MobileLyricsFetchOptions, 'track' | 'signal'> & {
+type UseMobileLyricsOptions = Omit<
+  MobileLyricsFetchOptions,
+  'track' | 'signal'
+> & {
   enabled?: boolean;
 };
 
