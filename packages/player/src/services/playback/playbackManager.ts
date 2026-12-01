@@ -215,6 +215,19 @@ export class PlaybackManager {
     const candidates = item?.track.streamCandidates ?? [];
     const wasPlaying = useSoundStore.getState().status === 'playing';
 
+    const looksLikeExpiredOrBadStream =
+      /403|forbidden|format error|media_element_error|network|src not supported/i.test(
+        message,
+      );
+    if (item && looksLikeExpiredOrBadStream) {
+      this.playRequested = wasPlaying;
+      this.mountedItemId = null;
+      useSoundStore.getState().stop();
+      useSoundStore.getState().setSrc(null);
+      eventBus.emit('streamSourceInvalid', item.track);
+      return;
+    }
+
     if (item && candidates.length > 1) {
       this.mountedItemId = null;
       this.playRequested = wasPlaying;

@@ -18,12 +18,10 @@ import {
   Repeat,
   Repeat1,
   Send,
-  Share2,
   Shuffle,
   SkipBack,
   SkipForward,
   Sliders,
-  Sparkles,
   Trash2,
   Zap,
 } from 'lucide-react';
@@ -45,11 +43,9 @@ import {
 } from '../services/mobileEnhancements';
 import { useP2pSyncStore } from '../services/p2pSync';
 import { playbackManager } from '../services/playback';
-import { shareTrack } from '../services/shareService';
 import { resolveAllProviderCandidates } from '../services/streamingHost';
 import { isOfflineBypassed } from '../services/streamResolution/offlineBypass';
 import {
-  shareTrackVibeCard,
 } from '../services/vibeCardGenerator';
 import { getTrackDownloadKey, useDownloadStore } from '../stores/downloadStore';
 import { useQueueStore } from '../stores/queue/queueStore';
@@ -119,7 +115,6 @@ export const MobileAndroidShell: FC = () => {
     sleepEndAt,
     oledBlackMode,
     playbackSpeed,
-    dominantColor,
     syncedLyrics,
     plainLyrics,
     lyricsLoading,
@@ -1143,37 +1138,6 @@ export const MobileAndroidShell: FC = () => {
                         </button>
                       )}
                       <button
-                        className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
-                        onClick={() => {
-                          haptic('medium');
-                          void shareTrack(track);
-                        }}
-                        aria-label="Share Song"
-                        title="Share Song"
-                      >
-                        <Share2 size={19} />
-                      </button>
-                      <button
-                        className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
-                        onClick={() => {
-                          haptic('medium');
-                          void shareTrackVibeCard({
-                            title: track.title,
-                            artist: artistName,
-                            coverUrl,
-                            dominantColor,
-                            lyricLine:
-                              activeLyricIndex >= 0
-                                ? syncedLyrics[activeLyricIndex]?.text
-                                : undefined,
-                          });
-                        }}
-                        aria-label="Share Vibe Card"
-                        title="Share Vibe Card"
-                      >
-                        <Sparkles size={18} />
-                      </button>
-                      <button
                         className="flex size-9 items-center justify-center rounded-full transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                         onClick={() => {
                           haptic('medium');
@@ -1347,12 +1311,10 @@ export const MobileAndroidShell: FC = () => {
                   </span>
                 </div>
               ) : syncedLyrics.length > 0 ? (
-                <div className="space-y-3 py-6">
-                  <div className="mb-2 text-center text-[11px] opacity-60">
-                    Tap any lyric line to jump directly to that timestamp
-                  </div>
+                <div className="space-y-5 py-10 pb-24">
                   {syncedLyrics.map((line, idx) => {
                     const isActive = idx === activeLyricIndex;
+                    const isPast = idx < activeLyricIndex;
                     return (
                       <button
                         key={`${line.timeSec}-${idx}`}
@@ -1362,41 +1324,21 @@ export const MobileAndroidShell: FC = () => {
                           useSoundStore.getState().seekTo(line.timeSec);
                           playbackManager.play();
                         }}
-                        className={`block w-full rounded-lg px-3 py-2 text-left transition-all ${
+                        className={`block w-full px-2 text-left transition-all duration-300 ${
                           isActive
-                            ? 'bg-primary/25 scale-[1.02] text-lg font-extrabold'
-                            : 'text-sm opacity-60 hover:opacity-90'
+                            ? 'text-[1.65rem] leading-snug font-extrabold text-current opacity-100'
+                            : isPast
+                              ? 'text-xl leading-snug font-semibold opacity-35'
+                              : 'text-xl leading-snug font-semibold opacity-55 hover:opacity-80'
                         }`}
                       >
-                        <span className="mr-2 font-mono text-[10px] opacity-60">
-                          {formatSeconds(line.timeSec)}
-                        </span>
-                        <span>{line.text}</span>
-                        {isActive && track && (
-                          <span
-                            role="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              haptic('medium');
-                              void shareTrackVibeCard({
-                                title: track.title,
-                                artist: artistName,
-                                coverUrl,
-                                dominantColor,
-                                lyricLine: line.text,
-                              });
-                            }}
-                            className="ml-2 inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 align-middle text-[10px] font-bold"
-                          >
-                            <Share2 size={10} /> Card
-                          </span>
-                        )}
+                        {line.text}
                       </button>
                     );
                   })}
                 </div>
               ) : plainLyrics ? (
-                <pre className="font-sans text-sm leading-relaxed whitespace-pre-wrap opacity-90">
+                <pre className="font-sans text-lg leading-relaxed whitespace-pre-wrap opacity-90">
                   {plainLyrics}
                 </pre>
               ) : (
