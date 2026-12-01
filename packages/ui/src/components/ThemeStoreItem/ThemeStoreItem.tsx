@@ -63,7 +63,10 @@ const ThemeStoreItemBase: FC<ThemeStoreItemProps> = ({
   } = labels;
 
   return (
-    <div data-testid="theme-store-item" className="flex flex-col gap-2 sm:flex-row">
+    <div
+      data-testid="theme-store-item"
+      className="flex flex-col gap-2 sm:flex-row"
+    >
       <Box
         variant="tertiary"
         className={cn('relative h-auto overflow-hidden p-2', className)}
