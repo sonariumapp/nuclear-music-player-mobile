@@ -18,6 +18,22 @@ export class AudioSourceFactory {
       return { url: stream.url, protocol: 'hls' };
     }
 
+    const isLocalUrl =
+      stream.url.startsWith('blob:') ||
+      stream.url.startsWith('data:') ||
+      stream.url.startsWith('file:') ||
+      stream.url.startsWith('tauri:') ||
+      stream.url.startsWith('asset:') ||
+      stream.url.startsWith('http://asset.localhost');
+
+    if (isLocalUrl) {
+      return {
+        url: stream.url,
+        protocol: stream.protocol,
+        mimeType: stream.mimeType,
+      };
+    }
+
     const proxyUrl = this.proxiedUrl(stream.url, await this.streamServerPort());
 
     const durationMs = stream.durationMs ?? candidate.durationMs;

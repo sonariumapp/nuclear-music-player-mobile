@@ -89,6 +89,7 @@ type MobileEnhancementsState = {
   loudnessBoostDb: number;
   eqBands: [number, number, number, number, number];
   dominantColor: string;
+  artworkPlayerTheme: boolean;
   lyricsTrackItemId: string | null;
   syncedLyrics: LrcLine[];
   plainLyrics: string | null;
@@ -143,6 +144,7 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       loudnessBoostDb: 0,
       eqBands: [0, 0, 0, 0, 0],
       dominantColor: '#7c3aed',
+      artworkPlayerTheme: false,
       lyricsTrackItemId: null,
       syncedLyrics: [],
       plainLyrics: null,
@@ -186,6 +188,7 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
         }
       },
       setOledBlackMode: (oledBlackMode) => set({ oledBlackMode }),
+      setArtworkPlayerTheme: (artworkPlayerTheme) => set({ artworkPlayerTheme }),
       setSmartAutoCacheEnabled: (smartAutoCacheEnabled) => {
         set({ smartAutoCacheEnabled });
         void useSettingsStore

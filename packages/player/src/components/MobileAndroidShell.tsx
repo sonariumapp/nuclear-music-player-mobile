@@ -118,7 +118,10 @@ export const MobileAndroidShell: FC = () => {
     syncedLyrics,
     plainLyrics,
     lyricsLoading,
+    artworkPlayerTheme,
+    dominantColor,
     setNowPlayingOpen,
+    setArtworkPlayerTheme,
     setNowPlayingTab,
     cycleSleepTimer,
   } = useMobileEnhancementsStore();
@@ -852,6 +855,10 @@ export const MobileAndroidShell: FC = () => {
         <div
           className="animate-in slide-in-from-bottom-6 fixed inset-0 z-50 flex flex-col overflow-hidden pt-[max(0.5rem,env(safe-area-inset-top))] pb-[max(3.5rem,env(safe-area-inset-bottom))] duration-200 select-none"
           style={{
+            backgroundImage:
+              !oledBlackMode && artworkPlayerTheme
+                ? `radial-gradient(circle at 50% 18%, ${dominantColor}66 0%, var(--background) 75%)`
+                : undefined,
             backgroundColor: oledBlackMode ? '#000000' : 'var(--background)',
             color: oledBlackMode ? '#ffffff' : 'var(--foreground)',
           }}
@@ -1305,10 +1312,7 @@ export const MobileAndroidShell: FC = () => {
               </div>
               {lyricsLoading ? (
                 <div className="flex h-full flex-col items-center justify-center gap-2 opacity-75">
-                  <Loader2 size={28} className="animate-spin" />
-                  <span className="text-sm">
-                    Fetching synced lyrics from LRCLIB...
-                  </span>
+                  <span className="text-sm">Fetching synced lyrics...</span>
                 </div>
               ) : syncedLyrics.length > 0 ? (
                 <div className="space-y-5 py-10 pb-24">
@@ -1359,6 +1363,14 @@ export const MobileAndroidShell: FC = () => {
           {/* TAB 3: EQUALIZER, SPEED/PITCH & SPONSORBLOCK */}
           {nowPlayingTab === 'dsp' && (
             <div className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-[clamp(16px,5vw,24px)] py-3">
+              <label className="mb-3 flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs font-semibold">
+                <span>Use artwork colors for player theme</span>
+                <input
+                  type="checkbox"
+                  checked={artworkPlayerTheme}
+                  onChange={(e) => setArtworkPlayerTheme(e.target.checked)}
+                />
+              </label>
               <AudioDspPanel showMobileOnlyControls />
             </div>
           )}
