@@ -9,7 +9,7 @@ fix lands in the next release.
 
 - the sonarium android app and the rust backend inside it
 - peer sync (the pairing token protocol)
-- nuclear jam, the lan remote control http api
+- sonarium jam, the lan remote control http api
 - the android kotlin bridge (media session, notifications, exports)
 - the plugin system and its marketplace
 

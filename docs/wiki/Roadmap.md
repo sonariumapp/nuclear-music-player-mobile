@@ -42,7 +42,7 @@ compiling.
 
 ## jam hardening
 
-[[nuclear-jam]] works but has no auth. adding a pairing token like
+[[sonarium-jam]] works but has no auth. adding a pairing token like
 peer sync has is on the list.
 
 ## not planned

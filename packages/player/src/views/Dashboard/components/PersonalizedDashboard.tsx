@@ -4,19 +4,13 @@ import {
   Bookmark,
   ChevronLeft,
   ChevronRight,
-  Flame,
-  Headphones,
   Heart,
   Layers,
   Loader2,
-  Moon,
   Music2,
   Play,
   Plus,
   RefreshCw,
-  Sparkles,
-  Sun,
-  Sunset,
 } from 'lucide-react';
 import {
   FC,
@@ -37,14 +31,12 @@ import {
 } from '@nuclearplayer/model';
 import {
   Badge,
-  Box,
   Button,
   Card,
   CardGrid,
   EmptyState,
   Mosaic,
   Popover,
-  StatChip,
 } from '@nuclearplayer/ui';
 
 import { haptic } from '../../../services/androidMediaBridge';
@@ -63,40 +55,10 @@ import {
 } from '../../../services/personalizedFeed';
 import { playbackManager } from '../../../services/playback';
 import { commands } from '../../../services/tauri/bindings';
-import {
-  computeListeningPersona,
-  computeListeningStreak,
-  useWrappedStatsStore,
-} from '../../../services/wrappedStats';
+import { useWrappedStatsStore } from '../../../services/wrappedStats';
 import { useFavoritesStore } from '../../../stores/favoritesStore';
 import { usePlaylistStore } from '../../../stores/playlistStore';
 import { useQueueStore } from '../../../stores/queue/queueStore';
-
-const greetingForHour = (hour: number): { text: string; icon: ReactNode } => {
-  if (hour >= 0 && hour < 5) {
-    return { text: 'Late Night Session', icon: <Moon size={18} /> };
-  }
-  if (hour >= 5 && hour < 12) {
-    return { text: 'Good Morning', icon: <Sunset size={18} /> };
-  }
-  if (hour >= 12 && hour < 18) {
-    return { text: 'Good Afternoon', icon: <Sun size={18} /> };
-  }
-  return { text: 'Good Evening', icon: <Moon size={18} /> };
-};
-
-const personaIcon = (title: string): ReactNode => {
-  if (title.includes('Dreamer') || title.includes('Owl')) {
-    return <Moon size={13} />;
-  }
-  if (title.includes('Bird')) {
-    return <Sunset size={13} />;
-  }
-  if (title.includes('Cruiser')) {
-    return <Sun size={13} />;
-  }
-  return <Headphones size={13} />;
-};
 
 const flattenPlaylists = (nodes: PlaylistIndexNode[]): PlaylistIndexEntry[] => {
   const out: PlaylistIndexEntry[] = [];
@@ -275,14 +237,7 @@ function ShelfSection<T>({
 
 export const PersonalizedDashboard: FC = () => {
   const navigate = useNavigate();
-  const {
-    totalSeconds,
-    totalPlays,
-    artistStats,
-    trackStats,
-    hourBuckets,
-    activeDays,
-  } = useWrappedStatsStore();
+  const { totalPlays, artistStats, trackStats } = useWrappedStatsStore();
   const {
     index: playlistIndex,
     loaded: playlistsLoaded,
@@ -394,16 +349,6 @@ export const PersonalizedDashboard: FC = () => {
     };
   }, [trackStats, totalPlays]);
 
-  const persona = useMemo(
-    () => computeListeningPersona(hourBuckets),
-    [hourBuckets],
-  );
-  const streak = useMemo(
-    () => computeListeningStreak(activeDays),
-    [activeDays],
-  );
-  const minutes = Math.round(totalSeconds / 60);
-
   const topTracks = useMemo<JumpBackItem[]>(() => {
     const fromWrapped = Object.values(trackStats)
       .sort((a, b) => b.plays - a.plays || b.seconds - a.seconds)
@@ -431,11 +376,6 @@ export const PersonalizedDashboard: FC = () => {
     playlists.length > 0 ||
     historyTopTracks.length > 0 ||
     Boolean(feed && feed.seedArtists.length > 0);
-
-  const currentHour =
-    import.meta.env.MODE === 'test' ? 20 : new Date().getHours();
-  const greeting = greetingForHour(currentHour);
-  const seedCount = feed?.seedArtists.length ?? 0;
 
   const playTrackNow = (track: Track) => {
     haptic('medium');
@@ -540,111 +480,73 @@ export const PersonalizedDashboard: FC = () => {
 
   return (
     <div ref={containerRef} className="flex w-full flex-col gap-6 pb-8">
-      {/* Personalized Greeting + Vibe Banner */}
-      <Box variant="secondary" className="h-auto flex-col gap-3">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex items-center gap-2 text-lg font-bold">
-              {greeting.icon}
-              <span>{greeting.text}</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs opacity-70">
-              {personaIcon(persona.title)}
-              <span className="font-bold">{persona.title}</span>
-              <span>{persona.subtitle}</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <StatChip
-              value={minutes}
-              label="min"
-              icon={<Headphones size={14} />}
-            />
-            {streak > 0 && (
-              <StatChip
-                value={`${streak}d`}
-                label="streak"
-                icon={<Flame size={14} />}
-              />
-            )}
-            {seedCount > 0 && (
-              <StatChip
-                value={seedCount}
-                label="seeds"
-                icon={<Sparkles size={14} />}
-              />
-            )}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {favoriteTracks.length > 0 && (
-            <Button
-              variant="secondary"
-              size="sm"
-              className="gap-2"
-              onClick={shuffleFavorites}
-            >
-              <Heart size={13} fill="currentColor" />
-              <span>Shuffle Favorites ({favoriteTracks.length})</span>
-            </Button>
-          )}
+      {/* Quick actions */}
+      <div className="flex flex-wrap items-center gap-2">
+        {favoriteTracks.length > 0 && (
           <Button
             variant="secondary"
             size="sm"
             className="gap-2"
-            title="Switch between Responsive Grid (Show all) and Arrow Carousel"
+            onClick={shuffleFavorites}
+          >
+            <Heart size={13} fill="currentColor" />
+            <span>Shuffle Favorites ({favoriteTracks.length})</span>
+          </Button>
+        )}
+        <Button
+          variant="secondary"
+          size="sm"
+          className="gap-2"
+          title="Switch between Responsive Grid (Show all) and Arrow Carousel"
+          onClick={() => {
+            haptic('light');
+            setShelfLayout(shelfLayout === 'grid' ? 'carousel' : 'grid');
+          }}
+        >
+          <Layers size={13} />
+          <span>
+            {shelfLayout === 'grid' ? 'Shelf: Grid' : 'Shelf: Arrows'}
+          </span>
+        </Button>
+        {hasSeeds && (
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={feedLoading}
+            className="gap-2"
             onClick={() => {
               haptic('light');
-              setShelfLayout(shelfLayout === 'grid' ? 'carousel' : 'grid');
+              void refreshFeed(true);
             }}
           >
-            <Layers size={13} />
-            <span>
-              {shelfLayout === 'grid' ? 'Shelf: Grid' : 'Shelf: Arrows'}
-            </span>
+            {feedLoading ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <RefreshCw size={13} />
+            )}
+            <span>{feedLoading ? 'Refreshing...' : 'Refresh Feed'}</span>
           </Button>
-          {hasSeeds && (
+        )}
+      </div>
+
+      {feed && feed.seedArtists.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold opacity-60">Seeds:</span>
+          {feed.seedArtists.slice(0, 6).map((artist) => (
             <Button
-              variant="secondary"
-              size="sm"
-              disabled={feedLoading}
-              className="gap-2"
+              key={artist}
+              variant="tertiary"
+              size="xs"
               onClick={() => {
                 haptic('light');
-                void refreshFeed(true);
+                void navigate({ to: '/search', search: { q: artist } });
               }}
             >
-              {feedLoading ? (
-                <Loader2 size={13} className="animate-spin" />
-              ) : (
-                <RefreshCw size={13} />
-              )}
-              <span>{feedLoading ? 'Refreshing...' : 'Refresh Feed'}</span>
+              {artist}
             </Button>
-          )}
+          ))}
         </div>
-
-        {feed && feed.seedArtists.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold opacity-60">Seeds:</span>
-            {feed.seedArtists.slice(0, 6).map((artist) => (
-              <Button
-                key={artist}
-                variant="tertiary"
-                size="xs"
-                onClick={() => {
-                  haptic('light');
-                  void navigate({ to: '/search', search: { q: artist } });
-                }}
-              >
-                {artist}
-              </Button>
-            ))}
-          </div>
-        )}
-      </Box>
+      )}
 
       {/* Initial Loading Skeleton */}
       {feedLoading && !feed && <CardGrid.Skeleton count={8} />}

@@ -39,9 +39,9 @@ phone to phone queue and playlist sync. off by default.
 - the discovery ping answers with the app name only. no device info
   without the token
 
-## nuclear jam
+## sonarium jam
 
-the http remote control server. see [[nuclear-jam]]. opt in, off by
+the http remote control server. see [[sonarium-jam]]. opt in, off by
 default, no auth today. it filters callers by source ip and host
 header: private, loopback and link local addresses only, and the host
 header must be an ip or localhost. a public ip or a dns name gets a

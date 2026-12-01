@@ -15,7 +15,7 @@ pages
 - [[installation]] get the apk
 - [[building]] build it yourself
 - [[security-model]] what we removed and why
-- [[nuclear-jam]] control the player from a browser
+- [[sonarium-jam]] control the player from a browser
 - [[plugins]] how the plugin system works
 - [[playback]] stream resolution and native audio
 - [[roadmap]] where this goes next
