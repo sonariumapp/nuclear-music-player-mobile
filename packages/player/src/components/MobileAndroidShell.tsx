@@ -140,7 +140,6 @@ export const MobileAndroidShell: FC = () => {
   const [offlineDrawerOpen, setOfflineDrawerOpen] = useState(false);
   const [streamPickerOpen, setStreamPickerOpen] = useState(false);
   const [searchingAllStreams, setSearchingAllStreams] = useState(false);
-  const [vinylMode, setVinylMode] = useState(false);
   const [heartBurstKey, setHeartBurstKey] = useState(0);
   const [scrubTime, setScrubTime] = useState<number | null>(null);
   const [sleepRemainingMin, setSleepRemainingMin] = useState<number | null>(
@@ -571,14 +570,52 @@ export const MobileAndroidShell: FC = () => {
             </div>
 
             <div className="min-w-0 flex-1 py-0.5">
-              <MarqueeText
-                className="min-w-0 text-[13px] leading-tight font-semibold"
-                data-testid="mobile-mini-player-title"
+              <button
+                className="block w-full min-w-0 text-left"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const album = track.album;
+                  if (album?.source?.provider && album?.source?.id) {
+                    void navigate({
+                      to: '/album/$providerId/$albumId',
+                      params: {
+                        providerId: album.source.provider,
+                        albumId: album.source.id,
+                      },
+                    });
+                  } else {
+                    setNowPlayingOpen(true);
+                  }
+                }}
               >
-                {track.title}
-              </MarqueeText>
+                <MarqueeText
+                  className="min-w-0 text-[13px] leading-tight font-semibold"
+                  data-testid="mobile-mini-player-title"
+                >
+                  {track.title}
+                </MarqueeText>
+              </button>
               <div className="mt-0.5 flex items-center gap-1.5 text-[12px] leading-tight opacity-65">
-                <span className="truncate">{artistName}</span>
+                <button
+                  className="min-w-0 truncate text-left hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const artistSource = track.artists?.[0]?.source;
+                    if (artistSource?.provider && artistSource?.id) {
+                      void navigate({
+                        to: '/artist/$providerId/$artistId',
+                        params: {
+                          providerId: artistSource.provider,
+                          artistId: artistSource.id,
+                        },
+                      });
+                    } else if (artistName) {
+                      void navigate({ to: '/search', search: { q: artistName } });
+                    }
+                  }}
+                >
+                  {artistName}
+                </button>
                 {isTrackDownloaded && (
                   <span className="shrink-0 text-[10px] font-medium text-emerald-400">
                     • Offline
@@ -977,22 +1014,9 @@ export const MobileAndroidShell: FC = () => {
                 <div className="relative w-full max-w-[min(78vw,42vh,400px)] sm:max-w-[min(60vw,42vh,440px)]">
                   <div
                     onClick={handleArtTap}
-                    className={`relative aspect-square w-full overflow-hidden shadow-[0_16px_40px_-12px_rgba(0,0,0,0.55)] transition-transform duration-300 ${
-                      vinylMode ? 'rounded-full' : 'rounded-xl'
-                    } ${isPlaying ? 'scale-100' : 'scale-[0.97]'}`}
+                    className={`relative aspect-square w-full overflow-hidden rounded-xl shadow-[0_16px_40px_-12px_rgba(0,0,0,0.55)] transition-transform duration-300 ${isPlaying ? 'scale-100' : 'scale-[0.97]'}`}
                   >
-                    <div
-                      className={`size-full ${vinylMode ? 'nuclear-vinyl-spin' : ''}`}
-                      style={
-                        vinylMode
-                          ? {
-                              animationPlayState: isPlaying
-                                ? 'running'
-                                : 'paused',
-                            }
-                          : undefined
-                      }
-                    >
+                    <div className="size-full">
                       {coverUrl ? (
                         <img
                           src={coverUrl}
@@ -1005,11 +1029,6 @@ export const MobileAndroidShell: FC = () => {
                         </div>
                       )}
                     </div>
-                    {vinylMode && (
-                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                        <div className="size-11 rounded-full border-4 border-black/60 bg-black/80 shadow-inner" />
-                      </div>
-                    )}
                     {heartBurstKey > 0 && (
                       <div
                         key={heartBurstKey}
@@ -1023,27 +1042,6 @@ export const MobileAndroidShell: FC = () => {
                       </div>
                     )}
                   </div>
-
-                  <button
-                    onClick={() => {
-                      haptic('light');
-                      setVinylMode((v) => !v);
-                    }}
-                    className={`absolute right-3 bottom-3 flex size-9 items-center justify-center rounded-full shadow-lg backdrop-blur-md transition active:scale-90 ${
-                      vinylMode
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-black/45 text-white'
-                    }`}
-                    title={
-                      vinylMode ? 'Switch to Cover Art' : 'Spinning Vinyl Mode'
-                    }
-                    aria-label="Toggle Vinyl Mode"
-                  >
-                    <Disc
-                      size={17}
-                      className={vinylMode && isPlaying ? 'animate-spin' : ''}
-                    />
-                  </button>
                 </div>
 
                 {/* Status / Stream */}
@@ -1117,16 +1115,51 @@ export const MobileAndroidShell: FC = () => {
               <div className="mt-5 space-y-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <MarqueeText
-                      as="h2"
-                      className="text-[clamp(20px,5.2vw,26px)] leading-tight font-bold tracking-tight"
-                      data-testid="mobile-now-playing-title"
+                    <button
+                      className="block w-full text-left"
+                      onClick={() => {
+                        const album = track?.album;
+                        if (album?.source?.provider && album?.source?.id) {
+                          setNowPlayingOpen(false);
+                          void navigate({
+                            to: '/album/$providerId/$albumId',
+                            params: {
+                              providerId: album.source.provider,
+                              albumId: album.source.id,
+                            },
+                          });
+                        }
+                      }}
                     >
-                      {track?.title ?? 'No Track Playing'}
-                    </MarqueeText>
-                    <p className="mt-1 truncate text-[clamp(13px,3.6vw,15px)] text-current/70">
+                      <MarqueeText
+                        as="h2"
+                        className="text-[clamp(20px,5.2vw,26px)] leading-tight font-bold tracking-tight"
+                        data-testid="mobile-now-playing-title"
+                      >
+                        {track?.title ?? 'No Track Playing'}
+                      </MarqueeText>
+                    </button>
+                    <button
+                      className="mt-1 block w-full truncate text-left text-[clamp(13px,3.6vw,15px)] text-current/70 hover:underline"
+                      onClick={() => {
+                        const artistSource = track?.artists?.[0]?.source;
+                        if (artistSource?.provider && artistSource?.id) {
+                          setNowPlayingOpen(false);
+                          void navigate({
+                            to: '/artist/$providerId/$artistId',
+                            params: {
+                              providerId: artistSource.provider,
+                              artistId: artistSource.id,
+                            },
+                          });
+                        } else if (artistName) {
+                          setNowPlayingOpen(false);
+                          void navigate({ to: '/search', search: { q: artistName } });
+                        }
+                      }}
+                    >
                       {artistName}
-                    </p>
+                    </button>
                   </div>
 
                   {track && (
