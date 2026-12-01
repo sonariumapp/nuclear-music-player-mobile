@@ -39,7 +39,7 @@ export type MarketplacePlugin = z.infer<typeof MarketplacePluginSchema>;
 
 class PluginRegistryApi extends ApiClient {
   constructor() {
-    super('https://cdn.jsdelivr.net/gh/sonariumapp/plugin-registry@master');
+    super('https://cdn.jsdelivr.net/gh/sonariumapp/sonarium-plugins@master');
   }
 
   async getPlugins(): Promise<MarketplacePlugin[]> {
