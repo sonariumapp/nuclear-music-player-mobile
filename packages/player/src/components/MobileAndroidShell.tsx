@@ -71,7 +71,6 @@ import { useQueueStore } from '../stores/queue/queueStore';
 import { useSoundStore } from '../stores/soundStore';
 import { useUpdaterStore } from '../stores/updaterStore';
 import { AudioDspPanel } from './AudioDspPanel';
-import { BeatVisualizer } from './BeatVisualizer';
 import { ConnectedStreamVerification } from './ConnectedStreamVerification';
 import { CustomWallpaperSection } from './CustomWallpaperSection';
 import { FakeBankModal } from './FakeBankModal';
@@ -1420,7 +1419,6 @@ export const MobileAndroidShell: FC = () => {
 
                 {/* Live Beat-Reactive Visualizer */}
                 {visualizerEnabled && (
-                  <BeatVisualizer playing={isPlaying} color={dominantColor} />
                 )}
 
                 {/* Status Badges + Switch Stream Button */}
