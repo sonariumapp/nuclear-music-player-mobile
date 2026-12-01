@@ -25,6 +25,10 @@ basic linux/android dev basics expected: terminal, git, permissions, adb/android
 
 reviewers here are people, not bots: expect to answer questions about your patch, and don't open one you can't back up. unattended drive-by or bot PRs get closed.
 
+## ai / vibe-coded contributions
+
+no AI-agent contributions from new contributors. no vibe-coded PRs. every patch must be written and understood by the contributor personally. if you can't explain your patch, don't send it.
+
 ## issues
 
 use the bug report template with the diagnostics it asks for, minus anything personal. "it doesn't work" with no detail gets closed with a pointer back here.
