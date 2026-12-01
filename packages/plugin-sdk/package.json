@@ -37,27 +37,27 @@
     "@nuclearplayer/ui": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.542.0",
+    "lucide-react": "^0.577.0",
     "react": "^18.3.1",
-    "tailwind-merge": "^3.3.1"
+    "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.51.1",
+    "@microsoft/api-extractor": "^7.60.1",
     "@nuclearplayer/eslint-config": "workspace:*",
     "@nuclearplayer/tailwind-config": "workspace:*",
-    "@tailwindcss/vite": "^4.1.11",
+    "@tailwindcss/vite": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.0",
     "@types/react": "^18.3.23",
-    "@vitejs/plugin-react": "^6.0.0",
-    "@vitest/coverage-v8": "^5.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.1",
     "jsdom": "^26.1.0",
     "react-dom": "^18.3.1",
-    "tailwindcss": "^4.1.11",
+    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.2",
-    "vite": "^8.0.0",
-    "vite-plugin-dts": "^5.0.0",
-    "vitest": "^5.0.0"
+    "vite": "^8.3.8",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.1"
   },
   "peerDependencies": {
     "react": "^18.3.1"
