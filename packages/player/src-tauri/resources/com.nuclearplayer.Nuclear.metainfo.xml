@@ -140,7 +140,7 @@
     <release version="1.54.0" date="2026-11-02">
       <description>
         <ul>
-          <li>New View API for plugins, HTTP API and MCP lets you create new custom views, listed in the left sidebar.</li>
+          <li>New View API for plugins and HTTP API lets you create new custom views, listed in the left sidebar.</li>
           <li>Navigation API for plugins.</li>
         </ul>
       </description>
@@ -156,7 +156,7 @@
       <description>
         <ul>
           <li>Now you can put playlists in folders by drag and drop.</li>
-          <li>Added integration features for playlist folders: HTTP API, MCP, and plugins can now access folders.</li>
+          <li>Added integration features for playlist folders: HTTP API and plugins can now access folders.</li>
           <li>You can now organize your playlists into folders.</li>
           <li>Playlist, album, and artist cards can now be played or added to the queue directly.</li>
           <li>Nuclear now verifies yt-dlp's signature before installation.</li>
@@ -171,7 +171,7 @@
     <release version="1.52.1" date="2026-10-26">
       <description>
         <ul>
-          <li>Security updates for TLS certificate validation (distrusted eMudhra certificates), the auto-updater and the MCP server.</li>
+          <li>Security updates for TLS certificate validation (distrusted eMudhra certificates) and the auto-updater.</li>
         </ul>
       </description>
     </release>
@@ -208,7 +208,7 @@
     <release version="1.50.0" date="2026-10-05">
       <description>
         <ul>
-          <li>Nuclear can now display lyrics. Install a lyrics plugin to see plain, line-synced, or word-synced lyrics for the current track, with furigana, translations, and romanization. Lyrics are also available through the MCP server and the HTTP API.</li>
+          <li>Nuclear can now display lyrics. Install a lyrics plugin to see plain, line-synced, or word-synced lyrics for the current track, with furigana, translations, and romanization. Lyrics are also available through the HTTP API.</li>
         </ul>
       </description>
     </release>

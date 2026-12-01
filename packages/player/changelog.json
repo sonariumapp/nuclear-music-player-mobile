@@ -133,7 +133,7 @@
   },
   {
     "date": "2026-10-31T01:00",
-    "description": "New View API for plugins, HTTP API and MCP lets you create new custom views, listed in the left sidebar.",
+    "description": "New View API for plugins and HTTP API lets you create new custom views, listed in the left sidebar.",
     "type": "feature",
     "contributors": ["nukeop"],
     "tags": [
@@ -181,7 +181,7 @@
   },
   {
     "date": "2026-10-30T00:00",
-    "description": "Added integration features for playlist folders: HTTP API, MCP, and plugins can now access folders.",
+    "description": "Added integration features for playlist folders: HTTP API and plugins can now access folders.",
     "type": "feature",
     "contributors": ["nukeop"],
     "tags": [
@@ -233,7 +233,7 @@
   },
   {
     "date": "2026-10-26T00:00",
-    "description": "Security updates for TLS certificate validation (distrusted eMudhra certificates), the auto-updater and the MCP server.",
+    "description": "Security updates for TLS certificate validation (distrusted eMudhra certificates) and the auto-updater.",
     "type": "fix",
     "contributors": ["nukeop"],
     "tags": [
@@ -333,7 +333,7 @@
   },
   {
     "date": "2026-10-04T00:00",
-    "description": "Nuclear can now display lyrics. Install a lyrics plugin to see plain, line-synced, or word-synced lyrics for the current track, with furigana, translations, and romanization. Lyrics are also available through the MCP server and the HTTP API.",
+    "description": "Nuclear can now display lyrics. Install a lyrics plugin to see plain, line-synced, or word-synced lyrics for the current track, with furigana, translations, and romanization. Lyrics are also available through the HTTP API.",
     "type": "feature",
     "contributors": ["nukeop"],
     "tags": [
@@ -1356,18 +1356,6 @@
     "description": "Fixed loading status getting stuck on stream resolution",
     "type": "fix",
     "contributors": ["nukeop"]
-  },
-  {
-    "date": "2026-02-20T00:00",
-    "description": "MCP server for controlling Nuclear from AI agents and other tools",
-    "type": "feature",
-    "contributors": ["nukeop"],
-    "tags": [
-      {
-        "label": "MCP",
-        "color": "green"
-      }
-    ]
   },
   {
     "date": "2026-02-20T00:00",

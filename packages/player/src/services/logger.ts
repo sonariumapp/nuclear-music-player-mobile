@@ -17,7 +17,6 @@ export const LOG_SCOPES = [
   'dashboard',
   'discord',
   'discovery',
-  'mcp',
   'mpd',
   'playback',
   'streaming',

@@ -491,16 +491,6 @@
           "description": "Basis-URL der HTTP-API für den programmatischen Zugriff."
         }
       },
-      "mcp": {
-        "enabled": {
-          "title": "MCP-Server aktivieren",
-          "description": "Starte einen lokalen MCP-Server, über den KI-Tools „Nuclear“ steuern können."
-        },
-        "serverUrl": {
-          "title": "MCP-Server-URL",
-          "description": "Richte dein KI-Tool auf diese URL aus, um eine Verbindung zu Nuclear herzustellen."
-        }
-      },
       "mpd": {
         "enabled": {
           "title": "MPD-Server aktivieren",

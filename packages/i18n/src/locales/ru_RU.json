@@ -520,16 +520,6 @@
           "description": "Базовый URL-адрес HTTP API для программного доступа."
         }
       },
-      "mcp": {
-        "enabled": {
-          "title": "Включить MCP сервер",
-          "description": "Запустит локальный MCP сервер, позволяющий ИИ инструментам контролировать Nuclear."
-        },
-        "serverUrl": {
-          "title": "URL MCP сервера",
-          "description": "Направьте Ваш ИИ инструмент на этот URL для подключения к Nuclear."
-        }
-      },
       "mpd": {
         "enabled": {
           "title": "Включить MPD сервер",
