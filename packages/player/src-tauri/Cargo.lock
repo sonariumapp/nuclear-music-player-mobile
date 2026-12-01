@@ -793,7 +793,7 @@ checksum = "d38f2da7a0a2c4ccf0065be06397cc26a81f4e528be095826eee9d4adbb8c60f"
 dependencies = [
  "byteorder",
  "fnv",
- "uuid 1.26.1",
+ "uuid 1.29.3",
 ]
 
 [[package]]
@@ -803,7 +803,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a347dcabdae9c31b0825fd6a8bed285ec9c2acb89c47827126d52fa4f59cece3"
 dependencies = [
  "fnv",
- "uuid 1.26.1",
+ "uuid 1.29.3",
  "web-time",
 ]
 
@@ -4687,7 +4687,7 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tower",
- "uuid 1.26.1",
+ "uuid 1.29.3",
  "webpki-roots",
  "windows 0.62.2",
  "windows-core 0.62.2",
@@ -5348,7 +5348,7 @@ dependencies = [
  "tokio-util",
  "tower-service",
  "tracing",
- "uuid 1.26.1",
+ "uuid 1.29.3",
 ]
 
 [[package]]
@@ -5579,7 +5579,7 @@ dependencies = [
  "serde",
  "serde_json",
  "url",
- "uuid 1.26.1",
+ "uuid 1.29.3",
 ]
 
 [[package]]
@@ -6994,7 +6994,7 @@ dependencies = [
  "thiserror 2.0.20",
  "time",
  "url",
- "uuid 1.26.1",
+ "uuid 1.29.3",
  "walkdir",
 ]
 
@@ -7342,7 +7342,7 @@ dependencies = [
  "toml 1.1.6+spec-1.1.0",
  "url",
  "urlpattern",
- "uuid 1.26.1",
+ "uuid 1.29.3",
  "walkdir",
 ]
 
@@ -7918,9 +7918,9 @@ dependencies = [
 
 [[package]]
 name = "uuid"
-version = "1.26.1"
+version = "1.29.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ef6dac1e96601b4fb3acccccff2139741fcb757cb9a36089bf5be91cfb285ce"
+checksum = "3c14b15dffa2f4bd712103e857140aa04a4f2ff6e955c77d7eb8e53ee02a3b64"
 dependencies = [
  "getrandom 0.4.1",
  "js-sys",
@@ -9067,7 +9067,7 @@ dependencies = [
  "serde_repr",
  "tracing",
  "uds_windows",
- "uuid 1.26.1",
+ "uuid 1.29.3",
  "windows-sys 0.61.2",
  "winnow 0.7.12",
  "zbus_macros",
