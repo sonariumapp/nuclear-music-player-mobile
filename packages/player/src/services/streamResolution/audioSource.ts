@@ -18,13 +18,7 @@ export class AudioSourceFactory {
       return { url: stream.url, protocol: 'hls' };
     }
 
-    const isLocalUrl =
-      stream.url.startsWith('blob:') ||
-      stream.url.startsWith('data:') ||
-      stream.url.startsWith('file:') ||
-      stream.url.startsWith('tauri:') ||
-      stream.url.startsWith('asset:') ||
-      stream.url.startsWith('http://asset.localhost');
+    const isLocalUrl = this.isLocalUrl(stream.url);
 
     if (isLocalUrl) {
       return {
@@ -56,6 +50,30 @@ export class AudioSourceFactory {
       protocol: stream.protocol,
       mimeType: stream.mimeType,
     };
+  }
+
+  // Exact scheme/host matching instead of substring checks: a parsed host can
+  // never be spoofed by trailing content (e.g. http://asset.localhost.evil.tld).
+  private isLocalUrl(raw: string): boolean {
+    const localSchemes = new Set([
+      'blob:',
+      'data:',
+      'file:',
+      'tauri:',
+      'asset:',
+    ]);
+    try {
+      const url = new URL(raw);
+      if (localSchemes.has(url.protocol)) {
+        return true;
+      }
+      return url.protocol === 'http:' && url.host === 'asset.localhost';
+    } catch {
+      const scheme = /^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(raw)?.[1];
+      return (
+        scheme !== undefined && localSchemes.has(`${scheme.toLowerCase()}:`)
+      );
+    }
   }
 
   private async streamServerPort(): Promise<number> {
