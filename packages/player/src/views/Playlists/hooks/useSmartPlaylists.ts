@@ -97,23 +97,17 @@ export const useNeverPlayedTracks = (
     const pool = buildCandidatePool(favorites, downloads);
     const played = new Set<string>();
     for (const entry of historyQuery.data ?? []) {
-      const key = `${entry.provider}:${entry.providerId}:${entry.title.toLowerCase()}:${entry.artists
-        .map((a) => a.toLowerCase())
-        .join(',')}`;
-      played.add(key);
-      // also add a loose key by title+artists for cross-provider matches
       played.add(
-        `loose:${entry.title.toLowerCase()}:${entry.artists.map((a) => a.toLowerCase()).join(',')}`,
+        `${entry.title.toLowerCase()}:${entry.artists.map((a) => a.toLowerCase()).join(',')}`,
       );
     }
 
     return pool
       .filter((item) => {
-        const key = trackKey(item.track);
-        const loose = `loose:${item.track.title.toLowerCase()}:${item.track.artists
+        const key = `${item.track.title.toLowerCase()}:${item.track.artists
           .map((a) => a.name.toLowerCase())
           .join(',')}`;
-        return !played.has(key) && !played.has(loose);
+        return !played.has(key);
       })
       .sort((a, b) => (b.addedAtIso ?? '').localeCompare(a.addedAtIso ?? ''))
       .slice(0, limit)
