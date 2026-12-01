@@ -53,7 +53,7 @@ specta-typescript = "0.0.15"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 sha2 = "0.11"
 pgp = { version = "0.21", default-features = false }
-ort = { version = "=2.0.0-rc.10", default-features = false, features = ["load-dynamic"] }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic"] }
 symphonia = { version = "0.6.1", features = ["aac", "isomp4", "mp3", "flac", "ogg", "vorbis", "wav", "pcm", "mkv", "opt-simd"] }
 rustfft = "6.4"
 
