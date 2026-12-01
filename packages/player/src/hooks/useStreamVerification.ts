@@ -25,9 +25,12 @@ export const useStreamVerification = () => {
   );
   const headCandidate = currentItem?.track.streamCandidates?.[0];
   const hasCandidates = Boolean(headCandidate);
+  const isLocalTrack =
+    currentItem?.track.source.provider === 'local' ||
+    headCandidate?.source.provider === 'local';
 
   let verificationKey: string | undefined;
-  if (currentItem && activeStreamingId) {
+  if (currentItem && activeStreamingId && !isLocalTrack) {
     try {
       verificationKey = streamVerificationApi.verificationKey(
         currentItem.track,
@@ -129,7 +132,7 @@ export const useStreamVerification = () => {
   };
 
   return {
-    isVisible: Boolean(isEnabled && currentItem),
+    isVisible: Boolean(isEnabled && currentItem && !isLocalTrack),
     status: getStatus(),
     isBusy,
     isDisabled: !headCandidate?.stream,
