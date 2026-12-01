@@ -22,7 +22,7 @@ const GITHUB_RELEASES_URL =
 const COUNTAPI_BASE = 'https://countapi.mileshilliard.com/api/v1';
 const COUNTAPI_PREFIX = 'ivan-nuclear-mobile-v1';
 
-const OS_LIST = ['android', 'linux', 'windows', 'macos'];
+const OS_LIST = ['android'];
 
 const jsonMode = process.argv.includes('--json');
 
@@ -62,20 +62,6 @@ const classifyAssetPlatform = (name) => {
   const lower = String(name ?? '').toLowerCase();
   if (lower.endsWith('.apk')) {
     return 'android';
-  }
-  if (
-    lower.endsWith('.appimage') ||
-    lower.endsWith('.deb') ||
-    lower.endsWith('.rpm') ||
-    lower.endsWith('.tar.gz')
-  ) {
-    return 'linux';
-  }
-  if (lower.endsWith('.exe') || lower.endsWith('.msi')) {
-    return 'windows';
-  }
-  if (lower.endsWith('.dmg')) {
-    return 'macos';
   }
   return 'other';
 };
@@ -176,9 +162,6 @@ const main = async () => {
 
   const platformTotals = {
     android: 0,
-    linux: 0,
-    windows: 0,
-    macos: 0,
     other: 0,
   };
   let totalDownloads = 0;
@@ -286,7 +269,7 @@ const main = async () => {
   } else {
     console.log(`  Total across all releases: ${totalDownloads}`);
     console.log(
-      `  By platform: Android APK=${platformTotals.android}, Linux=${platformTotals.linux}, Windows=${platformTotals.windows}, macOS=${platformTotals.macos}` +
+      `  Android APK downloads=${platformTotals.android}` +
         (platformTotals.other > 0 ? `, Other=${platformTotals.other}` : ''),
     );
     for (const rel of releaseSummaries) {

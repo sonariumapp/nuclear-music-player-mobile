@@ -12,7 +12,6 @@ import { useFavoritesStore } from '../stores/favoritesStore';
 import { usePlaylistStore } from '../stores/playlistStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { httpHost } from './httpHost';
-import { useMobileEnhancementsStore } from './mobileEnhancements';
 import { playbackManager } from './playback';
 import { commands } from './tauri/bindings';
 import { useWrappedStatsStore } from './wrappedStats';
@@ -160,24 +159,6 @@ const isValidArtistName = (name?: string | null): name is string => {
   }
   const normalized = normArtistKey(name);
   return normalized.length > 0 && !IGNORED_ARTISTS.has(normalized);
-};
-
-export const parseCustomSeeds = (raw: string): string[] => {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const part of raw.split(/[,\n]+/)) {
-    const trimmed = part.trim();
-    if (!isValidArtistName(trimmed)) {
-      continue;
-    }
-    const key = normArtistKey(trimmed);
-    if (seen.has(key)) {
-      continue;
-    }
-    seen.add(key);
-    out.push(trimmed);
-  }
-  return out;
 };
 
 const flattenPlaylistEntries = (
@@ -347,14 +328,6 @@ export const collectSeedProfile = async (): Promise<SeedProfile> => {
     }
   };
 
-  // 0. Optional user custom seed artists
-  const customSeeds = parseCustomSeeds(
-    useMobileEnhancementsStore.getState().customSeedArtists,
-  );
-  for (const seed of customSeeds) {
-    bumpArtist(seed, 25);
-  }
-
   // 1. Wrapped stats (in-session / localStorage)
   const wrapped = useWrappedStatsStore.getState();
   for (const stat of Object.values(wrapped.artistStats)) {
@@ -492,7 +465,6 @@ export const collectSeedProfile = async (): Promise<SeedProfile> => {
 
   const signature = [
     ...rankedArtists.slice(0, 5).map((name) => normArtistKey(name)),
-    ...customSeeds.map((seed) => `c:${normArtistKey(seed)}`),
   ].join('|');
 
   return {

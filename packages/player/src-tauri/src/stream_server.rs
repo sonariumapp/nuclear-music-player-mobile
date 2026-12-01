@@ -87,7 +87,6 @@ fn error_response(status: StatusCode, message: String) -> Response<Body> {
 struct ServerContext {
     client: Arc<Client>,
     downloads_dir: std::path::PathBuf,
-    karaoke_dir: std::path::PathBuf,
 }
 
 async fn proxy_stream(
@@ -281,14 +280,6 @@ async fn serve_local_file(
     serve_dir_file(&ctx.downloads_dir, &filename, &headers).await
 }
 
-async fn serve_karaoke_file(
-    State(ctx): State<ServerContext>,
-    Path(filename): Path<String>,
-    headers: HeaderMap,
-) -> Response<Body> {
-    serve_dir_file(&ctx.karaoke_dir, &filename, &headers).await
-}
-
 async fn start_server(ctx: ServerContext, ready: oneshot::Sender<Result<u16, String>>) {
     let cancellation_token = CancellationToken::new();
 
@@ -300,10 +291,6 @@ async fn start_server(ctx: ServerContext, ready: oneshot::Sender<Result<u16, Str
         .route(
             "/local/{filename}",
             get(serve_local_file).options(options_handler),
-        )
-        .route(
-            "/karaoke/{filename}",
-            get(serve_karaoke_file).options(options_handler),
         )
         .with_state(ctx);
 
@@ -345,16 +332,13 @@ pub fn init_stream_server(app_handle: AppHandle) {
         .app_data_dir()
         .unwrap_or_else(|_| std::path::PathBuf::from("/tmp"));
     let downloads_dir = data_dir.join("downloads");
-    let karaoke_dir = data_dir.join("karaoke_cache");
     let _ = std::fs::create_dir_all(&downloads_dir);
-    let _ = std::fs::create_dir_all(&karaoke_dir);
 
     let (ready_tx, ready_rx) = oneshot::channel();
     tauri::async_runtime::spawn(start_server(
         ServerContext {
             client,
             downloads_dir,
-            karaoke_dir,
         },
         ready_tx,
     ));
@@ -414,28 +398,4 @@ mod tests {
         );
     }
 
-    #[tokio::test]
-    async fn serves_karaoke_wav_with_range_headers() {
-        let dir = tempfile::tempdir().unwrap();
-        let file_path = dir.path().join("track_inst.wav");
-        let payload = b"RIFF0123456789WAVEfmt ";
-        std::fs::write(&file_path, payload).unwrap();
-
-        let mut headers = HeaderMap::new();
-        headers.insert(header::RANGE, "bytes=4-11".parse().unwrap());
-        let resp = serve_dir_file(dir.path(), "track_inst.wav", &headers).await;
-        assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
-        assert_eq!(
-            resp.headers().get(header::CONTENT_TYPE).unwrap(),
-            "audio/wav"
-        );
-        assert_eq!(
-            resp.headers().get(header::CONTENT_RANGE).unwrap(),
-            "bytes 4-11/22"
-        );
-        let body = axum::body::to_bytes(resp.into_body(), usize::MAX)
-            .await
-            .unwrap();
-        assert_eq!(&body[..], b"01234567");
-    }
 }

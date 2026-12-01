@@ -1,33 +1,31 @@
-# Code of Conduct
+# code of conduct
 
-## Our Pledge
+this project is about the software. technical problems get technical
+answers - that is the entire scope.
 
-We want Nuclear Music Player Mobile to be an open, welcoming, and harassment-free project for everyone, regardless of age, body size, disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, religion, or sexual identity and orientation.
+## no politics, no policing
 
-## Our Standards
+- no ideological or political messaging in code, commits, comments,
+  pull requests, issues, or docs - from any side, about anything.
+  flags, slogans, causes, elections, wars: if that's what it is,
+  it doesn't belong here, no matter which side it's on.
+- nobody gets judged, silenced, or rejected for beliefs, identity,
+  or affiliations - only contributions get judged, technically.
+  bad code gets rejected for being bad code.
+- pull requests adding political messaging get denied with a polite
+  request to amend them out. repeated ones get closed.
 
-Examples of behavior that contributes to a positive environment:
+## stay on topic, stay decent
 
-- Being respectful and considerate
-- Giving and accepting constructive feedback
-- Focusing on what is best for the project and community
-- Showing empathy toward other community members
+- off-topic and NSFW contributions (issues, PRs, comments, code,
+  docs) get rejected. this is a toolbox, not a forum.
+- treat everyone neutrally: no arguing, lashing out, drama, or
+  vendettas, regardless of who anyone is or believes. disagree
+  about code all you like - that's the job.
 
-Examples of unacceptable behavior:
+## why no standard CoC
 
-- Harassment, trolling, insulting or derogatory comments
-- Personal or political attacks
-- Publishing others' private information without permission
-- Other conduct which could reasonably be considered inappropriate in a professional setting
-
-## Enforcement
-
-Project maintainers are responsible for clarifying and enforcing these standards. They may remove, edit, or reject comments, commits, code, issues, and other contributions that are not aligned with this Code of Conduct.
-
-## Reporting
-
-Report unacceptable behavior to the project maintainers through GitHub. All reports will be reviewed and handled promptly and fairly.
-
-## Attribution
-
-This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.
+the big-project codes of conduct have repeatedly been used to
+silence feedback and criticism over ideological disagreements.
+we won't run that system here. the rule above replaces it: keep
+politics out, judge contributions technically, treat people neutrally.

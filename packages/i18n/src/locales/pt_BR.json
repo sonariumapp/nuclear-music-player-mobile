@@ -121,7 +121,9 @@
     "emptyTracksDescription": "Adicione faixas dos resultados da busca ou da sua biblioteca",
     "create": "Criar nova",
     "importJson": "Importar de JSON",
+    "importM3u8": "Import from M3U/M3U8",
     "exportJson": "Exportar como JSON",
+    "exportM3u8": "Export as M3U/M3U8",
     "add": "Adicionar",
     "delete": "Excluir playlist",
     "deleteConfirm": "Tem certeza de que deseja excluir esta playlist?",
@@ -177,6 +179,15 @@
       "removeFrom": "Remover da pasta",
       "empty": "Esta pasta está vazia",
       "emptyDescription": "Mova playlists para cá pelo menu de cada uma delas, ou crie uma nova"
+    },
+    "smart": {
+      "recentlyAdded": "Recently added",
+      "recentlyAddedDescription": "Tracks you recently added to favorites or downloads",
+      "neverPlayed": "Never played",
+      "neverPlayedDescription": "Tracks in your favorites or downloads with no play history",
+      "empty": "No tracks found",
+      "emptyDescription": "Add tracks to favorites or downloads to populate smart playlists",
+      "title": "Smart playlists"
     }
   },
   "search": {

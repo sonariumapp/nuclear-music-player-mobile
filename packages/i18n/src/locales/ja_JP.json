@@ -121,7 +121,9 @@
     "emptyTracksDescription": "検索結果やライブラリからトラックを追加してください",
     "create": "新規作成",
     "importJson": "JSON からインポート",
+    "importM3u8": "Import from M3U/M3U8",
     "exportJson": "JSON としてエクスポート",
+    "exportM3u8": "Export as M3U/M3U8",
     "add": "追加",
     "delete": "プレイリストを削除",
     "deleteConfirm": "このプレイリストを削除してもよろしいですか？",
@@ -174,6 +176,15 @@
       "removeFrom": "フォルダーから削除",
       "empty": "このフォルダーは空です",
       "emptyDescription": "メニューからプレイリストをここに移動するか、新しいプレイリストを作成してください"
+    },
+    "smart": {
+      "recentlyAdded": "Recently added",
+      "recentlyAddedDescription": "Tracks you recently added to favorites or downloads",
+      "neverPlayed": "Never played",
+      "neverPlayedDescription": "Tracks in your favorites or downloads with no play history",
+      "empty": "No tracks found",
+      "emptyDescription": "Add tracks to favorites or downloads to populate smart playlists",
+      "title": "Smart playlists"
     }
   },
   "search": {

@@ -6,11 +6,10 @@ workflows:
     '.github/workflows/ci.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/setup-node@v7.1.0'
-        - 'awalsh128/cache-apt-pkgs-action@v1.6.3'
         - 'codecov/codecov-action@v7.1.1'
-        - 'dtolnay/rust-toolchain@stable'
         - 'pnpm/action-setup@v6.1.1'
-        - 'swatinem/rust-cache@v2.9.3'
+    '.github/workflows/upstream-sync.yml':
+        - 'actions/github-script@v9.0.0'
     '.github/workflows/close-external-issues.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/github-script@v9.0.0'

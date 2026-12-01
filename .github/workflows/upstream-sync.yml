@@ -1,0 +1,134 @@
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check nukeop/nuclear for releases and plugin/API changes
+        uses: actions/github-script@v9.0.0
+        env:
+          UPSTREAM_OWNER: nukeop
+          UPSTREAM_REPO: nuclear
+        with:
+          script: |
+            const owner = process.env.UPSTREAM_OWNER;
+            const repo = process.env.UPSTREAM_REPO;
+            const upstream = `${owner}/${repo}`;
+            const label = 'upstream-sync';
+
+            async function ensureLabel() {
+              try {
+                await github.rest.issues.getLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                });
+              } catch (error) {
+                if (error.status !== 404) throw error;
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  name: label,
+                  color: '0e8a16',
+                  description: 'Tracks upstream Nuclear changes',
+                });
+              }
+            }
+
+            async function hasOpenIssue(marker) {
+              const issues = await github.paginate(github.rest.issues.listForRepo, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                labels: label,
+                per_page: 100,
+              });
+              return issues.some((issue) => issue.body?.includes(marker));
+            }
+
+            async function createIssue(title, body) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title,
+                body,
+                labels: [label],
+              });
+              core.info(`Created issue: ${title}`);
+            }
+
+            await ensureLabel();
+
+            const { data: release } = await github.rest.repos.getLatestRelease({ owner, repo });
+            const releaseMarker = `<!-- upstream-release:${release.tag_name} -->`;
+            if (!(await hasOpenIssue(releaseMarker))) {
+              const body = [
+                releaseMarker,
+                `Upstream [${upstream}](${release.html_url}) published a new release: **${release.tag_name}**.`,
+                '',
+                '## Review checklist',
+                '- [ ] Review release notes for mobile/player impact',
+                '- [ ] Check plugin SDK/API changes for compatibility',
+                '- [ ] Check audio/playback/backend changes relevant to Android',
+                '- [ ] Decide whether this repo needs a sync, patch, or no action',
+                '',
+                `Release: ${release.html_url}`,
+                `Published: ${release.published_at || 'unknown'}`,
+              ].join('\n');
+              await createIssue(`Upstream release: ${upstream} ${release.tag_name}`, body);
+            } else {
+              core.info(`Release ${release.tag_name} already tracked.`);
+            }
+
+            const watchPaths = ['packages/plugin-sdk', 'packages/api', 'docs'];
+            const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+            for (const path of watchPaths) {
+              const { data: commits } = await github.rest.repos.listCommits({
+                owner,
+                repo,
+                sha: 'master',
+                path,
+                since,
+                per_page: 5,
+              });
+              if (!commits.length) {
+                core.info(`No recent upstream changes in ${path}`);
+                continue;
+              }
+              const latest = commits[0];
+              const marker = `<!-- upstream-path:${path}:${latest.sha} -->`;
+              if (await hasOpenIssue(marker)) {
+                core.info(`Path ${path} already tracked at ${latest.sha}`);
+                continue;
+              }
+              const commitLines = commits.map((commit) => {
+                const firstLine = commit.commit.message.split('\n')[0];
+                return `- [\`${commit.sha.slice(0, 12)}\`](${commit.html_url}) ${firstLine}`;
+              });
+              const body = [
+                marker,
+                `Recent upstream changes detected in \`${upstream}\` at \`${path}\` (since ${since}).`,
+                '',
+                '## Recent commits',
+                ...commitLines,
+                '',
+                '## Review checklist',
+                '- [ ] Inspect plugin/API compatibility impact',
+                '- [ ] Determine whether mobile fork needs updates',
+                '- [ ] Open a follow-up PR or close if not relevant',
+              ].join('\n');
+              await createIssue(`Upstream ${path} changes: ${upstream}`, body);
+            }

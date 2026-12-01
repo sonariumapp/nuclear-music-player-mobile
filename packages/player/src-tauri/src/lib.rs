@@ -5,7 +5,6 @@ pub mod discord;
 pub mod history;
 pub mod http;
 pub mod http_api;
-pub mod karaoke_ai;
 pub mod logging;
 pub mod mcp;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
@@ -66,11 +65,6 @@ fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
         mpd::mpd_start,
         mpd::mpd_stop,
         stream_server::stream_server_port,
-        karaoke_ai::karaoke_ai_status,
-        karaoke_ai::karaoke_ai_ensure_ready,
-        karaoke_ai::karaoke_ai_separate_track,
-        karaoke_ai::karaoke_ai_cancel,
-        karaoke_ai::karaoke_ai_clear_cache,
         p2p_sync::p2p_sync_info,
         p2p_sync::p2p_sync_configure,
         p2p_sync::p2p_sync_update_snapshot,

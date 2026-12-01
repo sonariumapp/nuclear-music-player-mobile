@@ -59,9 +59,6 @@ export const ConnectedPlayerBar: FC = () => {
       s.playbackSpeed !== 1 ||
       s.bassBoostDb > 0 ||
       s.loudnessBoostDb > 0 ||
-      s.spatial8dEnabled ||
-      s.karaokeEnabled ||
-      s.ambientSpace !== 'off' ||
       s.eqBands.some((g) => Math.abs(g) > 0.1),
   );
 
@@ -206,7 +203,7 @@ export const ConnectedPlayerBar: FC = () => {
             <button
               type="button"
               onClick={() => setNowPlayingOpen(true)}
-              title="Expanded Now Playing & Visualizer"
+              title="Expanded Now Playing"
               aria-label="Open Expanded Now Playing"
               className="hover:bg-muted flex size-8 items-center justify-center rounded-md opacity-80 transition hover:opacity-100"
             >
