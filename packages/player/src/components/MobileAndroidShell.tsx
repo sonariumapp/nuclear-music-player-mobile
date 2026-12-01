@@ -1624,7 +1624,7 @@ export const MobileAndroidShell: FC = () => {
             </div>
           )}
 
-          {/* TAB 2: SYNCED LYRICS (LRCLIB WITH TAP-TO-SEEK + KARAOKE MODE) */}
+          {/* TAB 2: SYNCED LYRICS (LRCLIB WITH TAP-TO-SEEK) */}
           {nowPlayingTab === 'lyrics' && (
             <div className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-[clamp(16px,5vw,24px)] py-4">
               <div className="mb-3 flex items-center justify-between gap-2">
