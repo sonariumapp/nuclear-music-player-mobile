@@ -44,26 +44,26 @@ export const ArtistBioHeader: FC<ArtistBioHeaderProps> = ({
   const avatar = pickArtwork(artist.artwork, 'avatar', 300);
 
   return (
-    <div className="border-border surface-card shadow-shadow relative m-4 rounded-md border-(length:--border-width) p-6">
+    <div className="border-border surface-card shadow-shadow relative m-3 rounded-md border-(length:--border-width) p-4 md:m-4 md:p-6">
       <ConnectedFavoriteButton
         type="artist"
         source={{ provider: providerId, id: artistId }}
         data={{ name: artist.name, artwork: artist.artwork }}
-        className="bg-background border-border absolute top-4 right-4 z-10 rounded-md border-(length:--border-width)"
+        className="bg-background border-border absolute top-3 right-3 z-10 rounded-md border-(length:--border-width) md:top-4 md:right-4"
         data-testid="artist-favorite-button"
       />
-      <div className="flex gap-6">
-        <div className="flex flex-1 flex-col gap-4">
-          <div className="flex items-center gap-5">
+      <div className="flex flex-col gap-4 md:flex-row md:gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-4">
+          <div className="flex items-center gap-4 md:gap-5">
             {avatar && (
               <img
-                className="border-border shadow-shadow h-24 w-24 rounded-full border-(length:--border-width) object-cover"
+                className="border-border shadow-shadow h-20 w-20 shrink-0 rounded-full border-(length:--border-width) object-cover md:h-24 md:w-24"
                 src={avatar.url}
                 alt={`${artist.name} avatar`}
               />
             )}
-            <div className="flex flex-col gap-1">
-              <h1 className="font-heading text-5xl font-extrabold tracking-tight">
+            <div className="min-w-0 flex-1 pr-10 md:pr-0">
+              <h1 className="font-heading text-3xl font-extrabold tracking-tight break-words md:text-5xl">
                 {artist.name}
               </h1>
               {artist.disambiguation && (
@@ -97,7 +97,7 @@ export const ArtistBioHeader: FC<ArtistBioHeaderProps> = ({
           )}
         </div>
         {cover && (
-          <div className="w-72 shrink-0 self-stretch">
+          <div className="h-48 w-full shrink-0 overflow-hidden md:h-auto md:w-72 md:self-stretch">
             <img
               className="border-border shadow-shadow h-full w-full rounded-md border-(length:--border-width) object-cover"
               src={cover.url}
