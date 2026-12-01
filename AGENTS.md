@@ -1,7 +1,7 @@
 # ai agent guidelines
 
 we do not accept AI-agent contributions from new contributors. get familiar with the codebase and basics first.
-this is an unfortunate measure we had to take to reduce spam.
+this is an unfortunate measure we had to take to reduce spam and to make my life easier.
 
 ## rules
 
