@@ -35,8 +35,7 @@ export const normalizeArtist = (track: Track): string => {
   return safe(artists || track.album?.artists?.[0]?.name);
 };
 
-export const normalizeTrackTitle = (track: Track): string =>
-  safe(track.title);
+export const normalizeTrackTitle = (track: Track): string => safe(track.title);
 
 export const buildLyricsTarget = (track: Track): MobileLyricsTarget => {
   const channel = cleanArtistForLookup(normalizeArtist(track));
@@ -60,7 +59,8 @@ export const buildLyricsTarget = (track: Track): MobileLyricsTarget => {
     title,
     fullTitle,
     artistHint: `${channel} ${artist}`,
-    durationSec: Number.isFinite(durationMs) && durationMs > 0 ? durationMs / 1000 : 0,
+    durationSec:
+      Number.isFinite(durationMs) && durationMs > 0 ? durationMs / 1000 : 0,
   };
 };
 
@@ -123,10 +123,16 @@ export type LyricsMatchCandidate<T> = {
 
 export const pickBestMatch = <T>(
   items: LyricsMatchCandidate<T>[],
-  target: Pick<MobileLyricsTarget, 'title' | 'fullTitle' | 'artistHint' | 'durationSec'>,
+  target: Pick<
+    MobileLyricsTarget,
+    'title' | 'fullTitle' | 'artistHint' | 'durationSec'
+  >,
 ): { item: LyricsMatchCandidate<T>; syncFits: boolean } | null => {
-  let best: { item: LyricsMatchCandidate<T>; rank: number; syncFits: boolean } | null =
-    null;
+  let best: {
+    item: LyricsMatchCandidate<T>;
+    rank: number;
+    syncFits: boolean;
+  } | null = null;
 
   for (const item of items) {
     const gap =
