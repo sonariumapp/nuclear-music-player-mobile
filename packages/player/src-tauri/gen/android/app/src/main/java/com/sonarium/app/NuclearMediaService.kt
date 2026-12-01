@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -615,9 +616,9 @@ class NuclearMediaService : MediaSessionService() {
       )
     }
 
-    val style = mediaSession?.let {
-      MediaStyleNotificationHelper.MediaStyle(it).setShowActionsInCompactView(0, 1, 2)
-    } ?: Notification.MediaStyle().let { it as Notification.Style }
+    val style: Notification.Style = mediaSession?.let {
+      MediaStyleNotificationHelper.MediaStyle(it).setShowActionsInCompactView(0, 1, 2) as Notification.Style
+    } ?: Notification.MediaStyle()
 
     return builder
       .setSmallIcon(R.drawable.ic_stat_nuclear)

@@ -24,10 +24,12 @@ open class RustPlugin : Plugin<Project> {
         val archList = (findProperty("archList") as? String)?.split(',') ?: defaultArchList
 
         val targetsList = (findProperty("targetList") as? String)?.split(',') ?: listOf("aarch64", "armv7", "i686", "x86_64")
+        val distributionList = (findProperty("distributionList") as? String)?.split(',') ?: listOf("foss", "github")
+        val defaultDistribution = (findProperty("distribution") as? String) ?: "github"
 
         extensions.configure<ApplicationExtension> {
             @Suppress("UnstableApiUsage")
-            flavorDimensions.add("abi")
+            flavorDimensions.addAll(listOf("abi", "distribution"))
             productFlavors {
                 create("universal") {
                     dimension = "abi"
@@ -43,6 +45,12 @@ open class RustPlugin : Plugin<Project> {
                         }
                     }
                 }
+                create("foss") {
+                    dimension = "distribution"
+                }
+                create("github") {
+                    dimension = "distribution"
+                }
             }
         }
 
@@ -57,7 +65,10 @@ open class RustPlugin : Plugin<Project> {
                     description = "Build dynamic library in $profile mode for all targets"
                 }
 
-                tasks["mergeUniversal${profileCapitalized}JniLibFolders"].dependsOn(buildTask)
+                for (dist in distributionList) {
+                    val distCapitalized = dist.replaceFirstChar { it.uppercase() }
+                    tasks["mergeUniversal${distCapitalized}${profileCapitalized}JniLibFolders"].dependsOn(buildTask)
+                }
 
                 for (targetPair in targetsList.withIndex()) {
                     val targetName = targetPair.value
@@ -75,10 +86,20 @@ open class RustPlugin : Plugin<Project> {
                     }
 
                     buildTask.dependsOn(targetBuildTask)
-                    tasks["merge$targetArchCapitalized${profileCapitalized}JniLibFolders"].dependsOn(
-                        targetBuildTask
-                    )
+                    for (dist in distributionList) {
+                        val distCapitalized = dist.replaceFirstChar { it.uppercase() }
+                        tasks["merge$targetArchCapitalized${distCapitalized}${profileCapitalized}JniLibFolders"].dependsOn(
+                            targetBuildTask
+                        )
+                    }
                 }
+            }
+            for (profile in listOf("debug", "release")) {
+                val profileCapitalized = profile.replaceFirstChar { it.uppercase() }
+                val distCapitalized = defaultDistribution.replaceFirstChar { it.uppercase() }
+                tasks.maybeCreate("assembleUniversal${profileCapitalized}").dependsOn(
+                    tasks.getByName("assembleUniversal${distCapitalized}${profileCapitalized}")
+                )
             }
         }
     }
