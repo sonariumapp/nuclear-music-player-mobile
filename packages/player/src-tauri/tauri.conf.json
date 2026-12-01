@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Nuclear Music Player",
-  "mainBinaryName": "nuclear-music-player",
+  "productName": "Sonarium",
+  "mainBinaryName": "sonarium",
   "version": "1.0.0",
-  "identifier": "com.nuclearmusicplayer",
+  "identifier": "com.sonarium.app",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Nuclear Music Player",
+        "title": "Sonarium",
         "width": 1280,
         "height": 720
       }
@@ -26,10 +26,10 @@
   "bundle": {
     "active": true,
     "category": "Music",
-    "shortDescription": "Music player for Android, based on Nuclear",
-    "longDescription": "Nuclear Music Player is a FOSS mobile-first fork based on Nuclear. Credits to nukeop/Nuclear and Ivan (nuclear-mobile).",
-    "copyright": "Copyright 2025-2026 nukeop",
-    "homepage": "https://nuclearplayer.com",
+    "shortDescription": "Sonarium is a music player for Android, based on Nuclear",
+    "longDescription": "Sonarium is a FOSS mobile-first music player for Android, based on Nuclear. Credits to nukeop/Nuclear and Ivan (nuclear-mobile).",
+    "copyright": "Copyright 2025-2026 visadaking",
+    "homepage": "https://sonariumapp.github.io",
     "createUpdaterArtifacts": false,
     "targets": [],
     "icon": [
