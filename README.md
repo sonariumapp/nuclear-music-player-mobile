@@ -1,18 +1,20 @@
 # Nuclear Music Player Mobile
 
-Mobile-first, FOSS music player based on [Nuclear](https://github.com/nukeop/nuclear).
+nuclear music player, but actually made for mobile.
 
-Built from the good base of [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by Ivan, with a focus on a native phone experience, lower overhead, and improvements that matter on mobile.
+this is a mobile-first, FOSS fork based on [Nuclear](https://github.com/nukeop/nuclear), built from the good base of [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by Ivan.
 
-## Credits
+the goal is simple: a proper nuclear music player for android, with a clean native feel, better performance, and no useless bloat.
+
+## credits
 
 - [Nuclear](https://github.com/nukeop/nuclear) by nukeop and contributors
 - [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by Ivan
 
-## Status
+## status
 
-Early reshape in progress. Android/mobile only.
+early reshape in progress. android/mobile only.
 
-## License
+## license
 
-AGPL-3.0. See [LICENSE](LICENSE).
+AGPL-3.0-only. see [LICENSE](LICENSE).
