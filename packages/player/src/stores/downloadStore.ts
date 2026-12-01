@@ -150,7 +150,7 @@ const resolveDownloadCandidates = async (
       resolved.stream.protocol !== 'hls'
     ) {
       resolvedList.push(resolved);
-      if (resolvedList.length >= 2) {
+      if (resolvedList.length >= 4) {
         break;
       }
     }
