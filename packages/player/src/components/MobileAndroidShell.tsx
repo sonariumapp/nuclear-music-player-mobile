@@ -26,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
+import { parseBlob } from 'music-metadata';
 import { toast } from 'sonner';
 
 import { pickArtwork, type RepeatMode, type Track } from '@nuclearplayer/model';
@@ -260,7 +261,7 @@ export const MobileAndroidShell: FC = () => {
   }, [sleepEndAt]);
 
   // Import local device audio files (.mp3, .flac, .m4a, .wav, .ogg) directly into queue!
-  const handleLocalAudioFiles = (files: FileList | null) => {
+  const handleLocalAudioFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) {
       return;
     }
@@ -269,29 +270,72 @@ export const MobileAndroidShell: FC = () => {
       const file = files[i];
       const blobUrl = URL.createObjectURL(file);
       const baseName = file.name.replace(/\.[^.]+$/, '');
-      const [artistPart, titlePart] = baseName.includes(' - ')
-        ? baseName.split(' - ', 2)
-        : ['Local Audio', baseName];
+      let title = baseName;
+      let artist = 'Local Audio';
+      let album: string | undefined;
+      let durationMs: number | undefined;
+      let artworkUrl: string | undefined;
+
+      try {
+        const metadata = await parseBlob(file);
+        const common = metadata.common;
+        title = common.title?.trim() || title;
+        artist = common.artist?.trim() || common.artists?.[0]?.trim() || artist;
+        album = common.album?.trim();
+        if (metadata.format.duration) {
+          durationMs = Math.round(metadata.format.duration * 1000);
+        }
+        const picture = common.picture?.[0];
+        if (picture?.data) {
+          const picBlob = new Blob([new Uint8Array(picture.data)], {
+            type: picture.format || 'image/jpeg',
+          });
+          artworkUrl = URL.createObjectURL(picBlob);
+        }
+      } catch {
+        // Fall back to filename parsing
+      }
+
+      if (title === baseName && baseName.includes(' - ')) {
+        const [artistPart, titlePart] = baseName.split(' - ', 2);
+        artist = artist === 'Local Audio' ? artistPart.trim() : artist;
+        title = titlePart.trim() || title;
+      }
+
       localTracks.push({
-        title: titlePart.trim(),
+        title: title.trim(),
         artists: [
           {
-            name: artistPart.trim(),
+            name: artist.trim(),
             roles: [],
-            source: { provider: 'local', id: `local-artist-${i}` },
+            source: { provider: 'local', id: `local-artist-${i}-${artist}` },
           },
         ],
+        album: album
+          ? {
+              title: album,
+              source: { provider: 'local', id: `local-album-${album}` },
+            }
+          : undefined,
+        durationMs,
+        artwork: artworkUrl
+          ? {
+              items: [{ url: artworkUrl, purpose: 'cover' as const }],
+            }
+          : undefined,
         source: { provider: 'local', id: blobUrl },
         streamCandidates: [
           {
             id: blobUrl,
-            title: titlePart.trim(),
+            title: title.trim(),
+            durationMs,
             failed: false,
             lastResolvedAtIso: new Date(Date.now() + 86400000).toISOString(),
             source: { provider: 'local', id: blobUrl },
             stream: {
               url: blobUrl,
-              protocol: 'http',
+              protocol: 'file',
+              durationMs,
               source: { provider: 'local', id: blobUrl },
             },
           },
