@@ -52,7 +52,7 @@ tauri-plugin-os = "2"
 sqlx = { version = "0.9", features = ["runtime-tokio", "sqlite", "migrate"] }
 specta = { version = "=2.0.0-rc.28", features = ["derive"] }
 specta-typescript = "0.0.15"
-tauri-specta = { version = "=2.0.0-rc.28", features = ["derive", "typescript"] }
+tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 sha2 = "0.11"
 pgp = { version = "0.21", default-features = false }
 ort = { version = "=2.0.0-rc.10", default-features = false, features = ["load-dynamic"] }
