@@ -4,9 +4,27 @@ small, reviewable changes only - one logical change per pull request. split anyt
 
 ## commits
 
-short lowercase summaries with a prefix: `fix:`, `feat:`, `docs:`, `tests:`, `chore:` - e.g. `fix: stop mini player overlap on small screens`
+we use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
 
-sign off every commit (`git commit -s` appends it): `Signed-off-by: Your Name <you@example.com>` - the developer's certificate of origin, your word that you may contribute it.
+format: `<type>(<scope>): <subject>`
+
+`<scope>` is optional. keep subject short, present tense.
+
+types:
+- `feat`: new thing for users
+- `fix`: bug fix
+- `docs`: docs only
+- `style`: formatting, no code behavior change
+- `refactor`: code change, no feature/fix
+- `test`: tests only
+- `chore`: deps, tooling, cleanup
+
+examples:
+- `feat(player): add sleep timer`
+- `fix(android): handle missing audio focus`
+- `chore(deps): bump tauri`
+
+sign off every commit (`git commit -s`): `Signed-off-by: Your Name <you@example.com>`.
 
 bug fixes name what they fix: `Fixes: #123` or `Closes: #123`
 
