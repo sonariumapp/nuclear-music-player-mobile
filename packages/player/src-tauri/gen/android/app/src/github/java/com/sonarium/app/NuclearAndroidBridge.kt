@@ -66,7 +66,7 @@ class NuclearAndroidBridge(
     onShakeConfig(enabled, sensitivity)
   }
 
-  /** Decodes a PNG data URL, saves to cache + Pictures/Nuclear, and opens Android Share Sheet. */
+  /** Decodes a PNG data URL, saves to cache + Pictures/Sonarium, and opens Android Share Sheet. */
   @JavascriptInterface
   fun shareImageBase64(dataUrl: String, fileName: String, caption: String): String {
     return try {
@@ -82,7 +82,7 @@ class NuclearAndroidBridge(
       val shareFile = File(cacheDir, safeName)
       shareFile.writeBytes(bytes)
 
-      // Also save a copy to Pictures/Nuclear so user can find it in Gallery
+      // Also save a copy to Pictures/Sonarium so user can find it in Gallery
       try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
           val values = ContentValues().apply {

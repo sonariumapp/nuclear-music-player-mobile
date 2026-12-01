@@ -9,7 +9,7 @@ import {
   type Track,
 } from '@nuclearplayer/model';
 
-import { PlayerBarWrapper } from '../../integration-tests/PlayerBar.test-wrapper';
+import { useSoundStore } from '../../stores/soundStore';
 import { providersHost } from '../../services/providersHost';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
@@ -43,9 +43,12 @@ vi.mock('@tauri-apps/plugin-fs', async () => ({
   remove: vi.fn(),
 }));
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue(9100),
-}));
+vi.mock('@tauri-apps/api/core', async () => {
+  const { defaultInvokeResult } = await import(
+    '../../test/utils/defaultInvokeResult'
+  );
+  return { invoke: vi.fn((cmd: string) => defaultInvokeResult(cmd)) };
+});
 
 const mockPlaylistFile = (playlist: Playlist) =>
   JSON.stringify({ version: 1, playlist }, null, 2);
@@ -432,7 +435,7 @@ describe('Playlists view', () => {
       await PlaylistsWrapper.card(0).play();
 
       await vi.waitFor(() => {
-        expect(PlayerBarWrapper.isPlaying).toBe(true);
+        expect(useSoundStore.getState().status).toBe('playing');
       });
       expect(queuedTracks().map(stripResolutionState)).toEqual(roadTripTracks);
       expect(PlaylistsWrapper.detailView).not.toBeInTheDocument();

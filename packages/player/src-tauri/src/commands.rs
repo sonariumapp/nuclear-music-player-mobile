@@ -294,8 +294,8 @@ pub async fn download_file(url: String, dest_path: PathBuf) -> Result<(), String
 
             let public_dir = std::env::var("HOME")
                 .or_else(|_| std::env::var("USERPROFILE"))
-                .map(|h| PathBuf::from(h).join("Downloads").join("Nuclear"))
-                .unwrap_or_else(|_| std::env::temp_dir().join("Nuclear"));
+                .map(|h| PathBuf::from(h).join("Downloads").join("Sonarium"))
+                .unwrap_or_else(|_| std::env::temp_dir().join("Sonarium"));
 
             if fs::create_dir_all(&public_dir).is_ok() {
                 let public_file = public_dir.join(safe_name);
