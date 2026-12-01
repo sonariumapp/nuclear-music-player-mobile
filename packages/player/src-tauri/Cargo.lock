@@ -7194,9 +7194,9 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-upload"
-version = "2.4.1"
+version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5bca27ff15d503f109e90ec45ca969a8ae9be929caf6aeada764abb4cfcdbda7"
+checksum = "de0a1fd063c08950a13bb30115a1d483179e26d1b857aaf1430d5cd27b76c74b"
 dependencies = [
  "futures-util",
  "log",
