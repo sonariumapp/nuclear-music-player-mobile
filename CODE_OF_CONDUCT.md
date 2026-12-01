@@ -31,6 +31,6 @@ we won't run that system here. the rule above replaces it: keep
 politics out, judge contributions technically, treat people neutrally.
 
 
-## ai / vibe-coded contributions
+## ai / vibecoded contributions
 
-no AI-agent contributions from new contributors. no vibe-coded PRs. every change must be written and understood by the contributor personally.
+no AI-agent contributions from new contributors. no vibecoded PRs. every change must be written and understood by the contributor personally.

@@ -25,9 +25,9 @@ basic linux/android dev basics expected: terminal, git, permissions, adb/android
 
 reviewers here are people, not bots: expect to answer questions about your code, and don't open one you can't back up. unattended drive-by or bot PRs get closed.
 
-## ai / vibe-coded contributions
+## ai / vibecoded contributions
 
-no AI-agent contributions from new contributors. no vibe-coded PRs. every change must be written and understood by the contributor personally. if you can't explain your code, don't send it.
+no AI-agent contributions from new contributors. no vibecoded PRs. every change must be written and understood by the contributor personally. if you can't explain your code, don't send it.
 
 ## issues
 
