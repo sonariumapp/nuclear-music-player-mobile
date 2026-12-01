@@ -1,5 +1,5 @@
 import { NuclearPluginAPI } from '@nuclearplayer/plugin-sdk';
-import { apiMeta, ParamMeta } from '@nuclearplayer/plugin-sdk/mcp';
+import { apiMeta, ParamMeta } from '@nuclearplayer/plugin-sdk/apiMeta';
 
 import { createPluginAPI } from '../plugins/createPluginAPI';
 import { hydrateView, RawViewDefinition } from './hydrateView';

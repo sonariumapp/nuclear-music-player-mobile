@@ -494,16 +494,6 @@
           "description": "URL base da API HTTP para acesso programático."
         }
       },
-      "mcp": {
-        "enabled": {
-          "title": "Ativar servidor MCP",
-          "description": "Inicie um servidor MCP local que permite que ferramentas de IA controlem o Nuclear."
-        },
-        "serverUrl": {
-          "title": "URL do servidor MCP",
-          "description": "Aponte sua ferramenta de IA para esta URL para se conectar ao Nuclear."
-        }
-      },
       "mpd": {
         "enabled": {
           "title": "Ativar servidor MPD",

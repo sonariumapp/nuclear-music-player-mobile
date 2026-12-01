@@ -15,7 +15,6 @@ import {
   initLanguageWatcher,
 } from './services/languageService';
 import { loadMarketplaceThemes } from './services/marketplaceThemeDirService';
-import { initMcpHandler } from './services/mcp';
 import { initMobileEnhancements } from './services/mobileEnhancements';
 import { initMpdHandler } from './services/mpd';
 import { initPlaybackEventBridge } from './services/playbackEventBridge';
@@ -98,9 +97,8 @@ const initializeStores = () =>
     .then(() => registerBuiltInYoutubeProvider());
 
 const initRemoteControl = () =>
-  initMcpHandler()
+  initMpdHandler()
     .catch(() => {})
-    .then(() => initMpdHandler().catch(() => {}))
     .then(() => initHttpApiHandler().catch(() => {}))
     .then(() => initBridgeHandler().catch(() => {}));
 

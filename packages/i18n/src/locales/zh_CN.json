@@ -491,16 +491,6 @@
           "description": "用于程序化访问的 HTTP API 基础网址。"
         }
       },
-      "mcp": {
-        "enabled": {
-          "title": "启用 MCP 服务器",
-          "description": "启动一个本地 MCP 服务器，允许 AI 工具控制 Nuclear。"
-        },
-        "serverUrl": {
-          "title": "MCP 服务器网址",
-          "description": "将你的 AI 工具指向此网址即可连接 Nuclear。"
-        }
-      },
       "mpd": {
         "enabled": {
           "title": "启用 MPD 服务器",

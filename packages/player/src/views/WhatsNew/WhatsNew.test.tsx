@@ -102,7 +102,7 @@ describe("What's New view", () => {
 
     expect(WhatsNewWrapper.entries).toHaveLength(5);
     expect(WhatsNewWrapper.entry(3).description).toHaveTextContent(
-      'MCP server for controlling Nuclear from AI agents',
+      'HTTP API for controlling Nuclear from external tools',
     );
     expect(WhatsNewWrapper.entry(4).description).toHaveTextContent(
       'Updated documentation',
