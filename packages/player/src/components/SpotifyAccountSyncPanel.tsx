@@ -29,8 +29,8 @@ export const SpotifyAccountSyncPanel: FC = () => {
             </h3>
             <p className="text-[11px] opacity-70">
               No login needed. Paste your public Spotify profile link or
-              username — Nuclear checks all public playlists on that account and
-              keeps them updated automatically.
+              username — Sonarium checks all public playlists on that account
+              and keeps them updated automatically.
             </p>
           </div>
         </div>
@@ -88,7 +88,7 @@ export const SpotifyAccountSyncPanel: FC = () => {
       <div className="border-border rounded-xl border p-3 text-[11px] opacity-75">
         <strong>Tip:</strong> Make sure your playlists on Spotify are set to{' '}
         <em>Public</em> and visible on your profile. Whenever you add or remove
-        songs on Spotify, just open Nuclear (or click Sync Now) and your
+        songs on Spotify, just open Sonarium (or click Sync Now) and your
         playlists update in-place!
       </div>
     </div>

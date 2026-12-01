@@ -58,7 +58,7 @@ export const buildTrackSharePayload = (track: Track) => {
 };
 
 export const buildPlaylistSharePayload = (name: string, tracks: Track[]) => {
-  const heading = name.trim() || 'Nuclear Playlist';
+  const heading = name.trim() || 'Sonarium Playlist';
   const title = `${heading} (${tracks.length} tracks)`;
   const preview = tracks
     .slice(0, 25)

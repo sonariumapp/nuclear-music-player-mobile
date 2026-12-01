@@ -3,8 +3,8 @@ import { render } from '@testing-library/react';
 import { NuclearJamConnecting } from './NuclearJamConnecting';
 
 const labels = {
-  title: 'Connecting to Nuclear...',
-  subtitle: 'Make sure Nuclear is running',
+  title: 'Connecting to Sonarium...',
+  subtitle: 'Make sure Sonarium is running',
 };
 
 describe('NuclearJamConnecting', () => {

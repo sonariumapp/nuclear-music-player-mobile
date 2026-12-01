@@ -212,13 +212,13 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                 1
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -241,15 +241,15 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 1
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -291,13 +291,13 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                 2
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -320,15 +320,15 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 2
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -370,13 +370,13 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                 3
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -399,15 +399,15 @@ exports[`TrackTable > (Snapshot) Basic 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 3
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -653,13 +653,13 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                 1
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -682,15 +682,15 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 1
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -732,13 +732,13 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                 2
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -761,15 +761,15 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 2
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -811,13 +811,13 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                 3
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -840,15 +840,15 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 3
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -890,13 +890,13 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                 4
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -919,15 +919,15 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 4
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -969,13 +969,13 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                 5
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -998,15 +998,15 @@ exports[`TrackTable > (Snapshot) DragAndDrop 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 5
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -1269,13 +1269,13 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                 1
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -1298,15 +1298,15 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 1
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -1348,13 +1348,13 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                 2
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -1377,15 +1377,15 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 2
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -1427,13 +1427,13 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                 3
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -1456,15 +1456,15 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 3
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -1506,13 +1506,13 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                 4
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -1535,15 +1535,15 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 4
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -1585,13 +1585,13 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                 5
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -1614,15 +1614,15 @@ exports[`TrackTable > (Snapshot) Filtering 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 5
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -1871,13 +1871,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   1
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -1900,15 +1900,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 1
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -1950,13 +1950,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   2
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -1979,15 +1979,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 2
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2029,13 +2029,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   3
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2058,15 +2058,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 3
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2108,13 +2108,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   4
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2137,15 +2137,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 4
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2187,13 +2187,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   5
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2216,15 +2216,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 5
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2266,13 +2266,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   6
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2295,15 +2295,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 6
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2345,13 +2345,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   7
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2374,15 +2374,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 7
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2424,13 +2424,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   8
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2453,15 +2453,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 8
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2503,13 +2503,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   9
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2532,15 +2532,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 9
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2582,13 +2582,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   10
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2611,15 +2611,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 10
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2661,13 +2661,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   11
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2690,15 +2690,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 11
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2740,13 +2740,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   12
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2769,15 +2769,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 12
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2819,13 +2819,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   13
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2848,15 +2848,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 13
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2898,13 +2898,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   14
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -2927,15 +2927,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 14
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -2977,13 +2977,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   15
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -3006,15 +3006,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 15
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -3056,13 +3056,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   16
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -3085,15 +3085,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 16
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -3135,13 +3135,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   17
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -3164,15 +3164,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 17
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -3214,13 +3214,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   18
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -3243,15 +3243,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 18
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -3293,13 +3293,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   19
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -3322,15 +3322,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 19
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -3372,13 +3372,13 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                   20
                 </td>
                 <td
-                  class="w-10 text-center"
+                  class="w-10 text-center md:w-12"
                 >
                   <div
-                    class="flex w-full justify-center"
+                    class="flex w-full justify-center py-1"
                   >
                     <img
-                      class="w-10 min-w-10"
+                      class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                       decoding="async"
                       loading="lazy"
                       src="https://i.imgur.com/4euOws2.jpg"
@@ -3401,15 +3401,15 @@ exports[`TrackTable > (Snapshot) LargeDataset 1`] = `
                     class="flex items-center justify-between gap-2"
                   >
                     <button
-                      class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                      class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                     >
                       <div
-                        class="truncate font-semibold md:font-normal"
+                        class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                       >
                         Track 20
                       </div>
                       <div
-                        class="text-muted-foreground/75 truncate text-xs md:hidden"
+                        class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                       >
                         Frank Zappa
                       </div>
@@ -3719,13 +3719,13 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                 1
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -3748,15 +3748,15 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 1
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -3798,13 +3798,13 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                 2
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -3827,15 +3827,15 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 2
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>
@@ -3877,13 +3877,13 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                 3
               </td>
               <td
-                class="w-10 text-center"
+                class="w-10 text-center md:w-12"
               >
                 <div
-                  class="flex w-full justify-center"
+                  class="flex w-full justify-center py-1"
                 >
                   <img
-                    class="w-10 min-w-10"
+                    class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
                     decoding="async"
                     loading="lazy"
                     src="https://i.imgur.com/4euOws2.jpg"
@@ -3906,15 +3906,15 @@ exports[`TrackTable > (Snapshot) Toolbar 1`] = `
                   class="flex items-center justify-between gap-2"
                 >
                   <button
-                    class="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+                    class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
                   >
                     <div
-                      class="truncate font-semibold md:font-normal"
+                      class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
                     >
                       Track 3
                     </div>
                     <div
-                      class="text-muted-foreground/75 truncate text-xs md:hidden"
+                      class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
                     >
                       Frank Zappa
                     </div>

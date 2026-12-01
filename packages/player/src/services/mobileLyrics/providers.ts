@@ -109,7 +109,7 @@ const pickAttributedResult = (
 
     if (lyr.type === 'instrumental') {
       return {
-        source: entry.providerName || 'Nuclear',
+        source: entry.providerName || 'Sonarium',
         synced: '',
         plain: '',
         instrumental: true,
@@ -120,7 +120,7 @@ const pickAttributedResult = (
       const lrc = attributedLyricsToLrc(lyr);
       if (lrc && hasSyncedLines(lrc)) {
         return {
-          source: entry.providerName || 'Nuclear',
+          source: entry.providerName || 'Sonarium',
           synced: lrc,
           plain: stripLrcTimestamps(lrc),
         };
@@ -136,7 +136,7 @@ const pickAttributedResult = (
       const plain = attributedLyricsToPlain(lyr);
       if (plain) {
         firstPlain = {
-          source: entry.providerName || 'Nuclear',
+          source: entry.providerName || 'Sonarium',
           synced: '',
           plain,
         };

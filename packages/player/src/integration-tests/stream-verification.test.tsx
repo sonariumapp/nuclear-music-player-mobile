@@ -26,9 +26,13 @@ import { resetInMemoryTauriStore } from '../test/utils/inMemoryTauriStore';
 import { QueueWrapper } from './Queue.test-wrapper';
 import { StreamResolutionWrapper } from './StreamResolution.test-wrapper';
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue(9100),
-}));
+vi.mock('@tauri-apps/api/core', async () => {
+  const { defaultInvokeResult } =
+    await import('../test/utils/defaultInvokeResult');
+  return {
+    invoke: vi.fn((cmd: string) => defaultInvokeResult(cmd)),
+  };
+});
 
 vi.mock('@tauri-apps/plugin-opener', () => ({
   openUrl: vi.fn(),
@@ -493,7 +497,7 @@ describe('Stream verification', () => {
 
       expect(
         await QueueWrapper.toast.find(
-          "Stream was verified locally, but Nuclear couldn't reach the verification service.",
+          "Stream was verified locally, but Sonarium couldn't reach the verification service.",
         ),
       ).toBeInTheDocument();
       expect(

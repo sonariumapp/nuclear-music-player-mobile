@@ -76,7 +76,7 @@ const shareOrDownloadPng = (
       caption,
     );
     if (res === 'OK') {
-      toast.success('✨ Saved to Pictures/Nuclear & opened Share Sheet!');
+      toast.success('✨ Saved to Pictures/Sonarium & opened Share Sheet!');
       return;
     }
   }
@@ -205,7 +205,7 @@ export const shareTrackVibeCard = async (opts: {
   shareOrDownloadPng(
     canvas,
     `nuclear-vibe-${safe}.png`,
-    `Listening to ${opts.title} by ${opts.artist} on Nuclear 🎧`,
+    `Listening to ${opts.title} by ${opts.artist} on Sonarium 🎧`,
   );
 };
 
@@ -306,6 +306,6 @@ export const shareWrappedCard = (dominantColor: string) => {
   shareOrDownloadPng(
     canvas,
     'nuclear-wrapped.png',
-    `My Nuclear Listening Vibe: ${persona.emoji} ${persona.title} (${mins} min, ${streak}d streak)!`,
+    `My Sonarium Listening Vibe: ${persona.emoji} ${persona.title} (${mins} min, ${streak}d streak)!`,
   );
 };

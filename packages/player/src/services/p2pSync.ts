@@ -325,13 +325,19 @@ const parsePeerTarget = (
   return { url: `${base}/api/p2p/exchange`, pin };
 };
 
+const randomPairingToken = (): string => {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+};
+
 export const useP2pSyncStore = create<P2pSyncStoreState>()(
   persist(
     (set, get) => ({
-      enabled: true,
-      pin: String(Math.floor(100000 + Math.random() * 900000)),
+      enabled: false,
+      pin: randomPairingToken(),
       peerAddress: '',
-      autoSyncOnLaunch: true,
+      autoSyncOnLaunch: false,
       seamlessHandoff: true,
       syncing: false,
       localInfo: null,
@@ -409,7 +415,7 @@ export const useP2pSyncStore = create<P2pSyncStoreState>()(
             .getValue('core.playback.volume') as number) ?? 1;
 
         const payload: RemotePlaybackState = {
-          deviceName: get().localInfo?.deviceName ?? 'Nuclear Peer',
+          deviceName: get().localInfo?.deviceName ?? 'Sonarium Peer',
           isPlaying: sound.status === 'playing',
           title: cur?.track.title ?? '',
           artist: cur?.track.artists?.map((a) => a.name).join(', ') || '',

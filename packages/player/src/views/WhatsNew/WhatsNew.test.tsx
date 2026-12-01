@@ -9,9 +9,13 @@ vi.mock('../../../fork-changelog.json', () => ({
   default: [],
 }));
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue([]),
-}));
+vi.mock('@tauri-apps/api/core', async () => {
+  const { defaultInvokeResult } =
+    await import('../../test/utils/defaultInvokeResult');
+  return {
+    invoke: vi.fn((cmd: string) => defaultInvokeResult(cmd)),
+  };
+});
 
 vi.mock('@tauri-apps/api/app', () => ({
   getVersion: vi.fn().mockResolvedValue('1.0.0'),
@@ -102,7 +106,7 @@ describe("What's New view", () => {
 
     expect(WhatsNewWrapper.entries).toHaveLength(5);
     expect(WhatsNewWrapper.entry(3).description).toHaveTextContent(
-      'HTTP API for controlling Nuclear from external tools',
+      'HTTP API for controlling Sonarium from external tools',
     );
     expect(WhatsNewWrapper.entry(4).description).toHaveTextContent(
       'Updated documentation',

@@ -87,7 +87,7 @@ export const PlaylistActions: FC<PlaylistActionsProps> = ({
         <Button
           variant="tertiary"
           onClick={() => {
-            void sharePlaylist(shareTitle ?? 'Nuclear Playlist', tracks);
+            void sharePlaylist(shareTitle ?? 'Sonarium Playlist', tracks);
           }}
           data-testid="share-playlist-button"
         >

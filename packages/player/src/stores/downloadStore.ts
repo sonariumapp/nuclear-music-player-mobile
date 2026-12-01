@@ -52,8 +52,23 @@ declare global {
       requestIgnoreBatteryOptimizations?: () => void;
       openExternalUrl?: (url: string) => void;
       downloadAndInstallApk?: (apkUrl: string) => void;
+      playbackSetSource?: (url: string, startPositionMs: number) => void;
+      playbackPlay?: () => void;
+      playbackPause?: () => void;
+      playbackSeek?: (positionMs: number) => void;
+      playbackStop?: () => void;
+      playbackSetVolume?: (volume: number) => void;
+      playbackPosition?: () => number;
+      playbackDuration?: () => number;
     };
     __NUCLEAR_MEDIA_ACTION__?: (action: string, positionMs: number) => void;
+    __NUCLEAR_NATIVE_PLAYBACK__?: (event: {
+      type: 'ready' | 'ended' | 'error' | 'position';
+      positionMs?: number;
+      durationMs?: number;
+      code?: string;
+      message?: string;
+    }) => void;
     __NUCLEAR_SHAKE_SKIP__?: () => void;
     __NUCLEAR_UPDATE_PROGRESS__?: (
       pct: number,
@@ -466,7 +481,7 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
       );
       toast.success(
         exportToPublic
-          ? `Downloaded ${succeeded}/${total} songs (saved for offline playback & in Downloads/Nuclear)`
+          ? `Downloaded ${succeeded}/${total} songs (saved for offline playback & in Downloads/Sonarium)`
           : `Downloaded ${succeeded}/${total} songs for offline playback`,
         { id: toastId },
       );

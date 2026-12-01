@@ -3,10 +3,11 @@ import { act, waitFor } from '@testing-library/react';
 import { initHistoryService } from '../services/history';
 import { initPlaybackEventBridge } from '../services/playbackEventBridge';
 import { providersHost } from '../services/providersHost';
+import { useQueueStore } from '../stores/queue/queueStore';
+import { setSetting } from '../stores/settingsStore';
 import { MetadataProviderBuilder } from '../test/builders/MetadataProviderBuilder';
 import { AlbumWrapper } from '../views/Album/Album.test-wrapper';
 import { createListeningHistoryWrapper } from './ListeningHistory.test-wrapper';
-import { PlayerBarWrapper } from './PlayerBar.test-wrapper';
 import { QueueWrapper } from './Queue.test-wrapper';
 import { SoundWrapper } from './Sound.test-wrapper';
 import { StreamResolutionWrapper } from './StreamResolution.test-wrapper';
@@ -84,8 +85,12 @@ describe('Listening history', () => {
   it('records a skipped event with the playback position when the user skips mid-track', async () => {
     await Wrapper.startPlayback(180);
 
-    await PlayerBarWrapper.seekBar.clickAtPercent(25);
-    await PlayerBarWrapper.nextButton.click();
+    act(() => {
+      SoundWrapper.seekTo(45);
+    });
+    act(() => {
+      useQueueStore.getState().goToNext();
+    });
 
     await waitFor(() => {
       expect(Wrapper.events).toHaveLength(3);
@@ -131,10 +136,14 @@ describe('Listening history', () => {
     await Wrapper.startPlayback();
 
     vi.setSystemTime(Date.parse('2026-07-11T12:00:10Z'));
-    await PlayerBarWrapper.pauseButton.click();
+    act(() => {
+      SoundWrapper.pause();
+    });
 
     vi.setSystemTime(Date.parse('2026-07-11T12:00:30Z'));
-    await PlayerBarWrapper.playButton.click();
+    act(() => {
+      SoundWrapper.play();
+    });
 
     await waitFor(() => {
       expect(Wrapper.events).toHaveLength(3);
@@ -175,8 +184,12 @@ describe('Listening history', () => {
   it('records seeks with from and to positions', async () => {
     await Wrapper.startPlayback(180);
 
-    await PlayerBarWrapper.seekBar.clickAtPercent(25);
-    await PlayerBarWrapper.seekBar.clickAtPercent(75);
+    act(() => {
+      SoundWrapper.seekTo(45);
+    });
+    act(() => {
+      SoundWrapper.seekTo(135);
+    });
 
     await waitFor(() => {
       expect(Wrapper.events).toHaveLength(3);
@@ -202,8 +215,7 @@ describe('Listening history', () => {
   it('starts a new play for each repetition on repeat-one', async () => {
     await Wrapper.startPlayback();
 
-    await PlayerBarWrapper.repeatButton.click();
-    await PlayerBarWrapper.repeatButton.click();
+    await setSetting('core.playback.repeat', 'one');
 
     vi.setSystemTime(Date.parse('2026-07-11T12:03:00Z'));
     SoundWrapper.fireEnded();

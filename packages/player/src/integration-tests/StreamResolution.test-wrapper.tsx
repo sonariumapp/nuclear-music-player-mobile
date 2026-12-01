@@ -9,6 +9,7 @@ import {
 import userEvent from '@testing-library/user-event';
 
 import App from '../App';
+import { playbackManager } from '../services/playback';
 import { providersHost } from '../services/providersHost';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { setSetting } from '../stores/settingsStore';
@@ -20,7 +21,6 @@ import {
   StreamingProviderBuilder,
 } from '../test/builders/StreamingProviderBuilder';
 import { createQueueItem } from '../test/fixtures/queue';
-import { PlayerBarWrapper } from './PlayerBar.test-wrapper';
 import { QueueWrapper } from './Queue.test-wrapper';
 import { SoundWrapper } from './Sound.test-wrapper';
 
@@ -94,7 +94,9 @@ export const StreamResolutionWrapper = {
       expect(useSoundStore.getState().src).not.toBeNull();
     });
 
-    await PlayerBarWrapper.playButton.click();
+    act(() => {
+      playbackManager.play();
+    });
     SoundWrapper.fireCanPlay();
   },
 

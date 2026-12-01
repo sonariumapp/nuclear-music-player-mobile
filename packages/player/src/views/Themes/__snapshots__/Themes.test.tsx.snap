@@ -6,7 +6,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
   class="relative z-50"
   data-headlessui-state="open"
   data-open=""
-  id="headlessui-dialog-:r4:"
+  id="headlessui-dialog-:r3:"
   role="dialog"
   tabindex="-1"
 >
@@ -32,7 +32,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
         class="contents"
         data-headlessui-state="open"
         data-open=""
-        id="headlessui-dialog-panel-:ra:"
+        id="headlessui-dialog-panel-:r9:"
       >
         <button
           aria-label="Close"
@@ -63,7 +63,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
           </svg>
         </button>
         <nav
-          class="border-border flex w-full shrink-0 flex-col border-b-(length:--border-width) pr-10 md:w-56 md:border-r-(length:--border-width) md:border-b-0 md:pr-0"
+          class="border-border flex max-h-44 w-full shrink-0 flex-col border-b-(length:--border-width) pr-10 md:max-h-none md:w-56 md:border-r-(length:--border-width) md:border-b-0 md:pr-0"
         >
           <div
             class="relative h-full w-full"
@@ -82,7 +82,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   Settings
                 </div>
                 <div
-                  class="flex flex-row gap-1.5 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
                 />
               </div>
               <div
@@ -95,15 +95,17 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   App
                 </div>
                 <div
-                  class="flex flex-row gap-1.5 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-shortcuts"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-keyboard"
@@ -153,12 +155,14 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Key Shortcuts
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-app-plugins"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-blocks"
@@ -187,13 +191,15 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Plugins
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state="hover"
                     data-hover=""
                     data-testid="settings-navigation-item-themes"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-palette"
@@ -239,12 +245,14 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Themes
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-logs"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-scroll-text"
@@ -275,12 +283,14 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Logs
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-spotify-sync"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-refresh-cw"
@@ -311,12 +321,14 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Spotify Sync
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-p2p-sync"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-link2 lucide-link-2"
@@ -347,12 +359,43 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     P2P Sync
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    data-headlessui-state=""
+                    data-testid="settings-navigation-item-library-health"
+                    type="button"
+                  >
+                    <span
+                      class="shrink-0"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="lucide lucide-activity"
+                        fill="none"
+                        height="24"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+                        />
+                      </svg>
+                    </span>
+                    Library health
+                  </button>
+                  <button
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-whats-new"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-sparkles"
@@ -523,16 +566,16 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   <div
                     aria-orientation="horizontal"
                     class="flex w-full items-center gap-2"
-                    id="tabs-:rb:-list"
+                    id="tabs-:ra:-list"
                     role="tablist"
                   >
                     <button
-                      aria-controls="headlessui-tabs-panel-:rg:"
+                      aria-controls="headlessui-tabs-panel-:rf:"
                       aria-selected="true"
                       class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-10 px-4 py-2"
                       data-headlessui-state=""
                       data-selected=""
-                      id="headlessui-tabs-tab-:rc:"
+                      id="headlessui-tabs-tab-:rb:"
                       role="tab"
                       tabindex="0"
                       type="button"
@@ -540,11 +583,11 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                       My themes
                     </button>
                     <button
-                      aria-controls="headlessui-tabs-panel-:rp:"
+                      aria-controls="headlessui-tabs-panel-:ro:"
                       aria-selected="false"
                       class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 px-4 py-2"
                       data-headlessui-state=""
-                      id="headlessui-tabs-tab-:re:"
+                      id="headlessui-tabs-tab-:rd:"
                       role="tab"
                       tabindex="-1"
                       type="button"
@@ -554,14 +597,14 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   </div>
                   <div
                     class="mt-2 flex flex-col flex-1 overflow-hidden"
-                    id="tabs-:rb:-panels"
+                    id="tabs-:ra:-panels"
                   >
                     <div
-                      aria-labelledby="headlessui-tabs-tab-:rc:"
+                      aria-labelledby="headlessui-tabs-tab-:rb:"
                       class="relative outline-none flex flex-1 overflow-hidden"
                       data-headlessui-state="selected"
                       data-selected=""
-                      id="headlessui-tabs-panel-:rg:"
+                      id="headlessui-tabs-panel-:rf:"
                       role="tabpanel"
                       tabindex="0"
                     >
@@ -778,79 +821,6 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                 </div>
                               </section>
                               <div
-                                class="border-border bg-muted/40 mt-4 space-y-3 rounded-xl border p-4"
-                                data-testid="custom-wallpaper-section"
-                              >
-                                <input
-                                  accept="image/*"
-                                  class="hidden"
-                                  data-testid="custom-wallpaper-input"
-                                  type="file"
-                                />
-                                <div
-                                  class="flex flex-wrap items-center justify-between gap-2"
-                                >
-                                  <div
-                                    class="min-w-0"
-                                  >
-                                    <div
-                                      class="text-xs font-extrabold sm:text-sm"
-                                    >
-                                      🖼️ Custom Picture Theme & Background
-                                    </div>
-                                    <div
-                                      class="text-[11px] opacity-70"
-                                    >
-                                      Upload any photo, artwork, or GIF as your app theme background
-                                    </div>
-                                  </div>
-                                  <div
-                                    class="flex items-center gap-1.5"
-                                  >
-                                    <button
-                                      class="bg-primary text-primary-foreground inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold shadow transition active:scale-95 disabled:opacity-60"
-                                      data-testid="custom-wallpaper-upload-btn"
-                                      type="button"
-                                    >
-                                      <svg
-                                        aria-hidden="true"
-                                        class="lucide lucide-image-plus"
-                                        fill="none"
-                                        height="13"
-                                        stroke="currentColor"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        viewBox="0 0 24 24"
-                                        width="13"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          d="M16 5h6"
-                                        />
-                                        <path
-                                          d="M19 2v6"
-                                        />
-                                        <path
-                                          d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"
-                                        />
-                                        <path
-                                          d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
-                                        />
-                                        <circle
-                                          cx="9"
-                                          cy="9"
-                                          r="2"
-                                        />
-                                      </svg>
-                                      <span>
-                                        Upload Picture
-                                      </span>
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
-                              <div
                                 class="flex flex-col gap-4 md:flex-row"
                               >
                                 <section
@@ -876,7 +846,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                           aria-haspopup="listbox"
                                           class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
                                           data-headlessui-state=""
-                                          id="select-:ri:"
+                                          id="select-:rh:"
                                           type="button"
                                         >
                                           <span
@@ -912,7 +882,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                         </button>
                                         <p
                                           class="text-foreground/60 text-sm select-none"
-                                          id="select-:ri:-description"
+                                          id="select-:rh:-description"
                                         >
                                           Themes found in your app data themes directory
                                         </p>
@@ -928,8 +898,8 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     </div>
                     <span
                       aria-hidden="true"
-                      aria-labelledby="headlessui-tabs-tab-:re:"
-                      id="headlessui-tabs-panel-:rp:"
+                      aria-labelledby="headlessui-tabs-tab-:rd:"
+                      id="headlessui-tabs-panel-:ro:"
                       role="tabpanel"
                       style="position: fixed; top: 1px; left: 1px; width: 1px; height: 0px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border-width: 0px;"
                       tabindex="-1"

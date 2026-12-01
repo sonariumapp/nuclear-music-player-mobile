@@ -21,7 +21,7 @@ export const TEST_CHANGELOG: ChangelogEntry[] = [
   },
   {
     date: '2026-02-20T14:00',
-    description: 'HTTP API for controlling Nuclear from external tools',
+    description: 'HTTP API for controlling Sonarium from external tools',
     type: 'feature',
     tags: [{ label: 'HTTP API', color: 'green' }],
   },

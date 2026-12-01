@@ -951,7 +951,7 @@ const syncMediaSessionMetadata = (track: Track) => {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.title,
       artist: track.artists?.map((a) => a.name).join(', ') || 'Unknown Artist',
-      album: track.album?.title || 'Nuclear',
+      album: track.album?.title || 'Sonarium',
       artwork: cover
         ? [{ src: cover, sizes: '512x512', type: 'image/jpeg' }]
         : [],

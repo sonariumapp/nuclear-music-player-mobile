@@ -66,14 +66,14 @@ export const P2pSyncPanel: FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Live Nuclear Connect: Choose Playback Device & Remote Control */}
+      {/* Live Sonarium Connect: Choose Playback Device & Remote Control */}
       {peerAddress.trim() && (
         <div className="border-border space-y-3 rounded-xl border p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Smartphone size={17} />
               <h3 className="text-sm font-extrabold">
-                Nuclear Connect — Choose Device & Control
+                Sonarium Connect — Choose Device & Control
               </h3>
             </div>
             <span
@@ -199,7 +199,7 @@ export const P2pSyncPanel: FC = () => {
             <Laptop size={18} />
             <div>
               <h3 className="text-sm font-extrabold">
-                This Device ({localInfo?.deviceName ?? 'Nuclear Peer'})
+                This Device ({localInfo?.deviceName ?? 'Sonarium Peer'})
               </h3>
               <p className="text-[11px] opacity-70">
                 Serverless 2-way sync — both your PC & phone store everything

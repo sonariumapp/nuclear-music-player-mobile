@@ -1,7 +1,7 @@
 {
   "common": {
     "app": {
-      "name": "Nuclear",
+      "name": "Sonarium",
       "description": "面向桌面端的音乐流媒体应用"
     },
     "actions": {
@@ -88,7 +88,7 @@
     "discovery": "发现",
     "discoveryDescription": "发现音源会根据你的收听内容推荐新曲目。点击底部栏中的收录机图标即可开启音乐发现。",
     "lyrics": "歌词",
-    "lyricsDescription": "歌词音源为当前曲目提供歌词。Nuclear 会同时从所有歌词音源获取歌词，并显示最佳结果。你可以在歌词视图中选择其他音源的歌词。",
+    "lyricsDescription": "歌词音源为当前曲目提供歌词。Sonarium 会同时从所有歌词音源获取歌词，并显示最佳结果。你可以在歌词视图中选择其他音源的歌词。",
     "lockedReason": "<metadata>{{metadataName}}</metadata> 元数据音源需要 <streaming>{{streamingName}}</streaming> 流媒体音源。",
     "missingStreamingProvider": "所需的流媒体提供商“{{providerId}}”不可用",
     "noProviders": "未安装任何提供商"
@@ -274,7 +274,7 @@
   },
   "dashboard": {
     "title": "主页",
-    "empty-state": "欢迎使用 Nuclear",
+    "empty-state": "欢迎使用 Sonarium",
     "empty-state-description": "安装插件后，即可在此处查看热门曲目、新发行内容和推荐。",
     "empty-state-action": "浏览插件",
     "top-tracks": "热门曲目",
@@ -342,7 +342,7 @@
     "clickToRestart": "点击重启"
   },
   "flatpak": {
-    "sandboxWarning": "你正在 Flatpak 沙盒中运行 Nuclear。部分功能可能无法正常工作。如果遇到问题，请改用 .deb 或 AppImage 版本。",
+    "sandboxWarning": "你正在 Flatpak 沙盒中运行 Sonarium。部分功能可能无法正常工作。如果遇到问题，请改用 .deb 或 AppImage 版本。",
     "dismiss": "知道了"
   },
   "preferences": {
@@ -447,11 +447,11 @@
       },
       "streamVerification": {
         "title": "音频流验证",
-        "description": "Nuclear 会播放你验证过的音频流，并显示验证条。关闭此设置后，Nuclear 将忽略所有验证。"
+        "description": "Sonarium 会播放你验证过的音频流，并显示验证条。关闭此设置后，Sonarium 将忽略所有验证。"
       },
       "streamVerificationService": {
         "title": "在线验证",
-        "description": "Nuclear 会将你的验证结果发送到验证服务，并获取其他用户验证过的音频流。关闭音频流验证时，此设置不生效。"
+        "description": "Sonarium 会将你的验证结果发送到验证服务，并获取其他用户验证过的音频流。关闭音频流验证时，此设置不生效。"
       }
     },
     "history": {
@@ -479,12 +479,12 @@
       "title": "集成",
       "jam": {
         "enabled": {
-          "title": "Nuclear Jam",
-          "description": "启动一个本地网页服务器，让你可以通过局域网内的其他设备控制 Nuclear。"
+          "title": "Sonarium Jam",
+          "description": "启动一个本地网页服务器，让你可以通过局域网内的其他设备控制 Sonarium。"
         },
         "remoteUrl": {
           "title": "远程网址",
-          "description": "在其他设备上打开此网址即可控制 Nuclear。"
+          "description": "在其他设备上打开此网址即可控制 Sonarium。"
         },
         "apiUrl": {
           "title": "API 网址",
@@ -494,11 +494,11 @@
       "mpd": {
         "enabled": {
           "title": "启用 MPD 服务器",
-          "description": "启动一个兼容 MPD 的本地服务器，使 MPD 客户端可以控制 Nuclear。"
+          "description": "启动一个兼容 MPD 的本地服务器，使 MPD 客户端可以控制 Sonarium。"
         },
         "serverUrl": {
           "title": "MPD 服务器网址",
-          "description": "将你的 MPD 客户端指向此地址即可连接 Nuclear。"
+          "description": "将你的 MPD 客户端指向此地址即可连接 Sonarium。"
         }
       },
       "discord": {
@@ -535,9 +535,9 @@
       "verify": "验证",
       "unverify": "取消验证",
       "failed": "验证音频流失败",
-      "notShared": "音频流已在本地验证，但 Nuclear 无法连接到验证服务。",
+      "notShared": "音频流已在本地验证，但 Sonarium 无法连接到验证服务。",
       "help": "音频流验证的工作原理",
-      "explanation": "Nuclear 有时可能会播放错误版本的歌曲。要修正这一点，请右键点击队列中的条目，选择正确的音频流，然后点击“验证”。Nuclear 会将你的验证结果保存在你的电脑上，之后对该曲目始终播放该音频流。\n\n如果已开启在线验证，Nuclear 还会与其他用户共享你的验证结果，使他们优先获取该音频流。对于你未验证的每首曲目，Nuclear 会向验证服务请求得票最多的音频流。发送的内容包括艺术家、标题和一个随机 ID。",
+      "explanation": "Sonarium 有时可能会播放错误版本的歌曲。要修正这一点，请右键点击队列中的条目，选择正确的音频流，然后点击“验证”。Sonarium 会将你的验证结果保存在你的电脑上，之后对该曲目始终播放该音频流。\n\n如果已开启在线验证，Sonarium 还会与其他用户共享你的验证结果，使他们优先获取该音频流。对于你未验证的每首曲目，Sonarium 会向验证服务请求得票最多的音频流。发送的内容包括艺术家、标题和一个随机 ID。",
       "learnMore": "了解更多"
     }
   },
@@ -620,7 +620,7 @@
     "noLyricsDescription": "{{providers, list}} 没有返回结果。",
     "noLyricsFromAnyProvider": "没有歌词提供商返回结果。",
     "loadError": "无法加载歌词",
-    "loadErrorDescription": "请检查与 Nuclear 的连接，然后重试。",
+    "loadErrorDescription": "请检查与 Sonarium 的连接，然后重试。",
     "providerError": "歌词提供商加载歌词失败",
     "instrumental": "纯音乐",
     "instrumentalDescription": "此曲目没有歌词。",
@@ -654,12 +654,12 @@
   },
   "remote": {
     "connecting": {
-      "title": "正在连接 Nuclear……",
-      "subtitle": "请确保 Nuclear 正在运行，且已启用 Nuclear Jam"
+      "title": "正在连接 Sonarium……",
+      "subtitle": "请确保 Sonarium 正在运行，且已启用 Sonarium Jam"
     },
     "error": {
-      "title": "无法连接到 Nuclear",
-      "subtitle": "请确保 Nuclear 正在运行，并在设置中启用 Nuclear Jam"
+      "title": "无法连接到 Sonarium",
+      "subtitle": "请确保 Sonarium 正在运行，并在设置中启用 Sonarium Jam"
     },
     "connection": {
       "connecting": "连接中",
@@ -674,22 +674,22 @@
     "queue": {
       "upNext": "接下来播放",
       "emptyTitle": "队列为空",
-      "emptySubtitle": "在 Nuclear 中添加曲目后即可在此查看"
+      "emptySubtitle": "在 Sonarium 中添加曲目后即可在此查看"
     },
     "search": {
       "placeholder": "搜索音乐",
       "emptyTitle": "没有结果",
       "emptyDescription": "未找到与你的搜索词匹配的内容",
       "errorTitle": "搜索失败",
-      "errorDescription": "请检查与 Nuclear 的连接，然后重试"
+      "errorDescription": "请检查与 Sonarium 的连接，然后重试"
     },
     "qrCode": {
-      "tooltip": "Nuclear Jam 远程控制",
-      "instructions": "扫描二维码或复制下方地址，即可连接到 Nuclear Jam"
+      "tooltip": "Sonarium Jam 远程控制",
+      "instructions": "扫描二维码或复制下方地址，即可连接到 Sonarium Jam"
     }
   },
   "titleBar": {
-    "title": "Nuclear 音乐播放器",
+    "title": "Sonarium",
     "minimize": "最小化",
     "maximize": "最大化",
     "close": "关闭"

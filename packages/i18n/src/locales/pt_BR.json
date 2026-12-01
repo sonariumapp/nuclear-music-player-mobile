@@ -1,7 +1,7 @@
 {
   "common": {
     "app": {
-      "name": "Nuclear",
+      "name": "Sonarium",
       "description": "Aplicativo de streaming de música gratuito"
     },
     "actions": {
@@ -88,7 +88,7 @@
     "discovery": "Descoberta",
     "discoveryDescription": "Fontes de descoberta recomendam faixas novas com base no que você está ouvindo. Ative a descoberta musical usando o ícone do boombox na barra inferior.",
     "lyrics": "Letras",
-    "lyricsDescription": "Fontes de letras fornecem a letra da faixa atual. O Nuclear busca letras em todas as fontes de letras ao mesmo tempo e mostra o melhor resultado. Você pode escolher a letra de outra fonte na tela de Letras.",
+    "lyricsDescription": "Fontes de letras fornecem a letra da faixa atual. O Sonarium busca letras em todas as fontes de letras ao mesmo tempo e mostra o melhor resultado. Você pode escolher a letra de outra fonte na tela de Letras.",
     "lockedReason": "A fonte de metadados <metadata>{{metadataName}}</metadata> exige a fonte de streaming <streaming>{{streamingName}}</streaming>.",
     "missingStreamingProvider": "O provedor de streaming necessário \"{{providerId}}\" não está disponível",
     "noProviders": "Nenhum provedor instalado"
@@ -277,7 +277,7 @@
   },
   "dashboard": {
     "title": "Painel",
-    "empty-state": "Bem-vindo ao Nuclear",
+    "empty-state": "Bem-vindo ao Sonarium",
     "empty-state-description": "Instale um plugin para ver as faixas mais ouvidas, os lançamentos e as recomendações aqui.",
     "empty-state-action": "Explorar plugins",
     "top-tracks": "Faixas mais ouvidas",
@@ -345,7 +345,7 @@
     "clickToRestart": "Clique para reiniciar"
   },
   "flatpak": {
-    "sandboxWarning": "Você está executando o Nuclear em um sandbox do Flatpak. Alguns recursos podem não funcionar corretamente. Se tiver problemas, tente o pacote .deb ou o AppImage.",
+    "sandboxWarning": "Você está executando o Sonarium em um sandbox do Flatpak. Alguns recursos podem não funcionar corretamente. Se tiver problemas, tente o pacote .deb ou o AppImage.",
     "dismiss": "Entendi"
   },
   "preferences": {
@@ -450,11 +450,11 @@
       },
       "streamVerification": {
         "title": "Verificação de transmissões",
-        "description": "O Nuclear reproduz as transmissões que você verificou e mostra a barra de verificação. Quando esta opção está desativada, o Nuclear ignora todas as verificações."
+        "description": "O Sonarium reproduz as transmissões que você verificou e mostra a barra de verificação. Quando esta opção está desativada, o Sonarium ignora todas as verificações."
       },
       "streamVerificationService": {
         "title": "Verificação online",
-        "description": "O Nuclear envia suas verificações ao serviço de verificação e recebe as transmissões que outros usuários verificaram. Esta opção não tem efeito quando a verificação de transmissões está desativada."
+        "description": "O Sonarium envia suas verificações ao serviço de verificação e recebe as transmissões que outros usuários verificaram. Esta opção não tem efeito quando a verificação de transmissões está desativada."
       }
     },
     "history": {
@@ -482,12 +482,12 @@
       "title": "Integrações",
       "jam": {
         "enabled": {
-          "title": "Nuclear Jam",
-          "description": "Inicie um servidor web local que permite controlar o Nuclear a partir de outros dispositivos da sua rede."
+          "title": "Sonarium Jam",
+          "description": "Inicie um servidor web local que permite controlar o Sonarium a partir de outros dispositivos da sua rede."
         },
         "remoteUrl": {
           "title": "URL remota",
-          "description": "Abra esta URL em outro dispositivo para controlar o Nuclear."
+          "description": "Abra esta URL em outro dispositivo para controlar o Sonarium."
         },
         "apiUrl": {
           "title": "URL da API",
@@ -497,11 +497,11 @@
       "mpd": {
         "enabled": {
           "title": "Ativar servidor MPD",
-          "description": "Inicie um servidor local compatível com MPD para que clientes MPD possam controlar o Nuclear."
+          "description": "Inicie um servidor local compatível com MPD para que clientes MPD possam controlar o Sonarium."
         },
         "serverUrl": {
           "title": "URL do servidor MPD",
-          "description": "Aponte seu cliente MPD para este endereço para se conectar ao Nuclear."
+          "description": "Aponte seu cliente MPD para este endereço para se conectar ao Sonarium."
         }
       },
       "discord": {
@@ -538,9 +538,9 @@
       "verify": "Verificar",
       "unverify": "Remover verificação",
       "failed": "Falha ao verificar a transmissão",
-      "notShared": "A transmissão foi verificada localmente, mas o Nuclear não conseguiu acessar o serviço de verificação.",
+      "notShared": "A transmissão foi verificada localmente, mas o Sonarium não conseguiu acessar o serviço de verificação.",
       "help": "Como funciona a verificação de transmissões",
-      "explanation": "O Nuclear às vezes pode tocar a versão errada de uma música. Para corrigir, clique com o botão direito no item da fila, escolha a transmissão certa e clique em Verificar. O Nuclear salva sua verificação no seu computador e sempre reproduz essa transmissão para a faixa.\n\nSe a Verificação online estiver ativada, o Nuclear também compartilha sua verificação com outros usuários, para que eles recebam essa transmissão primeiro. Para cada faixa que você não verificou, o Nuclear pede ao serviço de verificação a transmissão com mais votos. Ele envia o artista, o título e um ID aleatório.",
+      "explanation": "O Sonarium às vezes pode tocar a versão errada de uma música. Para corrigir, clique com o botão direito no item da fila, escolha a transmissão certa e clique em Verificar. O Sonarium salva sua verificação no seu computador e sempre reproduz essa transmissão para a faixa.\n\nSe a Verificação online estiver ativada, o Sonarium também compartilha sua verificação com outros usuários, para que eles recebam essa transmissão primeiro. Para cada faixa que você não verificou, o Sonarium pede ao serviço de verificação a transmissão com mais votos. Ele envia o artista, o título e um ID aleatório.",
       "learnMore": "Saiba mais"
     }
   },
@@ -623,7 +623,7 @@
     "noLyricsDescription": "Nenhum resultado retornado por {{providers, list}}.",
     "noLyricsFromAnyProvider": "Nenhum provedor de letras retornou resultados.",
     "loadError": "Não foi possível carregar a letra",
-    "loadErrorDescription": "Verifique a conexão com o Nuclear e tente novamente.",
+    "loadErrorDescription": "Verifique a conexão com o Sonarium e tente novamente.",
     "providerError": "Um provedor de letras falhou ao carregar a letra",
     "instrumental": "Instrumental",
     "instrumentalDescription": "Esta faixa não tem letra.",
@@ -658,12 +658,12 @@
   },
   "remote": {
     "connecting": {
-      "title": "Conectando ao Nuclear...",
-      "subtitle": "Verifique se o Nuclear está em execução e se o Nuclear Jam está ativado"
+      "title": "Conectando ao Sonarium...",
+      "subtitle": "Verifique se o Sonarium está em execução e se o Sonarium Jam está ativado"
     },
     "error": {
-      "title": "Não foi possível conectar ao Nuclear",
-      "subtitle": "Verifique se o Nuclear está em execução e se o Nuclear Jam está ativado nas Configurações"
+      "title": "Não foi possível conectar ao Sonarium",
+      "subtitle": "Verifique se o Sonarium está em execução e se o Sonarium Jam está ativado nas Configurações"
     },
     "connection": {
       "connecting": "Conectando",
@@ -678,22 +678,22 @@
     "queue": {
       "upNext": "A seguir",
       "emptyTitle": "A fila está vazia",
-      "emptySubtitle": "Adicione faixas no Nuclear para vê-las aqui"
+      "emptySubtitle": "Adicione faixas no Sonarium para vê-las aqui"
     },
     "search": {
       "placeholder": "Buscar música",
       "emptyTitle": "Nenhum resultado",
       "emptyDescription": "Nada encontrado para os termos da sua busca",
       "errorTitle": "Falha na busca",
-      "errorDescription": "Verifique a conexão com o Nuclear e tente novamente"
+      "errorDescription": "Verifique a conexão com o Sonarium e tente novamente"
     },
     "qrCode": {
-      "tooltip": "Controle remoto do Nuclear Jam",
-      "instructions": "Escaneie o QR code ou copie o endereço abaixo para se conectar ao Nuclear Jam"
+      "tooltip": "Controle remoto do Sonarium Jam",
+      "instructions": "Escaneie o QR code ou copie o endereço abaixo para se conectar ao Sonarium Jam"
     }
   },
   "titleBar": {
-    "title": "Nuclear, player de música",
+    "title": "Sonarium",
     "minimize": "Minimizar",
     "maximize": "Maximizar",
     "close": "Fechar"

@@ -6,7 +6,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
   class="relative z-50"
   data-headlessui-state="open"
   data-open=""
-  id="headlessui-dialog-:r4:"
+  id="headlessui-dialog-:r3:"
   role="dialog"
   tabindex="-1"
 >
@@ -32,7 +32,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
         class="contents"
         data-headlessui-state="open"
         data-open=""
-        id="headlessui-dialog-panel-:ra:"
+        id="headlessui-dialog-panel-:r9:"
       >
         <button
           aria-label="Close"
@@ -63,7 +63,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
           </svg>
         </button>
         <nav
-          class="border-border flex w-full shrink-0 flex-col border-b-(length:--border-width) pr-10 md:w-56 md:border-r-(length:--border-width) md:border-b-0 md:pr-0"
+          class="border-border flex max-h-44 w-full shrink-0 flex-col border-b-(length:--border-width) pr-10 md:max-h-none md:w-56 md:border-r-(length:--border-width) md:border-b-0 md:pr-0"
         >
           <div
             class="relative h-full w-full"
@@ -82,10 +82,10 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                   Settings
                 </div>
                 <div
-                  class="flex flex-row gap-1.5 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-appearance"
                     type="button"
@@ -93,7 +93,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Appearance
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-general"
                     type="button"
@@ -101,7 +101,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     General
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-history"
                     type="button"
@@ -109,7 +109,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     History
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-integrations"
                     type="button"
@@ -117,7 +117,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Integrations
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-playback"
                     type="button"
@@ -125,7 +125,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Playback
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-plugins"
                     type="button"
@@ -133,7 +133,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Plugins
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-updates"
                     type="button"
@@ -152,15 +152,17 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                   App
                 </div>
                 <div
-                  class="flex flex-row gap-1.5 overflow-x-auto pb-1 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-shortcuts"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-keyboard"
@@ -210,12 +212,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Key Shortcuts
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-app-plugins"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-blocks"
@@ -244,12 +248,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Plugins
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-themes"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-palette"
@@ -295,12 +301,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Themes
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-logs"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-scroll-text"
@@ -331,12 +339,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Logs
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-spotify-sync"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-refresh-cw"
@@ -367,12 +377,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     Spotify Sync
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-p2p-sync"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-link2 lucide-link-2"
@@ -403,12 +415,43 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     P2P Sync
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-8 shrink-0 justify-start gap-2 px-2.5 py-1 text-xs whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    data-headlessui-state=""
+                    data-testid="settings-navigation-item-library-health"
+                    type="button"
+                  >
+                    <span
+                      class="shrink-0"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="lucide lucide-activity"
+                        fill="none"
+                        height="24"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"
+                        />
+                      </svg>
+                    </span>
+                    Library health
+                  </button>
+                  <button
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-whats-new"
                     type="button"
                   >
-                    <span>
+                    <span
+                      class="shrink-0"
+                    >
                       <svg
                         aria-hidden="true"
                         class="lucide lucide-sparkles"
@@ -614,7 +657,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Frameless window"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rb:"
+                                      id="headlessui-switch-:ra:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -646,7 +689,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Custom title bar"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rc:"
+                                      id="headlessui-switch-:rb:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -672,8 +715,8 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="select-:rd:"
-                                    id="select-:rd:-label"
+                                    for="select-:rc:"
+                                    id="select-:rc:-label"
                                   >
                                     Title bar style
                                   </label>
@@ -682,7 +725,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     aria-haspopup="listbox"
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
                                     data-headlessui-state=""
-                                    id="select-:rd:"
+                                    id="select-:rc:"
                                     type="button"
                                   >
                                     <span
@@ -718,7 +761,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   </button>
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="select-:rd:-description"
+                                    id="select-:rc:-description"
                                   >
                                     Choose the visual style for the custom title bar controls.
                                   </p>
@@ -752,8 +795,8 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="select-:rk:"
-                                    id="select-:rk:-label"
+                                    for="select-:rj:"
+                                    id="select-:rj:-label"
                                   >
                                     Language
                                   </label>
@@ -762,7 +805,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     aria-haspopup="listbox"
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
                                     data-headlessui-state=""
-                                    id="select-:rk:"
+                                    id="select-:rj:"
                                     type="button"
                                   >
                                     <span
@@ -798,7 +841,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   </button>
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="select-:rk:-description"
+                                    id="select-:rj:-description"
                                   >
                                     Select your preferred language
                                   </p>
@@ -839,7 +882,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:rr:"
+                                      id="headlessui-switch-:rq:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -892,10 +935,10 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   >
                                     <button
                                       aria-checked="false"
-                                      aria-label="Nuclear Jam"
+                                      aria-label="Sonarium Jam"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rs:"
+                                      id="headlessui-switch-:rr:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -907,13 +950,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     <span
                                       class="text-foreground text-sm font-semibold"
                                     >
-                                      Nuclear Jam
+                                      Sonarium Jam
                                     </span>
                                   </div>
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Control Nuclear from your phone or other devices on the same Wi-Fi. Anyone on that Wi-Fi can control it too, so don't use it on public Wi-Fi.
+                                    Control Sonarium from your phone or other devices on the same Wi-Fi. Anyone on that Wi-Fi can control it too, so don't use it on public Wi-Fi.
                                   </p>
                                 </div>
                                 <div
@@ -967,7 +1010,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Open this URL on another device to control Nuclear.
+                                    Open this URL on another device to control Sonarium.
                                   </p>
                                 </div>
                                 <div
@@ -1028,9 +1071,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   class="flex flex-col gap-2"
                                 >
                                   <div
+                                    class="flex items-center gap-3"
+                                  >
+                                    <button
+                                      aria-checked="false"
+                                      aria-label="Enable MPD Server"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:ru:"
+                                      id="headlessui-switch-:rs:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1048,7 +1096,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Start a local MPD-compatible server so MPD clients can control Nuclear.
+                                    Start a local MPD-compatible server so MPD clients can control Sonarium.
                                   </p>
                                 </div>
                                 <div
@@ -1104,7 +1152,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Point your MPD client to this address to connect to Nuclear.
+                                    Point your MPD client to this address to connect to Sonarium.
                                   </p>
                                 </div>
                                 <div
@@ -1118,7 +1166,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Discord Rich Presence"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rv:"
+                                      id="headlessui-switch-:rt:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1174,8 +1222,8 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     >
                                       <label
                                         class="text-foreground font-semibold"
-                                        for=":r10:"
-                                        id=":r10:-label"
+                                        for=":ru:"
+                                        id=":ru:-label"
                                       >
                                         Discovery variety
                                       </label>
@@ -1210,13 +1258,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         </div>
                                       </div>
                                       <input
-                                        aria-labelledby=":r10:-label"
+                                        aria-labelledby=":ru:-label"
                                         aria-valuemax="1"
                                         aria-valuemin="0"
                                         aria-valuenow="0.5"
                                         aria-valuetext="0.5"
                                         class="absolute inset-0 z-[1] h-6 w-full appearance-none opacity-0 cursor-pointer"
-                                        id=":r10:"
+                                        id=":ru:"
                                         max="1"
                                         min="0"
                                         step="0.05"
@@ -1241,10 +1289,35 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
+                                    for="input-:rv:"
+                                    id="input-:rv:-label"
+                                  >
+                                    Skip duration
+                                  </label>
+                                  <input
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                    data-headlessui-state=""
+                                    id="input-:rv:"
+                                    inputmode="numeric"
+                                    type="number"
+                                    value="5"
+                                  />
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="input-:rv:-description"
+                                  >
+                                    Number of seconds to skip forward/backward
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
                                     for="input-:r11:"
                                     id="input-:r11:-label"
                                   >
-                                    Skip duration
+                                    Crossfade
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
@@ -1252,13 +1325,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     id="input-:r11:"
                                     inputmode="numeric"
                                     type="number"
-                                    value="5"
+                                    value="0"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                     id="input-:r11:-description"
                                   >
-                                    Number of seconds to skip forward/backward
+                                    Crossfade duration between tracks in milliseconds
                                   </p>
                                 </div>
                                 <div
@@ -1269,7 +1342,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     for="input-:r13:"
                                     id="input-:r13:-label"
                                   >
-                                    Crossfade
+                                    Stream expiry time
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
@@ -1277,13 +1350,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     id="input-:r13:"
                                     inputmode="numeric"
                                     type="number"
-                                    value="0"
+                                    value="3600000"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                     id="input-:r13:-description"
                                   >
-                                    Crossfade duration between tracks in milliseconds
+                                    How long before a resolved stream URL is considered expired and needs re-resolution
                                   </p>
                                 </div>
                                 <div
@@ -1294,7 +1367,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     for="input-:r15:"
                                     id="input-:r15:-label"
                                   >
-                                    Stream expiry time
+                                    Stream resolution retries
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
@@ -1302,36 +1375,11 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     id="input-:r15:"
                                     inputmode="numeric"
                                     type="number"
-                                    value="3600000"
-                                  />
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="input-:r15:-description"
-                                  >
-                                    How long before a resolved stream URL is considered expired and needs re-resolution
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="input-:r17:"
-                                    id="input-:r17:-label"
-                                  >
-                                    Stream resolution retries
-                                  </label>
-                                  <input
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
-                                    data-headlessui-state=""
-                                    id="input-:r17:"
-                                    inputmode="numeric"
-                                    type="number"
                                     value="3"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="input-:r17:-description"
+                                    id="input-:r15:-description"
                                   >
                                     Number of times to retry resolving a stream URL before moving to the next candidate
                                   </p>
@@ -1348,7 +1396,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r19:"
+                                      id="headlessui-switch-:r17:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1366,7 +1414,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Nuclear plays the streams that you verified and shows the verification bar. When this setting is off, Nuclear ignores all verifications.
+                                    Sonarium plays the streams that you verified and shows the verification bar. When this setting is off, Sonarium ignores all verifications.
                                   </p>
                                 </div>
                                 <div
@@ -1381,7 +1429,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1a:"
+                                      id="headlessui-switch-:r18:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1399,7 +1447,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Nuclear sends your verifications to the verification service and gets the streams that other users verified. This setting has no effect when stream verification is off.
+                                    Sonarium sends your verifications to the verification service and gets the streams that other users verified. This setting has no effect when stream verification is off.
                                   </p>
                                 </div>
                                 <div
@@ -1413,7 +1461,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Auto-download played songs"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r1b:"
+                                      id="headlessui-switch-:r19:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1445,7 +1493,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Export downloads to Downloads folder"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r1c:"
+                                      id="headlessui-switch-:r1a:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1463,7 +1511,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   <p
                                     class="text-foreground/60 text-sm select-none"
                                   >
-                                    Also save an extra copy of downloaded songs in your system Downloads/Nuclear folder.
+                                    Also save an extra copy of downloaded songs in your system Downloads/Sonarium folder.
                                   </p>
                                 </div>
                               </div>
@@ -1502,7 +1550,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1d:"
+                                      id="headlessui-switch-:r1b:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1559,7 +1607,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1e:"
+                                      id="headlessui-switch-:r1c:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1591,7 +1639,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Auto-install updates"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r1f:"
+                                      id="headlessui-switch-:r1d:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1610,39 +1658,6 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     class="text-foreground/60 text-sm select-none"
                                   >
                                     Download and install updates automatically when available
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex flex-col gap-2"
-                                >
-                                  <div
-                                    class="flex items-center gap-3"
-                                  >
-                                    <button
-                                      aria-checked="true"
-                                      aria-label="Share anonymous usage count"
-                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
-                                      data-checked=""
-                                      data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1g:"
-                                      role="switch"
-                                      tabindex="0"
-                                      type="button"
-                                    >
-                                      <span
-                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
-                                      />
-                                    </button>
-                                    <span
-                                      class="text-foreground text-sm font-semibold"
-                                    >
-                                      Share anonymous usage count
-                                    </span>
-                                  </div>
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                  >
-                                    Send an anonymous install & daily active counter ping (no personal data, songs, playlists, or device IDs are ever collected)
                                   </p>
                                 </div>
                               </div>

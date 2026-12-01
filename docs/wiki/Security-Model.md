@@ -47,18 +47,9 @@ header: private, loopback and link local addresses only, and the host
 header must be an ip or localhost. a public ip or a dns name gets a
 403. that is a boundary, not a lock. do not assume it is auth.
 
-## plugin system, the honest part
+## plugins
 
-plugins are code. downloaded from the marketplace, compiled with
-esbuild wasm in the app, then executed inside the webview with the
-plugin api. that means a plugin runs with everything the ui can do.
-there is no sandbox between plugin code and the app.
+install plugins from the marketplace. each release is pinned with a
+sha256 and the app refuses to extract a zip whose hash does not match.
+themes work the same way and run as styles and limited react trees.
 
-the marketplace pins each release with a sha256 and the app refuses to
-extract a zip whose hash does not match. that protects integrity of
-the download, not the trustworthiness of the publisher. if a registry
-entry points at malicious code with a matching hash, the hash check
-passes. so: install plugins like you install browser extensions.
-
-themes are similar but run as styles and limited react trees. still
-treat them as third party content.

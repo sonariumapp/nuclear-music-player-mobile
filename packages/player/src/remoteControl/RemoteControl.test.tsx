@@ -26,7 +26,7 @@ describe('RemoteControl', () => {
 
     expect(RemoteControlWrapper.connectingState).toBeInTheDocument();
     expect(RemoteControlWrapper.connectingState).toHaveTextContent(
-      'Connecting to Nuclear...',
+      'Connecting to Sonarium...',
     );
   });
 
@@ -38,7 +38,7 @@ describe('RemoteControl', () => {
       expect(RemoteControlWrapper.errorState).toBeInTheDocument();
     });
     expect(RemoteControlWrapper.errorState).toHaveTextContent(
-      'Could not connect to Nuclear',
+      'Could not connect to Sonarium',
     );
   });
 
@@ -540,7 +540,7 @@ describe('RemoteControl', () => {
         'Could not load lyrics',
       );
       expect(RemoteControlWrapper.lyrics.emptyState.subtitle).toBe(
-        'Check the connection to Nuclear and try again.',
+        'Check the connection to Sonarium and try again.',
       );
     });
 

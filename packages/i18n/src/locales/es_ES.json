@@ -1,7 +1,7 @@
 {
   "common": {
     "app": {
-      "name": "Nuclear",
+      "name": "Sonarium",
       "description": "Aplicación de streaming de música gratis"
     },
     "actions": {
@@ -88,7 +88,7 @@
     "discovery": "Descubrimiento",
     "discoveryDescription": "Las fuentes de descubrimiento recomiendan canciones nuevas según lo que estés escuchando. Activa el descubrimiento musical con el icono de radiocasete de la barra inferior.",
     "lyrics": "Letras",
-    "lyricsDescription": "Las fuentes de letras proporcionan la letra de la canción que suena. Nuclear obtiene las letras de todas las fuentes de letras a la vez y muestra el mejor resultado. Puedes seleccionar la letra de otra fuente en la vista Letras.",
+    "lyricsDescription": "Las fuentes de letras proporcionan la letra de la canción que suena. Sonarium obtiene las letras de todas las fuentes de letras a la vez y muestra el mejor resultado. Puedes seleccionar la letra de otra fuente en la vista Letras.",
     "lockedReason": "La fuente de metadatos <metadata>{{metadataName}}</metadata> requiere la fuente de streaming <streaming>{{streamingName}}</streaming>.",
     "missingStreamingProvider": "El proveedor de streaming necesario \"{{providerId}}\" no está disponible",
     "noProviders": "No hay proveedores instalados"
@@ -277,7 +277,7 @@
   },
   "dashboard": {
     "title": "Panel",
-    "empty-state": "Bienvenido a Nuclear",
+    "empty-state": "Bienvenido a Sonarium",
     "empty-state-description": "Instala un plugin para ver aquí las canciones más escuchadas, los nuevos lanzamientos y las recomendaciones.",
     "empty-state-action": "Explorar plugins",
     "top-tracks": "Canciones más escuchadas",
@@ -345,7 +345,7 @@
     "clickToRestart": "Haz clic para reiniciar"
   },
   "flatpak": {
-    "sandboxWarning": "Estás ejecutando Nuclear en un entorno aislado (sandbox) de Flatpak. Es posible que algunas funciones no funcionen correctamente. Si tienes problemas, prueba con el .deb o con AppImage.",
+    "sandboxWarning": "Estás ejecutando Sonarium en un entorno aislado (sandbox) de Flatpak. Es posible que algunas funciones no funcionen correctamente. Si tienes problemas, prueba con el .deb o con AppImage.",
     "dismiss": "Entendido"
   },
   "preferences": {
@@ -450,11 +450,11 @@
       },
       "streamVerification": {
         "title": "Verificación de flujos",
-        "description": "Nuclear reproduce los flujos que has verificado y muestra la barra de verificación. Cuando este ajuste está desactivado, Nuclear ignora todas las verificaciones."
+        "description": "Sonarium reproduce los flujos que has verificado y muestra la barra de verificación. Cuando este ajuste está desactivado, Sonarium ignora todas las verificaciones."
       },
       "streamVerificationService": {
         "title": "Verificación en línea",
-        "description": "Nuclear envía tus verificaciones al servicio de verificación y obtiene los flujos que otros usuarios han verificado. Este ajuste no tiene efecto si la verificación de flujos está desactivada."
+        "description": "Sonarium envía tus verificaciones al servicio de verificación y obtiene los flujos que otros usuarios han verificado. Este ajuste no tiene efecto si la verificación de flujos está desactivada."
       }
     },
     "history": {
@@ -482,12 +482,12 @@
       "title": "Integraciones",
       "jam": {
         "enabled": {
-          "title": "Nuclear Jam",
-          "description": "Inicia un servidor web local que te permite controlar Nuclear desde otros dispositivos de tu red."
+          "title": "Sonarium Jam",
+          "description": "Inicia un servidor web local que te permite controlar Sonarium desde otros dispositivos de tu red."
         },
         "remoteUrl": {
           "title": "URL remota",
-          "description": "Abre esta URL en otro dispositivo para controlar Nuclear."
+          "description": "Abre esta URL en otro dispositivo para controlar Sonarium."
         },
         "apiUrl": {
           "title": "URL de la API",
@@ -497,11 +497,11 @@
       "mpd": {
         "enabled": {
           "title": "Activar servidor MPD",
-          "description": "Inicia un servidor local compatible con MPD para que los clientes MPD puedan controlar Nuclear."
+          "description": "Inicia un servidor local compatible con MPD para que los clientes MPD puedan controlar Sonarium."
         },
         "serverUrl": {
           "title": "URL del servidor MPD",
-          "description": "Indica a tu cliente MPD esta dirección para conectarse a Nuclear."
+          "description": "Indica a tu cliente MPD esta dirección para conectarse a Sonarium."
         }
       },
       "discord": {
@@ -538,9 +538,9 @@
       "verify": "Verificar",
       "unverify": "Quitar verificación",
       "failed": "Error al verificar el flujo",
-      "notShared": "El flujo se verificó en tu equipo, pero Nuclear no pudo conectar con el servicio de verificación.",
+      "notShared": "El flujo se verificó en tu equipo, pero Sonarium no pudo conectar con el servicio de verificación.",
       "help": "Cómo funciona la verificación de flujos",
-      "explanation": "Nuclear a veces puede reproducir una versión incorrecta de una canción. Para solucionarlo, haz clic con el botón derecho en el elemento de la cola, elige el flujo correcto y haz clic en Verificar. Nuclear guarda tu verificación en tu equipo y reproduce siempre ese flujo para la canción.\n\nSi la verificación en línea está activada, Nuclear también comparte tu verificación con otros usuarios, para que ellos obtengan antes ese flujo. Para cada canción que no hayas verificado, Nuclear pide al servicio de verificación el flujo con más votos. Envía el artista, el título y un ID aleatorio.",
+      "explanation": "Sonarium a veces puede reproducir una versión incorrecta de una canción. Para solucionarlo, haz clic con el botón derecho en el elemento de la cola, elige el flujo correcto y haz clic en Verificar. Sonarium guarda tu verificación en tu equipo y reproduce siempre ese flujo para la canción.\n\nSi la verificación en línea está activada, Sonarium también comparte tu verificación con otros usuarios, para que ellos obtengan antes ese flujo. Para cada canción que no hayas verificado, Sonarium pide al servicio de verificación el flujo con más votos. Envía el artista, el título y un ID aleatorio.",
       "learnMore": "Más información"
     }
   },
@@ -623,7 +623,7 @@
     "noLyricsDescription": "Ningún resultado de {{providers, list}}.",
     "noLyricsFromAnyProvider": "Ningún proveedor de letras ha devuelto resultados.",
     "loadError": "No se pudieron cargar las letras",
-    "loadErrorDescription": "Comprueba la conexión con Nuclear e inténtalo de nuevo.",
+    "loadErrorDescription": "Comprueba la conexión con Sonarium e inténtalo de nuevo.",
     "providerError": "Un proveedor de letras no pudo cargarlas",
     "instrumental": "Instrumental",
     "instrumentalDescription": "Esta canción no tiene letra.",
@@ -658,12 +658,12 @@
   },
   "remote": {
     "connecting": {
-      "title": "Conectando con Nuclear...",
-      "subtitle": "Asegúrate de que Nuclear esté abierto y de que Nuclear Jam esté activado"
+      "title": "Conectando con Sonarium...",
+      "subtitle": "Asegúrate de que Sonarium esté abierto y de que Sonarium Jam esté activado"
     },
     "error": {
-      "title": "No se pudo conectar con Nuclear",
-      "subtitle": "Asegúrate de que Nuclear esté abierto y de que Nuclear Jam esté activado en Configuración"
+      "title": "No se pudo conectar con Sonarium",
+      "subtitle": "Asegúrate de que Sonarium esté abierto y de que Sonarium Jam esté activado en Configuración"
     },
     "connection": {
       "connecting": "Conectando",
@@ -678,22 +678,22 @@
     "queue": {
       "upNext": "A continuación",
       "emptyTitle": "La cola de reproducción está vacía",
-      "emptySubtitle": "Añade canciones en Nuclear para verlas aquí"
+      "emptySubtitle": "Añade canciones en Sonarium para verlas aquí"
     },
     "search": {
       "placeholder": "Buscar música",
       "emptyTitle": "Sin resultados",
       "emptyDescription": "No se encontró nada para tu búsqueda",
       "errorTitle": "Error en la búsqueda",
-      "errorDescription": "Comprueba la conexión con Nuclear e inténtalo de nuevo"
+      "errorDescription": "Comprueba la conexión con Sonarium e inténtalo de nuevo"
     },
     "qrCode": {
-      "tooltip": "Control remoto de Nuclear Jam",
-      "instructions": "Escanea el código QR o copia la dirección de abajo para conectarte a Nuclear Jam"
+      "tooltip": "Control remoto de Sonarium Jam",
+      "instructions": "Escanea el código QR o copia la dirección de abajo para conectarte a Sonarium Jam"
     }
   },
   "titleBar": {
-    "title": "Nuclear, reproductor de música",
+    "title": "Sonarium",
     "minimize": "Minimizar",
     "maximize": "Maximizar",
     "close": "Cerrar"

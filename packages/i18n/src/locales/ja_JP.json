@@ -1,7 +1,7 @@
 {
   "common": {
     "app": {
-      "name": "Nuclear",
+      "name": "Sonarium",
       "description": "デスクトップ用の音楽ストリーミングアプリ"
     },
     "actions": {
@@ -88,7 +88,7 @@
     "discovery": "ディスカバリー",
     "discoveryDescription": "ディスカバリーソースは、あなたが聴いている音楽に基づいて新しいトラックを推薦します。下部バーのラジカセアイコンで音楽ディスカバリーを有効にできます。",
     "lyrics": "歌詞",
-    "lyricsDescription": "歌詞ソースは、現在再生中の曲の歌詞を提供します。Nuclearは、すべての歌詞ソースから同時に歌詞を取得し、最適な結果を表示します。「歌詞」ビューでは、別のソースの歌詞を選択することができます。",
+    "lyricsDescription": "歌詞ソースは、現在再生中の曲の歌詞を提供します。Sonariumは、すべての歌詞ソースから同時に歌詞を取得し、最適な結果を表示します。「歌詞」ビューでは、別のソースの歌詞を選択することができます。",
     "lockedReason": "<metadata>{{metadataName}}</metadata> メタデータソースには <streaming>{{streamingName}}</streaming> ストリーミングソースが必要です。",
     "missingStreamingProvider": "必要なストリーミングプロバイダー \"{{providerId}}\" が利用できません",
     "noProviders": "プロバイダーがインストールされていません"
@@ -274,7 +274,7 @@
   },
   "dashboard": {
     "title": "ダッシュボード",
-    "empty-state": "Nuclear へようこそ",
+    "empty-state": "Sonarium へようこそ",
     "empty-state-description": "プラグインをインストールすると、トップトラック、新着リリース、おすすめがここに表示されます。",
     "empty-state-action": "プラグインを探す",
     "top-tracks": "トップトラック",
@@ -342,7 +342,7 @@
     "clickToRestart": "クリックして再起動"
   },
   "flatpak": {
-    "sandboxWarning": "Nuclear は Flatpak サンドボックス内で実行されています。一部の機能が正常に動作しない可能性があります。問題が発生した場合は、.deb または AppImage を試してください。",
+    "sandboxWarning": "Sonarium は Flatpak サンドボックス内で実行されています。一部の機能が正常に動作しない可能性があります。問題が発生した場合は、.deb または AppImage を試してください。",
     "dismiss": "了解"
   },
   "preferences": {
@@ -447,11 +447,11 @@
       },
       "streamVerification": {
         "title": "ストリームの検証",
-        "description": "Nuclearは、検証済みのストリームを再生し、検証バーを表示します。この設定がオフの場合、Nuclearはすべての検証を無視します。"
+        "description": "Sonariumは、検証済みのストリームを再生し、検証バーを表示します。この設定がオフの場合、Sonariumはすべての検証を無視します。"
       },
       "streamVerificationService": {
         "title": "オンライン検証",
-        "description": "Nuclearは、あなたの検証データを検証サービスに送信し、他のユーザーが検証したストリームを取得します。ストリームの検証機能が無効になっている場合、この設定は適用されません。"
+        "description": "Sonariumは、あなたの検証データを検証サービスに送信し、他のユーザーが検証したストリームを取得します。ストリームの検証機能が無効になっている場合、この設定は適用されません。"
       }
     },
     "history": {
@@ -479,12 +479,12 @@
       "title": "連携",
       "jam": {
         "enabled": {
-          "title": "Nuclear Jam",
-          "description": "ネットワーク上の他のデバイスから Nuclear を操作できるローカル Web サーバーを起動します。"
+          "title": "Sonarium Jam",
+          "description": "ネットワーク上の他のデバイスから Sonarium を操作できるローカル Web サーバーを起動します。"
         },
         "remoteUrl": {
           "title": "リモートURL",
-          "description": "別のデバイスでこの URL を開くと Nuclear を操作できます。"
+          "description": "別のデバイスでこの URL を開くと Sonarium を操作できます。"
         },
         "apiUrl": {
           "title": "API URL",
@@ -494,11 +494,11 @@
       "mpd": {
         "enabled": {
           "title": "MPD サーバーを有効化",
-          "description": "MPD クライアントが Nuclear を操作できるローカル MPD 互換サーバーを起動します。"
+          "description": "MPD クライアントが Sonarium を操作できるローカル MPD 互換サーバーを起動します。"
         },
         "serverUrl": {
           "title": "MPD サーバー URL",
-          "description": "MPD クライアントをこのアドレスに向けて Nuclear に接続します。"
+          "description": "MPD クライアントをこのアドレスに向けて Sonarium に接続します。"
         }
       },
       "discord": {
@@ -535,9 +535,9 @@
       "verify": "検証",
       "unverify": "検証解除",
       "failed": "ストリームの検証に失敗しました",
-      "notShared": "ストリームはローカルで検証されましたが、Nuclear は検証サービスに接続できませんでした。",
+      "notShared": "ストリームはローカルで検証されましたが、Sonarium は検証サービスに接続できませんでした。",
       "help": "ストリーム検証の仕組み",
-      "explanation": "Nuclear は、時に楽曲の誤ったバージョンを再生することがあります。これを修正するには、キュー内の項目を右クリックして正しいストリームを選択し、「検証」をクリックしてください。Nuclear は検証結果をコンピュータに保存し、そのトラックについては常にそのストリームを再生するようになります。\n\n「オンライン検証」が有効になっている場合、検証結果は他のユーザーとも共有され、彼らもそのストリームを優先的に利用できるようになります。未検証のトラックについては、Nuclear は検証サービスに対して、最も多くの票を集めたストリームを問い合わせます。その際、アーティスト名、曲名、およびランダムな ID が送信されます。",
+      "explanation": "Sonarium は、時に楽曲の誤ったバージョンを再生することがあります。これを修正するには、キュー内の項目を右クリックして正しいストリームを選択し、「検証」をクリックしてください。Sonarium は検証結果をコンピュータに保存し、そのトラックについては常にそのストリームを再生するようになります。\n\n「オンライン検証」が有効になっている場合、検証結果は他のユーザーとも共有され、彼らもそのストリームを優先的に利用できるようになります。未検証のトラックについては、Sonarium は検証サービスに対して、最も多くの票を集めたストリームを問い合わせます。その際、アーティスト名、曲名、およびランダムな ID が送信されます。",
       "learnMore": "詳細はこちら"
     }
   },
@@ -620,7 +620,7 @@
     "noLyricsDescription": "{{providers, list}} は結果を返しませんでした。",
     "noLyricsFromAnyProvider": "歌詞プロバイダーから結果が返されませんでした。",
     "loadError": "歌詞を読み込めませんでした",
-    "loadErrorDescription": "Nuclear への接続を確認し、再度試してください。",
+    "loadErrorDescription": "Sonarium への接続を確認し、再度試してください。",
     "providerError": "歌詞プロバイダーが歌詞の読み込みに失敗しました",
     "instrumental": "インストルメンタル",
     "instrumentalDescription": "このトラックには歌詞がありません。",
@@ -654,12 +654,12 @@
   },
   "remote": {
     "connecting": {
-      "title": "Nuclear に接続中...",
-      "subtitle": "Nuclear が起動しており、Nuclear Jam が有効になっていることを確認してください"
+      "title": "Sonarium に接続中...",
+      "subtitle": "Sonarium が起動しており、Sonarium Jam が有効になっていることを確認してください"
     },
     "error": {
-      "title": "Nuclear に接続できませんでした",
-      "subtitle": "Nuclear が起動しており、設定で Nuclear Jam が有効になっていることを確認してください"
+      "title": "Sonarium に接続できませんでした",
+      "subtitle": "Sonarium が起動しており、設定で Sonarium Jam が有効になっていることを確認してください"
     },
     "connection": {
       "connecting": "接続中",
@@ -674,22 +674,22 @@
     "queue": {
       "upNext": "次の再生",
       "emptyTitle": "キューは空です",
-      "emptySubtitle": "Nuclear でトラックを追加するとここに表示されます"
+      "emptySubtitle": "Sonarium でトラックを追加するとここに表示されます"
     },
     "search": {
       "placeholder": "音楽を検索",
       "emptyTitle": "結果なし",
       "emptyDescription": "検索条件に一致するものが見つかりませんでした",
       "errorTitle": "検索に失敗しました",
-      "errorDescription": "Nuclear への接続を確認して再試行してください"
+      "errorDescription": "Sonarium への接続を確認して再試行してください"
     },
     "qrCode": {
-      "tooltip": "Nuclear Jam リモートコントロール",
-      "instructions": "QR コードをスキャンするか、以下のアドレスをコピーして Nuclear Jam に接続してください"
+      "tooltip": "Sonarium Jam リモートコントロール",
+      "instructions": "QR コードをスキャンするか、以下のアドレスをコピーして Sonarium Jam に接続してください"
     }
   },
   "titleBar": {
-    "title": "Nuclear Music Player",
+    "title": "Sonarium",
     "minimize": "最小化",
     "maximize": "最大化",
     "close": "閉じる"

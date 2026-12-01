@@ -57,6 +57,10 @@ export const SoundWrapper = {
     return screen.queryByTestId('now-playing-title')?.textContent;
   },
 
+  get currentMiniPlayerTitle() {
+    return screen.queryByTestId('mobile-mini-player-title')?.textContent;
+  },
+
   get nowPlayingArtist() {
     return screen.queryByTestId('player-now-playing-artist')?.textContent;
   },

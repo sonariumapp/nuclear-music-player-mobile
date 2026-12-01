@@ -41,7 +41,7 @@ describe('TitleBar', () => {
   it('displays the title', () => {
     render(
       <TitleBar
-        title="Nuclear Music Player"
+        title="Sonarium"
         styleOverride="windows"
         onMinimize={vi.fn()}
         onMaximize={vi.fn()}
@@ -49,7 +49,7 @@ describe('TitleBar', () => {
         labels={mockLabels}
       />,
     );
-    expect(screen.getByText('Nuclear Music Player')).toBeInTheDocument();
+    expect(screen.getByText('Sonarium')).toBeInTheDocument();
   });
 
   it('calls onMinimize when minimize button is clicked', async () => {

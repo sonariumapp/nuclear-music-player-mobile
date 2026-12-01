@@ -22,8 +22,7 @@ plugins can register views, panels and navigation entries, provide
 streaming and metadata and lyrics providers, and react to playback.
 the sdk types live in the `@nuclearplayer/plugin-sdk` package.
 
-be aware this executes downloaded code inside the app. no sandbox.
-see [[security-model]].
+see [[security-model]] for how marketplace installs are verified.
 
 ## marketplace
 

@@ -149,6 +149,8 @@ class NuclearMediaService : MediaSessionService() {
   private var widgetHasPrevious = true
   private var ticking = false
   private var awaitingReady = false
+  private var isForeground = false
+  private var metadataState: MediaMetadata? = null
   private val detachForegroundRunnable = Runnable {
     if (player.isPlaying.not() && isForeground) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
@@ -233,36 +235,27 @@ class NuclearMediaService : MediaSessionService() {
     }
   }
 
-  private val sessionCallback = object : MediaSession.Callback() {
-    override fun onPlay(session: MediaSession): Int {
-      player.play()
-      return SessionResult(SessionResult.RESULT_SUCCESS).resultCode
-    }
-
-    override fun onPause(session: MediaSession): Int {
-      player.pause()
-      return SessionResult(SessionResult.RESULT_SUCCESS).resultCode
-    }
-
-    override fun onSeekTo(session: MediaSession, positionMs: Long): Int {
-      player.seekTo(positionMs)
-      return SessionResult(SessionResult.RESULT_SUCCESS).resultCode
-    }
-
-    override fun onStop(session: MediaSession): Int {
-      player.pause()
-      return SessionResult(SessionResult.RESULT_SUCCESS).resultCode
-    }
-
-    // Queue lives in the web UI: hand next/previous to it.
-    override fun onSkipToNext(session: MediaSession): Int {
-      dispatch("next")
-      return SessionResult(SessionResult.RESULT_SUCCESS).resultCode
-    }
-
-    override fun onSkipToPrevious(session: MediaSession): Int {
-      dispatch("previous")
-      return SessionResult(SessionResult.RESULT_SUCCESS).resultCode
+  private val sessionCallback = object : MediaSession.Callback {
+    // Play/pause/seek go straight to the player. The queue lives in the web
+    // UI, so next/previous are intercepted and handed over to it instead.
+    override fun onPlayerCommandRequest(
+      session: MediaSession,
+      controller: MediaSession.ControllerInfo,
+      command: Int,
+    ): Int = when (command) {
+      Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM -> {
+        dispatch("next")
+        SessionResult.RESULT_SUCCESS
+      }
+      Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> {
+        dispatch("previous")
+        SessionResult.RESULT_SUCCESS
+      }
+      Player.COMMAND_STOP -> {
+        dispatch("pause")
+        SessionResult.RESULT_INFO_SKIPPED
+      }
+      else -> SessionResult.RESULT_SUCCESS
     }
   }
 
@@ -374,6 +367,7 @@ class NuclearMediaService : MediaSessionService() {
     }
     awaitingReady = true
     player.prepare()
+    syncSessionMetadata()
   }
 
   private fun stopPlaybackInternal() {
@@ -395,7 +389,8 @@ class NuclearMediaService : MediaSessionService() {
       if (state.artworkUrl.isNotBlank()) loadArtwork(state.artworkUrl)
     }
 
-    session.mediaMetadata = mediaMetadataFrom(state)
+    metadataState = mediaMetadataFrom(state)
+    syncSessionMetadata()
 
     try {
       NuclearWidgetProvider.updateAll(this, state.title, state.artist, state.isPlaying, artwork)
@@ -410,13 +405,22 @@ class NuclearMediaService : MediaSessionService() {
     }
   }
 
+  private fun syncSessionMetadata() {
+    val md = metadataState ?: return
+    if (player.mediaItemCount == 0) return
+    val index = player.currentMediaItemIndex
+    val item = player.getMediaItemAt(index)
+    val updated = item.buildUpon().setMediaMetadata(md).build()
+    player.replaceMediaItem(index, updated)
+  }
+
   private fun mediaMetadataFrom(state: NowPlaying): MediaMetadata =
     MediaMetadata.Builder()
       .setTitle(state.title)
       .setArtist(state.artist)
       .setAlbumTitle(state.album)
       .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
-      .apply { if (state.artworkUrl.isNotBlank()) setArtworkUri(state.artworkUrl) }
+      .apply { if (state.artworkUrl.isNotBlank()) setArtworkUri(android.net.Uri.parse(state.artworkUrl)) }
       .build()
 
   private fun nowPlayingFromPlayer(): NowPlaying {
@@ -485,6 +489,15 @@ class NuclearMediaService : MediaSessionService() {
   }
 
   // ---- Service plumbing ---------------------------------------------------
+
+  private fun goForeground(notification: Notification) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+    } else {
+      startForeground(NOTIFICATION_ID, notification)
+    }
+    isForeground = true
+  }
 
   private fun dispatch(action: String, positionMs: Long = 0) {
     actionListener?.invoke(action, positionMs)
@@ -591,7 +604,7 @@ class NuclearMediaService : MediaSessionService() {
         if (state.isPlaying) "Pause" else "Play",
         actionFactory.createMediaActionPendingIntent(
           mediaSession,
-          if (state.isPlaying) Player.COMMAND_PLAY_PAUSE else Player.COMMAND_PLAY_PAUSE,
+          Player.COMMAND_PLAY_PAUSE.toLong(),
         ),
       ).build()
     } else {
@@ -604,7 +617,7 @@ class NuclearMediaService : MediaSessionService() {
 
     val style = mediaSession?.let {
       MediaStyleNotificationHelper.MediaStyle(it).setShowActionsInCompactView(0, 1, 2)
-    } ?: Notification.MediaStyle()
+    } ?: Notification.MediaStyle().let { it as Notification.Style }
 
     return builder
       .setSmallIcon(R.drawable.ic_stat_nuclear)
@@ -638,7 +651,7 @@ class NuclearMediaService : MediaSessionService() {
     Notification.Action.Builder(
       Icon.createWithResource(this, android.R.drawable.ic_media_previous),
       "Previous",
-      actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_PREVIOUS),
+            actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_PREVIOUS.toLong()),
     ).build()
   } else {
     serviceAction(
@@ -655,7 +668,7 @@ class NuclearMediaService : MediaSessionService() {
     Notification.Action.Builder(
       Icon.createWithResource(this, android.R.drawable.ic_media_next),
       "Next",
-      actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_NEXT),
+            actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_NEXT.toLong()),
     ).build()
   } else {
     serviceAction(

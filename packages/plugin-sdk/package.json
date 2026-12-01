@@ -1,7 +1,7 @@
 {
   "name": "@nuclearplayer/plugin-sdk",
   "version": "2.10.0",
-  "description": "Plugin SDK for Nuclear music player",
+  "description": "Plugin SDK for Sonarium",
   "type": "module",
   "main": "./src/index.ts",
   "module": "./src/index.ts",

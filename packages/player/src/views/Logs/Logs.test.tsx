@@ -5,9 +5,13 @@ import * as opener from '@tauri-apps/plugin-opener';
 
 import { LogsWrapper } from './Logs.test-wrapper';
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue([]),
-}));
+vi.mock('@tauri-apps/api/core', async () => {
+  const { defaultInvokeResult } =
+    await import('../../test/utils/defaultInvokeResult');
+  return {
+    invoke: vi.fn((cmd: string) => defaultInvokeResult(cmd)),
+  };
+});
 
 vi.mock('@tauri-apps/api/app', () => ({
   getVersion: vi.fn().mockResolvedValue('1.0.0'),
@@ -58,7 +62,7 @@ describe('Logs view', () => {
     expect(dialog.save).toHaveBeenCalled();
     expect(fs.writeTextFile).toHaveBeenCalledWith(
       '/path/to/logs.txt',
-      expect.stringContaining('Nuclear'),
+      expect.stringContaining('Sonarium'),
     );
   });
 

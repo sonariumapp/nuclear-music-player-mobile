@@ -46,7 +46,7 @@ describe('Shuffle', () => {
         id: title,
       })),
     );
-    await AlbumWrapper.mountDirectly();
+    await AlbumWrapper.mountDirectly(undefined, { withPlayerBar: true });
   });
 
   it('keeps the current item when shuffle is turned on', async () => {

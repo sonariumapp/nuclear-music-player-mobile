@@ -42,7 +42,7 @@ export const ConnectDevicesButton: FC = () => {
           void pollRemoteState();
         }}
         aria-label="Connect Devices"
-        title="Nuclear Connect (Switch Device / Remote Control)"
+        title="Sonarium Connect (Switch Device / Remote Control)"
         className="relative"
       >
         <Smartphone size={16} />
@@ -56,7 +56,7 @@ export const ConnectDevicesButton: FC = () => {
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2 text-xs font-extrabold">
               <Laptop size={15} />
-              <span>Nuclear Connect</span>
+              <span>Sonarium Connect</span>
             </div>
             <button
               onClick={() => setOpen(false)}
@@ -165,7 +165,7 @@ export const ConnectDevicesButton: FC = () => {
                 </div>
               ) : (
                 <div className="rounded-lg bg-black/15 p-2.5 text-center text-[11px] opacity-70">
-                  Phone is offline or Nuclear isn’t open on it.
+                  Phone is offline or Sonarium isn’t open on it.
                 </div>
               )}
             </div>

@@ -1,7 +1,7 @@
 {
   "common": {
     "app": {
-      "name": "Nuclear",
+      "name": "Sonarium",
       "description": "Music streaming app for your desktop"
     },
     "actions": {
@@ -88,7 +88,7 @@
     "discovery": "Discovery",
     "discoveryDescription": "Discovery sources recommend new tracks based on what you're listening to. Enable music discovery by using the boombox icon in the bottom bar.",
     "lyrics": "Lyrics",
-    "lyricsDescription": "Lyrics sources provide lyrics for the current track. Nuclear gets lyrics from all lyrics sources at the same time and shows the best result. You can select the lyrics of a different source in the Lyrics view.",
+    "lyricsDescription": "Lyrics sources provide lyrics for the current track. Sonarium gets lyrics from all lyrics sources at the same time and shows the best result. You can select the lyrics of a different source in the Lyrics view.",
     "lockedReason": "<metadata>{{metadataName}}</metadata> metadata source requires <streaming>{{streamingName}}</streaming> streaming source.",
     "missingStreamingProvider": "Required streaming provider \"{{providerId}}\" is not available",
     "noProviders": "No providers installed"
@@ -293,7 +293,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "empty-state": "Welcome to Nuclear",
+    "empty-state": "Welcome to Sonarium",
     "empty-state-description": "Install a plugin to see top tracks, new releases, and recommendations here.",
     "empty-state-action": "Browse plugins",
     "top-tracks": "Top Tracks",
@@ -362,7 +362,7 @@
     "clickToRestart": "Click to restart"
   },
   "flatpak": {
-    "sandboxWarning": "You're running Nuclear in a Flatpak sandbox. Some features may not work correctly. If you experience issues, try the .deb or AppImage instead.",
+    "sandboxWarning": "You're running Sonarium in a Flatpak sandbox. Some features may not work correctly. If you experience issues, try the .deb or AppImage instead.",
     "dismiss": "Got it"
   },
   "preferences": {
@@ -467,11 +467,11 @@
       },
       "streamVerification": {
         "title": "Stream verification",
-        "description": "Nuclear plays the streams that you verified and shows the verification bar. When this setting is off, Nuclear ignores all verifications."
+        "description": "Sonarium plays the streams that you verified and shows the verification bar. When this setting is off, Sonarium ignores all verifications."
       },
       "streamVerificationService": {
         "title": "Online verification",
-        "description": "Nuclear sends your verifications to the verification service and gets the streams that other users verified. This setting has no effect when stream verification is off."
+        "description": "Sonarium sends your verifications to the verification service and gets the streams that other users verified. This setting has no effect when stream verification is off."
       },
       "autoDownloadPlayed": {
         "title": "Auto-download played songs",
@@ -479,7 +479,7 @@
       },
       "exportDownloadsToPublicFolder": {
         "title": "Export downloads to Downloads folder",
-        "description": "Also save an extra copy of downloaded songs in your system Downloads/Nuclear folder."
+        "description": "Also save an extra copy of downloaded songs in your system Downloads/Sonarium folder."
       }
     },
     "history": {
@@ -507,12 +507,12 @@
       "title": "Integrations",
       "jam": {
         "enabled": {
-          "title": "Nuclear Jam",
-          "description": "Control Nuclear from your phone or other devices on the same Wi-Fi. Anyone on that Wi-Fi can control it too, so don't use it on public Wi-Fi."
+          "title": "Sonarium Jam",
+          "description": "Control Sonarium from your phone or other devices on the same Wi-Fi. Anyone on that Wi-Fi can control it too, so don't use it on public Wi-Fi."
         },
         "remoteUrl": {
           "title": "Remote URL",
-          "description": "Open this URL on another device to control Nuclear."
+          "description": "Open this URL on another device to control Sonarium."
         },
         "apiUrl": {
           "title": "API URL",
@@ -522,11 +522,11 @@
       "mpd": {
         "enabled": {
           "title": "Enable MPD Server",
-          "description": "Start a local MPD-compatible server so MPD clients can control Nuclear."
+          "description": "Start a local MPD-compatible server so MPD clients can control Sonarium."
         },
         "serverUrl": {
           "title": "MPD Server URL",
-          "description": "Point your MPD client to this address to connect to Nuclear."
+          "description": "Point your MPD client to this address to connect to Sonarium."
         }
       },
       "discord": {
@@ -563,9 +563,9 @@
       "verify": "Verify",
       "unverify": "Unverify",
       "failed": "Failed to verify stream",
-      "notShared": "Stream was verified locally, but Nuclear couldn't reach the verification service.",
+      "notShared": "Stream was verified locally, but Sonarium couldn't reach the verification service.",
       "help": "How stream verification works",
-      "explanation": "Nuclear may sometimes play the wrong version of a song. To fix it, right-click the queue item and pick the right stream, then click Verify. Nuclear saves your verification on your computer and always plays that stream for the track.\n\nIf Online verification is on, Nuclear also shares your verification with other users, so they get that stream first. For each track you didn't verify, Nuclear asks the verification service for the stream with the most votes. It sends the artist, the title, and a random ID.",
+      "explanation": "Sonarium may sometimes play the wrong version of a song. To fix it, right-click the queue item and pick the right stream, then click Verify. Sonarium saves your verification on your computer and always plays that stream for the track.\n\nIf Online verification is on, Sonarium also shares your verification with other users, so they get that stream first. For each track you didn't verify, Sonarium asks the verification service for the stream with the most votes. It sends the artist, the title, and a random ID.",
       "learnMore": "Learn more"
     }
   },
@@ -648,7 +648,7 @@
     "noLyricsDescription": "{{providers, list}} returned no results.",
     "noLyricsFromAnyProvider": "No lyrics provider returned results.",
     "loadError": "Could not load lyrics",
-    "loadErrorDescription": "Check the connection to Nuclear and try again.",
+    "loadErrorDescription": "Check the connection to Sonarium and try again.",
     "providerError": "A lyrics provider failed to load lyrics",
     "instrumental": "Instrumental",
     "instrumentalDescription": "This track has no lyrics.",
@@ -682,12 +682,12 @@
   },
   "remote": {
     "connecting": {
-      "title": "Connecting to Nuclear...",
-      "subtitle": "Make sure Nuclear is running and Nuclear Jam is enabled"
+      "title": "Connecting to Sonarium...",
+      "subtitle": "Make sure Sonarium is running and Sonarium Jam is enabled"
     },
     "error": {
-      "title": "Could not connect to Nuclear",
-      "subtitle": "Make sure Nuclear is running and Nuclear Jam is enabled in Settings"
+      "title": "Could not connect to Sonarium",
+      "subtitle": "Make sure Sonarium is running and Sonarium Jam is enabled in Settings"
     },
     "connection": {
       "connecting": "Connecting",
@@ -702,22 +702,22 @@
     "queue": {
       "upNext": "Up next",
       "emptyTitle": "Queue is empty",
-      "emptySubtitle": "Add tracks in Nuclear to see them here"
+      "emptySubtitle": "Add tracks in Sonarium to see them here"
     },
     "search": {
       "placeholder": "Search for music",
       "emptyTitle": "No results",
       "emptyDescription": "Nothing found for your search terms",
       "errorTitle": "Search failed",
-      "errorDescription": "Check the connection to Nuclear and try again"
+      "errorDescription": "Check the connection to Sonarium and try again"
     },
     "qrCode": {
-      "tooltip": "Nuclear Jam remote control",
-      "instructions": "Scan the QR code or copy the address below to connect to Nuclear Jam"
+      "tooltip": "Sonarium Jam remote control",
+      "instructions": "Scan the QR code or copy the address below to connect to Sonarium Jam"
     }
   },
   "titleBar": {
-    "title": "Nuclear Music Player",
+    "title": "Sonarium",
     "minimize": "Minimize",
     "maximize": "Maximize",
     "close": "Close"

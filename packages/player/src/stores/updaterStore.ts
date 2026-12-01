@@ -11,9 +11,9 @@ import { errorMessage } from '../utils/errorMessage';
 import { reportError } from '../utils/logging';
 import { getSetting } from './settingsStore';
 
-export const CURRENT_RELEASE_VERSION = '1.1.4';
+export const CURRENT_RELEASE_VERSION = '1.0.0';
 const GITHUB_LATEST_RELEASE_URL =
-  'https://api.github.com/repos/visadaking/nuclear-music-player-mobile/releases/latest';
+  'https://api.github.com/repos/sonariumapp/sonarium/releases/latest';
 
 const externalFallbackUpdates = new WeakSet<object>();
 const externalFallbackUrls = new WeakMap<object, string>();
@@ -155,7 +155,7 @@ const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
   const downloadUrl =
     preferredAsset?.browser_download_url ??
     release.html_url ??
-    'https://github.com/visadaking/nuclear-music-player-mobile/releases/latest';
+    'https://github.com/sonariumapp/sonarium/releases/latest';
 
   const syntheticUpdate = {
     version,
@@ -166,8 +166,8 @@ const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
       await openDownloadUrl(downloadUrl);
       toast.info(
         isAndroid
-          ? `Downloading Nuclear Music Player v${version} APK...`
-          : `Opening Nuclear Music Player v${version} download...`,
+          ? `Downloading Sonarium v${version} APK...`
+          : `Opening Sonarium v${version} download...`,
       );
     },
   } as unknown as Update;
@@ -308,7 +308,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
             }).catch(() => false);
             if (opened === true) {
               toast.success(
-                `Downloaded Nuclear v${updateInfo.version} — drag Nuclear to Applications in the opened installer`,
+                `Downloaded Sonarium v${updateInfo.version} — drag Sonarium to Applications in the opened installer`,
               );
               return;
             }
@@ -411,7 +411,7 @@ if (typeof window !== 'undefined') {
       });
     } else if (status === 'permission') {
       toast.info(
-        message || 'Allow installing updates once, then return to Nuclear',
+        message || 'Allow installing updates once, then return to Sonarium',
       );
       useUpdaterStore.setState({ isDownloading: false, downloadProgress: 100 });
     } else if (status === 'installing') {
