@@ -94,7 +94,7 @@ export const TitleCell = <T extends Track>({
             actions.onPlayNow?.(track);
           }}
         >
-          <div className="truncate text-[13px] font-semibold leading-tight md:text-sm md:font-normal">
+          <div className="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal">
             {getValue()}
           </div>
           {artistName && (

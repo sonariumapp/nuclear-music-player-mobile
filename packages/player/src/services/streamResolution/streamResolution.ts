@@ -109,6 +109,33 @@ export class StreamResolution {
       }
     }
 
+    // Local/blob tracks don't need a streaming provider
+    const localCandidate = item.track.streamCandidates?.find(
+      (c) =>
+        !c.failed &&
+        c.stream?.url &&
+        (c.stream.url.startsWith('blob:') ||
+          c.stream.url.startsWith('data:') ||
+          c.stream.url.startsWith('file:') ||
+          c.stream.url.startsWith('tauri:') ||
+          c.stream.url.startsWith('asset:')),
+    );
+    if (localCandidate?.stream?.url) {
+      updateItemState(item.id, { status: 'success' });
+      this.activeItemId = null;
+      playbackManager.startTrack(
+        item,
+        {
+          url: localCandidate.stream.url,
+          protocol: localCandidate.stream.protocol,
+          mimeType: localCandidate.stream.mimeType,
+          startPositionSeconds: options.startPositionSeconds,
+        },
+        { autoPlay: options.autoPlay },
+      );
+      return;
+    }
+
     if (!hasActiveStreamingProvider()) {
       this.failItem(item.id, 'streaming:errors.noProviderAvailable');
       return;

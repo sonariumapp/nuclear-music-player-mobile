@@ -1,14 +1,14 @@
 import { appDataDir, join } from '@tauri-apps/api/path';
+import { BaseDirectory, remove } from '@tauri-apps/plugin-fs';
+
+import { ensureDir } from '../../utils/path';
+import { downloadFile, extractZip, sha256File } from '../tauri/commands';
 
 let appDataDirPromise: Promise<string> | null = null;
 const getCachedAppDataDir = (): Promise<string> => {
   appDataDirPromise ??= appDataDir();
   return appDataDirPromise;
 };
-import { BaseDirectory, remove } from '@tauri-apps/plugin-fs';
-
-import { ensureDir } from '../../utils/path';
-import { downloadFile, extractZip, sha256File } from '../tauri/commands';
 
 const DOWNLOADS_DIR = 'plugins/.downloads';
 

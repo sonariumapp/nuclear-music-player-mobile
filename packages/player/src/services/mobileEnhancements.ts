@@ -189,7 +189,8 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
         }
       },
       setOledBlackMode: (oledBlackMode) => set({ oledBlackMode }),
-      setArtworkPlayerTheme: (artworkPlayerTheme) => set({ artworkPlayerTheme }),
+      setArtworkPlayerTheme: (artworkPlayerTheme) =>
+        set({ artworkPlayerTheme }),
       setSmartAutoCacheEnabled: (smartAutoCacheEnabled) => {
         set({ smartAutoCacheEnabled });
         void useSettingsStore
@@ -1170,11 +1171,8 @@ export const initMobileEnhancements = () => {
       }
     }
 
-    const {
-      sponsorSegments,
-      crossfadeSeconds,
-      silenceTrimEnabled,
-    } = useMobileEnhancementsStore.getState();
+    const { sponsorSegments, crossfadeSeconds, silenceTrimEnabled } =
+      useMobileEnhancementsStore.getState();
 
     // DJ Auto-Crossfade (scales relative to the user's actual volume setting)
     const audio =
@@ -1272,7 +1270,6 @@ export const initMobileEnhancements = () => {
     }
 
     if (
-      true &&
       soundState.status === 'playing' &&
       sponsorSegments.length > 0 &&
       now - lastSponsorSkipAt >= 1500

@@ -3,7 +3,7 @@ import { FC } from 'react';
 
 import { cn } from '../../utils';
 
-const loaderVariants = cva('bg-current/70 rounded-full animate-pulse', {
+const loaderVariants = cva('animate-pulse rounded-full bg-current/70', {
   variants: {
     size: {
       default: 'size-5',

@@ -1,10 +1,4 @@
 import { appDataDir, join } from '@tauri-apps/api/path';
-
-let appDataDirPromise: Promise<string> | null = null;
-const getCachedAppDataDir = (): Promise<string> => {
-  appDataDirPromise ??= appDataDir();
-  return appDataDirPromise;
-};
 import { BaseDirectory, remove } from '@tauri-apps/plugin-fs';
 import { LazyStore } from '@tauri-apps/plugin-store';
 import { toast } from 'sonner';
@@ -16,6 +10,12 @@ import { hasFreshStream, streamingHost } from '../services/streamingHost';
 import { candidatesForTrack } from '../services/streamResolution/candidateSource';
 import { downloadFile } from '../services/tauri/commands';
 import { getSetting } from './settingsStore';
+
+let appDataDirPromise: Promise<string> | null = null;
+const getCachedAppDataDir = (): Promise<string> => {
+  appDataDirPromise ??= appDataDir();
+  return appDataDirPromise;
+};
 
 declare global {
   interface Window {

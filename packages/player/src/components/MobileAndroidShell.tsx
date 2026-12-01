@@ -25,8 +25,8 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { parseBlob } from 'music-metadata';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 import { pickArtwork, type RepeatMode, type Track } from '@nuclearplayer/model';
@@ -46,8 +46,9 @@ import { useP2pSyncStore } from '../services/p2pSync';
 import { playbackManager } from '../services/playback';
 import { resolveAllProviderCandidates } from '../services/streamingHost';
 import { isOfflineBypassed } from '../services/streamResolution/offlineBypass';
-import {
-} from '../services/vibeCardGenerator';
+
+import '../services/vibeCardGenerator';
+
 import { getTrackDownloadKey, useDownloadStore } from '../stores/downloadStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { useSoundStore } from '../stores/soundStore';
@@ -170,14 +171,21 @@ export const MobileAndroidShell: FC = () => {
 
   useEffect(() => {
     const key = 'nuclear.mobile.permissionsPrompted.v1';
-    if (localStorage.getItem(key)) return;
+    if (localStorage.getItem(key)) {
+      return;
+    }
     const android = window.NuclearAndroid;
-    if (!android) return;
+    if (!android) {
+      return;
+    }
     localStorage.setItem(key, '1');
-    const needsBattery = android.isIgnoringBatteryOptimizations && !android.isIgnoringBatteryOptimizations();
+    const needsBattery =
+      android.isIgnoringBatteryOptimizations &&
+      !android.isIgnoringBatteryOptimizations();
     if (needsBattery) {
       toast('Allow background playback and saving', {
-        description: 'Disable battery optimizations for uninterrupted playback, and allow storage/media access when prompted so downloads can be saved.',
+        description:
+          'Disable battery optimizations for uninterrupted playback, and allow storage/media access when prompted so downloads can be saved.',
         action: {
           label: 'Allow',
           onClick: () => android.requestIgnoreBatteryOptimizations?.(),
@@ -186,7 +194,8 @@ export const MobileAndroidShell: FC = () => {
       });
     } else {
       toast('Background playback and saving', {
-        description: 'If Android asks for notification or media/storage access, allow it so playback and downloads work reliably.',
+        description:
+          'If Android asks for notification or media/storage access, allow it so playback and downloads work reliably.',
         duration: 8000,
       });
     }
@@ -199,8 +208,12 @@ export const MobileAndroidShell: FC = () => {
       // Base 390x844 phone = 16px. Scale gently for small phones and tablets.
       const scale = Math.max(0.92, Math.min(1.18, w / 390));
       document.documentElement.style.fontSize = `${(16 * scale).toFixed(2)}px`;
-      document.documentElement.style.setProperty('--app-device-scale', String(scale));
-      document.documentElement.dataset.deviceClass = w >= 700 ? 'tablet' : h < 700 ? 'small-phone' : 'phone';
+      document.documentElement.style.setProperty(
+        '--app-device-scale',
+        String(scale),
+      );
+      document.documentElement.dataset.deviceClass =
+        w >= 700 ? 'tablet' : h < 700 ? 'small-phone' : 'phone';
     };
     applyDeviceScale();
     window.addEventListener('resize', applyDeviceScale);
@@ -346,7 +359,6 @@ export const MobileAndroidShell: FC = () => {
     playbackManager.play();
     toast.success(`Added ${localTracks.length} local audio file(s) to queue`);
   };
-
 
   const handleImportBackup = async (file: File | undefined) => {
     if (!file) {
@@ -619,13 +631,22 @@ export const MobileAndroidShell: FC = () => {
                 onClick={(e) => {
                   e.stopPropagation();
                   const album = track.album;
-                  if (album?.source?.provider && album?.source?.id) {
+                  if (
+                    album?.source?.provider &&
+                    album?.source?.id &&
+                    album.source.provider !== 'local'
+                  ) {
                     void navigate({
                       to: '/album/$providerId/$albumId',
                       params: {
                         providerId: album.source.provider,
                         albumId: album.source.id,
                       },
+                    });
+                  } else if (album?.title) {
+                    void navigate({
+                      to: '/search',
+                      search: { q: album.title },
                     });
                   } else {
                     setNowPlayingOpen(true);
@@ -645,7 +666,11 @@ export const MobileAndroidShell: FC = () => {
                   onClick={(e) => {
                     e.stopPropagation();
                     const artistSource = track.artists?.[0]?.source;
-                    if (artistSource?.provider && artistSource?.id) {
+                    if (
+                      artistSource?.provider &&
+                      artistSource?.id &&
+                      artistSource.provider !== 'local'
+                    ) {
                       void navigate({
                         to: '/artist/$providerId/$artistId',
                         params: {
@@ -654,7 +679,10 @@ export const MobileAndroidShell: FC = () => {
                         },
                       });
                     } else if (artistName) {
-                      void navigate({ to: '/search', search: { q: artistName } });
+                      void navigate({
+                        to: '/search',
+                        search: { q: artistName },
+                      });
                     }
                   }}
                 >
@@ -747,9 +775,10 @@ export const MobileAndroidShell: FC = () => {
                   : 2
               }
             />
-            <span className="text-[11px] leading-none font-medium">Playlists</span>
+            <span className="text-[11px] leading-none font-medium">
+              Playlists
+            </span>
           </button>
-
 
           <button
             className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
@@ -782,7 +811,9 @@ export const MobileAndroidShell: FC = () => {
             }}
           >
             <FolderDown size={22} strokeWidth={offlineDrawerOpen ? 2.4 : 2} />
-            <span className="text-[11px] leading-none font-medium">Downloads</span>
+            <span className="text-[11px] leading-none font-medium">
+              Downloads
+            </span>
           </button>
         </nav>
       </div>
@@ -854,80 +885,80 @@ export const MobileAndroidShell: FC = () => {
               </button>
             </div>
 
-              {/* Downloaded Songs List */}
-              <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-bold">
-                    Downloaded songs ({Object.keys(downloadedItems).length})
-                  </h3>
-                  {Object.keys(downloadedItems).length > 0 && (
-                    <button
-                      onClick={() => {
-                        haptic('medium');
-                        void clearAllDownloads();
-                      }}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-400 active:scale-95"
-                    >
-                      <Trash2 size={12} /> Clear All
-                    </button>
-                  )}
-                </div>
-                {Object.values(downloadedItems).length === 0 ? (
-                  <div className="border-border rounded-lg border p-6 text-center text-xs opacity-70">
-                    No offline songs downloaded yet. Tap the{' '}
-                    <strong>Download</strong> button on any song, playlist, or
-                    the Mini-Player to save songs for 100% offline playback!
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    {Object.values(downloadedItems).map((item) => {
-                      const synthTrack: Track = {
-                        title: item.title,
-                        artists: [
-                          {
-                            name: item.artist,
-                            roles: [],
-                            source: { provider: 'offline', id: item.key },
-                          },
-                        ],
-                        durationMs: item.durationMs,
-                        source: { provider: 'offline', id: item.key },
-                      };
-                      return (
-                        <div
-                          key={item.key}
-                          className="border-border flex items-center justify-between rounded-lg border px-3 py-2"
-                        >
-                          <button
-                            className="min-w-0 flex-1 text-left"
-                            onClick={() => {
-                              useQueueStore.getState().clearQueue();
-                              useQueueStore.getState().addToQueue([synthTrack]);
-                              playbackManager.play();
-                              setOfflineDrawerOpen(false);
-                            }}
-                          >
-                            <div className="truncate text-xs font-bold">
-                              {item.title}
-                            </div>
-                            <div className="truncate text-[11px] opacity-70">
-                              {item.artist} • {item.container?.toUpperCase()}
-                            </div>
-                          </button>
-                          <button
-                            className="p-1.5 opacity-70 hover:opacity-100"
-                            onClick={() => void removeDownload(synthTrack)}
-                            aria-label="Remove download"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
+            {/* Downloaded Songs List */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold">
+                  Downloaded songs ({Object.keys(downloadedItems).length})
+                </h3>
+                {Object.keys(downloadedItems).length > 0 && (
+                  <button
+                    onClick={() => {
+                      haptic('medium');
+                      void clearAllDownloads();
+                    }}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-400 active:scale-95"
+                  >
+                    <Trash2 size={12} /> Clear All
+                  </button>
                 )}
               </div>
+              {Object.values(downloadedItems).length === 0 ? (
+                <div className="border-border rounded-lg border p-6 text-center text-xs opacity-70">
+                  No offline songs downloaded yet. Tap the{' '}
+                  <strong>Download</strong> button on any song, playlist, or the
+                  Mini-Player to save songs for 100% offline playback!
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {Object.values(downloadedItems).map((item) => {
+                    const synthTrack: Track = {
+                      title: item.title,
+                      artists: [
+                        {
+                          name: item.artist,
+                          roles: [],
+                          source: { provider: 'offline', id: item.key },
+                        },
+                      ],
+                      durationMs: item.durationMs,
+                      source: { provider: 'offline', id: item.key },
+                    };
+                    return (
+                      <div
+                        key={item.key}
+                        className="border-border flex items-center justify-between rounded-lg border px-3 py-2"
+                      >
+                        <button
+                          className="min-w-0 flex-1 text-left"
+                          onClick={() => {
+                            useQueueStore.getState().clearQueue();
+                            useQueueStore.getState().addToQueue([synthTrack]);
+                            playbackManager.play();
+                            setOfflineDrawerOpen(false);
+                          }}
+                        >
+                          <div className="truncate text-xs font-bold">
+                            {item.title}
+                          </div>
+                          <div className="truncate text-[11px] opacity-70">
+                            {item.artist} • {item.container?.toUpperCase()}
+                          </div>
+                        </button>
+                        <button
+                          className="p-1.5 opacity-70 hover:opacity-100"
+                          onClick={() => void removeDownload(synthTrack)}
+                          aria-label="Remove download"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
+          </div>
         </div>
       )}
 
@@ -1198,7 +1229,10 @@ export const MobileAndroidShell: FC = () => {
                           });
                         } else if (artistName) {
                           setNowPlayingOpen(false);
-                          void navigate({ to: '/search', search: { q: artistName } });
+                          void navigate({
+                            to: '/search',
+                            search: { q: artistName },
+                          });
                         }
                       }}
                     >
@@ -1242,29 +1276,31 @@ export const MobileAndroidShell: FC = () => {
                           }
                         />
                       </button>
-                      <button
-                        className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
-                        onClick={() => {
-                          haptic('light');
-                          if (isTrackDownloading) {
-                            return;
-                          }
-                          if (isTrackDownloaded) {
-                            void removeDownload(track);
-                          } else {
-                            void downloadTrack(track);
-                          }
-                        }}
-                        aria-label="Download"
-                      >
-                        {isTrackDownloading ? (
-                          <Loader2 size={19} className="animate-spin" />
-                        ) : isTrackDownloaded ? (
-                          <Check size={19} className="text-emerald-400" />
-                        ) : (
-                          <Download size={19} />
-                        )}
-                      </button>
+                      {track.source.provider !== 'local' && (
+                        <button
+                          className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
+                          onClick={() => {
+                            haptic('light');
+                            if (isTrackDownloading) {
+                              return;
+                            }
+                            if (isTrackDownloaded) {
+                              void removeDownload(track);
+                            } else {
+                              void downloadTrack(track);
+                            }
+                          }}
+                          aria-label="Download"
+                        >
+                          {isTrackDownloading ? (
+                            <Loader2 size={19} className="animate-spin" />
+                          ) : isTrackDownloaded ? (
+                            <Check size={19} className="text-emerald-400" />
+                          ) : (
+                            <Download size={19} />
+                          )}
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1674,7 +1710,6 @@ export const MobileAndroidShell: FC = () => {
           </div>
         </div>
       )}
-
     </>
   );
 };
