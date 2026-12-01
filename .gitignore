@@ -14,6 +14,20 @@ coverage
 test-results
 .DS_Store
 
-flatpak/pnpm-sources.json
-flatpak/cargo-sources.json
-flatpak/.flatpak-cargo-generator.py
+# tauri / android build artifacts
+packages/player/src-tauri/target/
+packages/player/src-tauri/gen/android/app/build/
+packages/player/src-tauri/gen/android/build/
+packages/player/src-tauri/gen/android/.gradle/
+packages/player/src-tauri/gen/android/local.properties
+packages/player/src-tauri/gen/android/buildSrc/build/
+packages/player/src-tauri/gen/android/buildSrc/.gradle/
+
+# nix
+result
+result-*
+
+# misc
+*.apk
+*.aab
+*.idsig

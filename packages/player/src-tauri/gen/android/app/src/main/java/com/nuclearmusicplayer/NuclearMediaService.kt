@@ -1,4 +1,4 @@
-package com.nuclearplayer
+package com.nuclearmusicplayer
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -54,11 +54,11 @@ class NuclearMediaService : Service() {
   companion object {
     private const val CHANNEL_ID = "nuclear_playback"
     private const val NOTIFICATION_ID = 4242
-    const val ACTION_PLAY = "com.nuclearplayer.media.PLAY"
-    const val ACTION_PAUSE = "com.nuclearplayer.media.PAUSE"
-    const val ACTION_NEXT = "com.nuclearplayer.media.NEXT"
-    const val ACTION_PREVIOUS = "com.nuclearplayer.media.PREVIOUS"
-    const val ACTION_STOP = "com.nuclearplayer.media.STOP"
+    const val ACTION_PLAY = "com.nuclearmusicplayer.media.PLAY"
+    const val ACTION_PAUSE = "com.nuclearmusicplayer.media.PAUSE"
+    const val ACTION_NEXT = "com.nuclearmusicplayer.media.NEXT"
+    const val ACTION_PREVIOUS = "com.nuclearmusicplayer.media.PREVIOUS"
+    const val ACTION_STOP = "com.nuclearmusicplayer.media.STOP"
 
     /** (action, positionMs) -> forwarded to the WebView by MainActivity. */
     @Volatile var actionListener: ((String, Long) -> Unit)? = null

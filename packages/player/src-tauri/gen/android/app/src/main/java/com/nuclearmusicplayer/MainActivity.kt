@@ -1,4 +1,4 @@
-package com.nuclearplayer
+package com.nuclearmusicplayer
 
 import android.Manifest
 import android.content.ContentValues
