@@ -1,4 +1,4 @@
-package com.nuclearmusicplayer
+package com.sonarium.app
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -24,7 +24,7 @@ class NuclearWidgetProvider : AppWidgetProvider() {
   }
 
   companion object {
-    @Volatile private var lastTitle: String = "Nuclear"
+    @Volatile private var lastTitle: String = "Sonarium"
     @Volatile private var lastArtist: String = "Tap to play music"
     @Volatile private var lastIsPlaying: Boolean = false
     @Volatile private var lastArt: Bitmap? = null
@@ -36,7 +36,7 @@ class NuclearWidgetProvider : AppWidgetProvider() {
       isPlaying: Boolean,
       art: Bitmap?,
     ) {
-      lastTitle = title.ifBlank { "Nuclear" }
+      lastTitle = title.ifBlank { "Sonarium" }
       lastArtist = artist.ifBlank { "Nuclear Player" }
       lastIsPlaying = isPlaying
       lastArt = art

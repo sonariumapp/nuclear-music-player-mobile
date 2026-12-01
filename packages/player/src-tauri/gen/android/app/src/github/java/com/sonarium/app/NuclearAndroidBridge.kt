@@ -1,41 +1,35 @@
-package com.nuclearmusicplayer
+package com.sonarium.app
 
-import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
-import android.os.Bundle
 import android.os.Environment
 import android.os.PowerManager
-import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Base64
-import android.view.View
+import android.util.Log
 import android.webkit.JavascriptInterface
-import android.webkit.WebView
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.enableEdgeToEdge
 import androidx.core.content.FileProvider
 import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
-import kotlin.math.sqrt
+import java.security.MessageDigest
 
+/**
+ * GITHUB flavor bridge. Same API as the foss flavor plus a minimal, hardened
+ * APK self-updater: HTTPS-only, incremental SHA-256 verification, APK magic +
+ * minimum-size sanity checks before handing the file to the package installer.
+ * Fire and forget; failures are logged, no progress callback.
+ */
 class NuclearAndroidBridge(
   private val context: Context,
   private val onShakeConfig: (Boolean, String) -> Unit,
-  private val onDownloadAndInstallApk: (String) -> Unit,
 ) {
   @JavascriptInterface
   fun isIgnoringBatteryOptimizations(): Boolean {
@@ -186,8 +180,11 @@ class NuclearAndroidBridge(
 
   @JavascriptInterface
   fun openExternalUrl(url: String) {
+    // Only allow web links out of the bridge; never intent schemes.
+    val uri = Uri.parse(url)
+    if (uri.scheme?.lowercase() !in setOf("http", "https")) return
     try {
-      val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+      val intent = Intent(Intent.ACTION_VIEW, uri).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
       }
       context.startActivity(intent)
@@ -195,13 +192,56 @@ class NuclearAndroidBridge(
   }
 
   @JavascriptInterface
-  fun downloadAndInstallApk(apkUrl: String) {
-    onDownloadAndInstallApk(apkUrl)
+  fun clearMediaSession() {
+    NuclearMediaService.stop(context)
+  }
+
+  // Native playback (Media3/ExoPlayer). The WebView stays the UI + queue owner;
+  // audio itself is played by NuclearMediaService.
+  @JavascriptInterface
+  fun playbackSetSource(url: String, startPositionMs: Double) {
+    try {
+      NuclearMediaService.setSource(context, url, startPositionMs.toLong())
+    } catch (_: Throwable) {}
   }
 
   @JavascriptInterface
-  fun clearMediaSession() {
-    NuclearMediaService.stop(context)
+  fun playbackPlay() {
+    try { NuclearMediaService.play(context) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackPause() {
+    try { NuclearMediaService.pause(context) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackSeek(positionMs: Double) {
+    try { NuclearMediaService.seekTo(context, positionMs.toLong()) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackStop() {
+    try { NuclearMediaService.stopPlayback(context) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackSetVolume(volume: Double) {
+    try { NuclearMediaService.setVolume(context, volume.toFloat()) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackPosition(): Double = try {
+    NuclearMediaService.positionMs().toDouble()
+  } catch (_: Throwable) {
+    0.0
+  }
+
+  @JavascriptInterface
+  fun playbackDuration(): Double = try {
+    NuclearMediaService.durationMs().toDouble()
+  } catch (_: Throwable) {
+    0.0
   }
 
   /** Short haptic tick. kind: "light" | "medium" | "heavy" */
@@ -278,84 +318,43 @@ class NuclearAndroidBridge(
       "ERROR:${e.message ?: e.toString()}"
     }
   }
-}
 
-class MainActivity : TauriActivity() {
-  private var appWebView: WebView? = null
-  private var wakeLock: PowerManager.WakeLock? = null
-  private var sensorManager: SensorManager? = null
-  private var shakeEnabled = false
-  private var shakeThresholdG = 2.6f
-  private var lastShakeAtMs = 0L
-  @Volatile private var apkUpdating = false
-  @Volatile private var pendingUpdateApk: File? = null
+  // --- Hardened self-updater (github flavor only) ---
 
-  private fun notifyUpdateProgress(pct: Int, status: String, message: String = "") {
-    val escaped = message
-      .replace("\\", "\\\\")
-      .replace("'", "\\'")
-      .replace("\n", " ")
-      .replace("\r", " ")
-    runOnUiThread {
-      appWebView?.evaluateJavascript(
-        "window.__NUCLEAR_UPDATE_PROGRESS__ && window.__NUCLEAR_UPDATE_PROGRESS__($pct, '$status', '$escaped')",
-        null,
-      )
+  /** Downloads @apkUrl over HTTPS, verifies SHA-256, then hands it to the installer. */
+  @JavascriptInterface
+  fun downloadAndInstallApk(apkUrl: String, expectedSha256: String) {
+    // Reject early: non-HTTPS URLs and missing expected digest are never accepted.
+    if (expectedSha256.isBlank()) {
+      Log.e(TAG, "Update rejected: expectedSha256 is empty")
+      return
     }
-  }
-
-  private fun triggerApkInstaller(apkFile: File) {
-    try {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !packageManager.canRequestPackageInstalls()) {
-        pendingUpdateApk = apkFile
-        notifyUpdateProgress(100, "permission", "Allow installing updates once, then return to Nuclear")
-        val settingsIntent = Intent(
-          Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-          Uri.parse("package:$packageName"),
-        ).apply {
-          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        startActivity(settingsIntent)
-        return
-      }
-      pendingUpdateApk = null
-      val contentUri = FileProvider.getUriForFile(
-        this,
-        "$packageName.fileprovider",
-        apkFile,
-      )
-      val installIntent = Intent(Intent.ACTION_VIEW).apply {
-        setDataAndType(contentUri, "application/vnd.android.package-archive")
-        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      }
-      startActivity(installIntent)
-      notifyUpdateProgress(100, "installing", "")
-    } catch (e: Throwable) {
-      notifyUpdateProgress(0, "error", e.message ?: "Failed to launch installer")
+    if (Uri.parse(apkUrl).scheme?.lowercase() != "https") {
+      Log.e(TAG, "Update rejected: APK URL is not HTTPS")
+      return
     }
-  }
-
-  private fun startApkUpdateDownload(apkUrl: String) {
-    if (apkUpdating) return
-    apkUpdating = true
-    notifyUpdateProgress(0, "downloading", "")
 
     Thread {
-      val updatesDir = File(cacheDir, "updates").apply { mkdirs() }
+      val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
       val partFile = File(updatesDir, "nuclear-update.apk.part")
       val finalFile = File(updatesDir, "nuclear-update.apk")
       try {
+        // Manual redirect loop so every hop can be re-checked for HTTPS.
         var currentUrl = apkUrl
         var conn: HttpURLConnection? = null
         for (hop in 0..6) {
-          val candidate = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+          val parsed = URL(currentUrl)
+          if (parsed.protocol != "https") {
+            throw SecurityException("Refusing non-HTTPS redirect to $currentUrl")
+          }
+          val candidate = (parsed.openConnection() as HttpURLConnection).apply {
             instanceFollowRedirects = false
             connectTimeout = 20_000
             readTimeout = 60_000
-            setRequestProperty("User-Agent", "Nuclear-Android-Updater/1.0")
+            setRequestProperty("User-Agent", "Sonarium-Android-Updater/1.0")
           }
           val code = candidate.responseCode
-          if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+          if (code in setOf(301, 302, 303, 307, 308)) {
             val location = candidate.getHeaderField("Location")
             candidate.disconnect()
             if (location.isNullOrBlank()) {
@@ -375,18 +374,18 @@ class MainActivity : TauriActivity() {
             throw IllegalStateException("Download failed (HTTP $status)")
           }
 
-          val contentLen = activeConn.contentLengthLong
+          val digest = MessageDigest.getInstance("SHA-256")
           val buffer = ByteArray(32 * 1024)
           val magic = ByteArray(4)
           var magicLen = 0
           var totalBytes = 0L
-          var lastPct = -1
 
           activeConn.inputStream.use { input ->
             partFile.outputStream().use { out ->
               while (true) {
                 val read = input.read(buffer)
                 if (read <= 0) break
+                digest.update(buffer, 0, read)
                 if (magicLen < 4) {
                   val take = (4 - magicLen).coerceAtMost(read)
                   System.arraycopy(buffer, 0, magic, magicLen, take)
@@ -394,13 +393,6 @@ class MainActivity : TauriActivity() {
                 }
                 out.write(buffer, 0, read)
                 totalBytes += read
-                if (contentLen > 0) {
-                  val pct = ((totalBytes * 100L) / contentLen).toInt().coerceIn(0, 99)
-                  if (lastPct < 0 || pct - lastPct >= 2) {
-                    lastPct = pct
-                    notifyUpdateProgress(pct, "downloading", "")
-                  }
-                }
               }
             }
           }
@@ -418,6 +410,16 @@ class MainActivity : TauriActivity() {
             throw IllegalStateException("Downloaded APK is unexpectedly small ($totalBytes bytes)")
           }
 
+          val actualHex = digest.digest().joinToString("") { "%02x".format(it) }
+          val expectedHex = expectedSha256
+            .trim()
+            .lowercase()
+            .replace(":", "")
+          // Constant-time comparison to avoid leaking the digest prefix.
+          if (!MessageDigest.isEqual(actualHex.toByteArray(), expectedHex.toByteArray())) {
+            throw SecurityException("SHA-256 mismatch: expected $expectedHex, got $actualHex")
+          }
+
           if (finalFile.exists()) {
             finalFile.delete()
           }
@@ -429,160 +431,47 @@ class MainActivity : TauriActivity() {
           activeConn.disconnect()
         }
 
-        apkUpdating = false
-        runOnUiThread {
-          triggerApkInstaller(finalFile)
-        }
+        installApk(finalFile)
       } catch (e: Throwable) {
         partFile.delete()
-        apkUpdating = false
-        notifyUpdateProgress(0, "error", e.message ?: "Download failed")
+        Log.e(TAG, "APK update failed", e)
       }
     }.start()
   }
 
-  private val shakeListener = object : SensorEventListener {
-    override fun onSensorChanged(event: SensorEvent) {
-      if (!shakeEnabled || event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
-      val gx = event.values[0] / SensorManager.GRAVITY_EARTH
-      val gy = event.values[1] / SensorManager.GRAVITY_EARTH
-      val gz = event.values[2] / SensorManager.GRAVITY_EARTH
-      val gForce = sqrt((gx * gx + gy * gy + gz * gz).toDouble()).toFloat()
-      val now = SystemClock.elapsedRealtime()
-      if (gForce > shakeThresholdG && now - lastShakeAtMs > 1400L) {
-        lastShakeAtMs = now
-        runOnUiThread {
-          appWebView?.evaluateJavascript(
-            "window.__NUCLEAR_SHAKE_SKIP__ && window.__NUCLEAR_SHAKE_SKIP__()",
-            null,
-          )
+  /** Hands a verified APK to the package installer, requesting unknown-source
+   *  permission first on API 26+. The user must retry after granting; there is
+   *  intentionally no pending-install resume (no Activity hook lives here). */
+  private fun installApk(apkFile: File) {
+    try {
+      val pm = context.packageManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !pm.canRequestPackageInstalls()) {
+        val settingsIntent = Intent(
+          Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+          Uri.parse("package:${context.packageName}"),
+        ).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
+        context.startActivity(settingsIntent)
+        Log.w(TAG, "Install permission missing; opened settings. Retry the update after granting.")
+        return
       }
-    }
-
-    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
-  }
-
-  private fun updateShakeSensor(enabled: Boolean, sensitivity: String) {
-    shakeThresholdG = when (sensitivity) {
-      "high" -> 2.1f
-      "low" -> 3.3f
-      else -> 2.6f
-    }
-    if (shakeEnabled == enabled) return
-    shakeEnabled = enabled
-    runOnUiThread {
-      val sm = sensorManager ?: (getSystemService(Context.SENSOR_SERVICE) as? SensorManager).also {
-        sensorManager = it
+      val contentUri = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        apkFile,
+      )
+      val installIntent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(contentUri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
       }
-      if (sm == null) return@runOnUiThread
-      if (enabled) {
-        val accel = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
-        if (accel != null) {
-          sm.registerListener(shakeListener, accel, SensorManager.SENSOR_DELAY_UI)
-        }
-      } else {
-        sm.unregisterListener(shakeListener)
-      }
+      context.startActivity(installIntent)
+    } catch (e: Throwable) {
+      Log.e(TAG, "Failed to launch APK installer", e)
     }
   }
 
-  override fun onCreate(savedInstanceState: Bundle?) {
-    enableEdgeToEdge()
-    super.onCreate(savedInstanceState)
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
-      }
-    }
-    val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
-    wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Nuclear::AudioPlaybackWakeLock")?.apply {
-      setReferenceCounted(false)
-      acquire()
-    }
-
-    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-      override fun handleOnBackPressed() {
-        val wv = appWebView
-        if (wv == null) {
-          moveTaskToBack(true)
-          return
-        }
-        wv.evaluateJavascript(
-          "(function(){ try { if (window.__NUCLEAR_BACK__) { return Boolean(window.__NUCLEAR_BACK__()); } if (window.history.length > 1) { window.history.back(); return true; } } catch(e) {} return false; })()"
-        ) { result ->
-          if (result != "true") {
-            moveTaskToBack(true)
-          }
-        }
-      }
-    })
-  }
-
-  override fun onWebViewCreate(webView: WebView) {
-    super.onWebViewCreate(webView)
-    appWebView = webView
-    webView.settings.mediaPlaybackRequiresUserGesture = false
-    webView.addJavascriptInterface(
-      NuclearAndroidBridge(
-        applicationContext,
-        onShakeConfig = { enabled, sensitivity ->
-          updateShakeSensor(enabled, sensitivity)
-        },
-        onDownloadAndInstallApk = { apkUrl ->
-          startApkUpdateDownload(apkUrl)
-        },
-      ),
-      "NuclearAndroid",
-    )
-    NuclearMediaService.actionListener = { action, positionMs ->
-      runOnUiThread {
-        appWebView?.evaluateJavascript(
-          "window.__NUCLEAR_MEDIA_ACTION__ && window.__NUCLEAR_MEDIA_ACTION__('$action', $positionMs)",
-          null,
-        )
-      }
-    }
-  }
-
-  override fun onResume() {
-    super.onResume()
-    val pending = pendingUpdateApk
-    if (pending != null && pending.exists()) {
-      if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()) {
-        pendingUpdateApk = null
-        triggerApkInstaller(pending)
-      }
-    }
-  }
-
-  override fun onPause() {
-    super.onPause()
-    // Keep WebView audio and JS timers alive for background music playback and queue transitions
-    appWebView?.onResume()
-    appWebView?.resumeTimers()
-  }
-
-  override fun onStop() {
-    super.onStop()
-    // Prevent Android from suspending WebView audio decoding / JS timers when screen locks or app is backgrounded
-    appWebView?.onResume()
-    appWebView?.resumeTimers()
-    appWebView?.dispatchWindowVisibilityChanged(View.VISIBLE)
-  }
-
-  override fun onDestroy() {
-    if (shakeEnabled) {
-      sensorManager?.unregisterListener(shakeListener)
-      shakeEnabled = false
-    }
-    NuclearMediaService.actionListener = null
-    NuclearMediaService.stop(applicationContext)
-    wakeLock?.let {
-      if (it.isHeld) {
-        it.release()
-      }
-    }
-    super.onDestroy()
+  private companion object {
+    const val TAG = "SonariumUpdater"
   }
 }

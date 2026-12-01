@@ -1,0 +1,9 @@
+first release.
+
+- rebrand: sonarium, a nuclear-based player actually made for mobile
+- new audio engine on top of media3, with a real android media service
+- local playback fixes: metadata and artwork extraction, lyrics display
+- stream recovery: recovers from expired streams instead of dying mid-song
+- mobile ui scaling: artist/album headers, shell, and toolbars sized for phones
+- downloads: retries and more reliable saving
+- security hardening: scoped file access, hardened android defaults, no anonymous stats

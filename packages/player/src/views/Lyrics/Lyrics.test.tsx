@@ -38,7 +38,7 @@ describe('Lyrics view', () => {
     );
     await LyricsWrapper.mountLyrics();
 
-    await ConnectedPlayerBarWrapper.controls.nextButton.click();
+    await LyricsWrapper.clickNextTrack();
 
     expect(await LyricsWrapper.findLyrics()).toBeInTheDocument();
     expect(LyricsWrapper.sections).toEqual([
@@ -268,7 +268,7 @@ describe('Lyrics view', () => {
       it('keeps highlighting words between playback position updates', async () => {
         ConnectedPlayerBarWrapper.setPlaybackPosition(0.95);
         await LyricsWrapper.mountLyrics();
-        await ConnectedPlayerBarWrapper.controls.playButton.click();
+        await LyricsWrapper.clickPlay();
 
         await act(async () => {
           vi.advanceTimersByTime(100);
@@ -573,7 +573,7 @@ describe('Lyrics view', () => {
         ConnectedPlayerBarWrapper.setPlaybackPosition(3.9);
         await LyricsWrapper.mountLyrics();
         LyricsWrapper.layOutLyrics();
-        await ConnectedPlayerBarWrapper.controls.playButton.click();
+        await LyricsWrapper.clickPlay();
 
         await act(async () => {
           vi.advanceTimersByTime(200);
@@ -587,7 +587,7 @@ describe('Lyrics view', () => {
         await LyricsWrapper.mountLyrics();
         LyricsWrapper.layOutLyrics();
         LyricsWrapper.scrollTo(200);
-        await ConnectedPlayerBarWrapper.controls.playButton.click();
+        await LyricsWrapper.clickPlay();
 
         await act(async () => {
           vi.advanceTimersByTime(200);
@@ -601,7 +601,7 @@ describe('Lyrics view', () => {
         await LyricsWrapper.mountLyrics();
         LyricsWrapper.layOutLyrics();
         await LyricsWrapper.autoScrollToggle.click();
-        await ConnectedPlayerBarWrapper.controls.playButton.click();
+        await LyricsWrapper.clickPlay();
 
         await act(async () => {
           vi.advanceTimersByTime(200);
@@ -883,7 +883,7 @@ describe('Lyrics view', () => {
       await LyricsWrapper.mountLyrics();
       await LyricsWrapper.sourcePicker.select('Alpha Lyrics');
 
-      await ConnectedPlayerBarWrapper.controls.nextButton.click();
+      await LyricsWrapper.clickNextTrack();
 
       expect(await LyricsWrapper.findLyrics()).toBeInTheDocument();
       expect(LyricsWrapper.sourcePicker.selected()).toBe('Beta Lyrics');

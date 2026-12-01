@@ -133,6 +133,14 @@ export const LyricsWrapper = {
     },
   },
 
+  async clickPlay() {
+    await user.click(screen.getByRole('button', { name: 'Play or Pause' }));
+  },
+
+  async clickNextTrack() {
+    await user.click(screen.getByRole('button', { name: 'Next track' }));
+  },
+
   registerProvider(builder: LyricsProviderBuilder) {
     providersHost.register(builder.build());
   },

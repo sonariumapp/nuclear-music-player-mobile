@@ -1,0 +1,26 @@
+Sonarium is a music player for Android, rebuilt from Nuclear to feel native on mobile. It is a rebranded fork of the Nuclear music player, with a flat, fast interface and a real Android media service (Media3) underneath.
+
+what you get:
+
+- streaming from nuclear-related backend APIs only — no random third-party APIs, no LLM/AI services
+- local file playback, downloads, playlists, and lyrics
+- a plugin system that still works, inherited from Nuclear
+- a media service that behaves like a proper Android app: media notifications, background playback
+- works on old and new Android phones
+
+privacy:
+
+- no telemetry, no tracking, no analytics, no "anonymous stats"
+- peer sync exists but is rate-limited and turned off by default
+- scoped file access; the app only touches files you point it at
+
+security notes:
+
+- the F-Droid build contains no in-app APK sideloading and no self-updater — updates come from the store
+- works fine with a VPN or proxy
+
+credits and history:
+
+Sonarium is based on Nuclear by nukeop and contributors (https://github.com/nukeop/nuclear), built on top of nuclear-mobile by ivan. Huge thanks to everyone upstream.
+
+license: AGPL-3.0-only. source: https://github.com/sonariumapp/nuclear-music-player-mobile

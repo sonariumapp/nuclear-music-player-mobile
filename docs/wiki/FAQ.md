@@ -1,0 +1,58 @@
+# faq
+
+## does it collect data?
+
+no. no analytics, no crash reporting, no tracking libraries in the
+build. listening history is stored locally on your device for the
+stats pages and goes nowhere.
+
+## why does it need internet?
+
+because it is a streaming player. the app talks to the nuclear
+related metadata and streaming apis to search, resolve stream urls,
+fetch lyrics and update itself. the yt-dlp helper binary also
+downloads once. if you only play local files you can use it offline.
+
+## will it be on f-droid?
+
+planned, not yet. see [[installation]] and [[roadmap]].
+
+## how do i verify an apk?
+
+if a sha256 is published with the release, compare it:
+
+```bash
+sha256sum sonarium-*.apk
+```
+
+and check the signature matches our release key:
+
+```bash
+apksigner verify --print-certs sonarium-*.apk
+```
+
+the cert fingerprint should match across releases from us. if you
+build from source you skip the trust question entirely, that is the
+best verification there is.
+
+## does it work with a vpn or proxy?
+
+yes. streams resolve over normal http(s) requests and yt-dlp, nothing
+phones home, so routing it through a vpn or a socks/http proxy in an
+android per-app vpn setup is fine.
+
+## why is it called sonarium if it is based on nuclear?
+
+because it is a fork with its own identity, not a reskin of nuclear's
+name. nuclear is the engine and the upstream we sync from. sonarium is
+the android product built on it, with its own decisions about security
+and mobile behavior. credit belongs to nukeop and nuclear contributors
+and to ivan for nuclear-mobile, and the license stays agpl 3.0.
+
+## can i build it myself?
+
+yes. see [[building]].
+
+## is there an ios version?
+
+no. android only.

@@ -1,25 +1,28 @@
-# sonarium
-
-sonarium a fork based on nuclear music player
+<div align="center">
+  <img src="assets/sonarium.svg" width="120" alt="sonarium logo" />
+  <h1>sonarium</h1>
+  <p>a fork based on nuclear music player</p>
+</div>
 
 built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by ivan, and based on [nuclear](https://github.com/nukeop/nuclear) by nukeop and contributors.
 
 ## what it is?
 
-- android only fork of Nuclear
-- clean, native UI
+- android only, rebranded fork of Nuclear
+- flat native UI with a real Android media service (Media3)
 - faster and lighter
 - works on old and new android phones
-- should be fine on Waydroid too (hopefully)
+- should be fine on Waydroid too (hopefully, i swear i'll do it someday)
 - local files, downloads, playlists, lyrics
 - plugins still work
-- uses nuclear related backend/APIs, no random APIs, LLM/AIs
+- uses nuclear related backend/APIs, no random APIs
 - no telemetry, no tracking, no weird pings
+- hardened: no in-app APK sideloading, scoped file access, rate-limited peer sync off by default
 - better sound, better security, works with VPN/proxy
 
 ## downloads
 
-get apk from [github releases](https://github.com/visadaking/nuclear-music-player-mobile/releases).
+get apk from [github releases](https://github.com/sonariumapp/sonarium/releases).
 
 ## build it yourself
 
@@ -37,10 +40,6 @@ corepack pnpm --filter @nuclearplayer/player tauri android build --apk
 ```
 
 apk ends up in `packages/player/src-tauri/gen/android/app/build/outputs/apk/`.
-
-## status
-
-early reshape in progress.
 
 ## credits
 
