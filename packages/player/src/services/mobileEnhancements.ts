@@ -110,6 +110,7 @@ type MobileEnhancementsState = {
   setSleepEndAt: (ts: number | null) => void;
   cycleSleepTimer: () => void;
   setOledBlackMode: (enabled: boolean) => void;
+  setArtworkPlayerTheme: (enabled: boolean) => void;
   setSmartAutoCacheEnabled: (enabled: boolean) => void;
   setPlaybackSpeed: (speed: number) => void;
   setPreservePitch: (preserve: boolean) => void;

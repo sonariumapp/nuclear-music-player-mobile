@@ -128,7 +128,7 @@ pub async fn download_file(url: String, dest_path: PathBuf) -> Result<(), String
     use std::time::Duration;
     use tokio::io::AsyncWriteExt;
 
-    const CHUNK_SIZE: u64 = 512 * 1024;
+    const CHUNK_SIZE: u64 = 4 * 1024 * 1024;
     const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Safari/537.36";
 
     async fn stream_body_to_file(
@@ -155,8 +155,13 @@ pub async fn download_file(url: String, dest_path: PathBuf) -> Result<(), String
 
         let client = crate::net::http_client_builder()
             .user_agent(USER_AGENT)
-            .timeout(Duration::from_secs(60))
+            .timeout(Duration::from_secs(120))
             .connect_timeout(Duration::from_secs(20))
+            .build()?;
+        let stream_client = crate::net::http_client_builder()
+            .user_agent(USER_AGENT)
+            .connect_timeout(Duration::from_secs(20))
+            .read_timeout(Duration::from_secs(120))
             .build()?;
 
         if let Some(parent) = dest_path.parent() {
@@ -240,8 +245,13 @@ pub async fn download_file(url: String, dest_path: PathBuf) -> Result<(), String
                     }
                 }
             } else if status.is_success() {
-                // Non-range server (200 OK): increase stream client timeout if long body
-                stream_body_to_file(first_resp, &mut file).await?;
+                // Non-range server (200 OK): stream with a client that has no total timeout
+                drop(first_resp);
+                let resp = stream_client.get(url).send().await?;
+                if !resp.status().is_success() {
+                    return Err(format!("HTTP error: {}", resp.status()).into());
+                }
+                stream_body_to_file(resp, &mut file).await?;
             } else if status == StatusCode::RANGE_NOT_SATISFIABLE {
                 let fallback_client = crate::net::http_client_builder()
                     .user_agent(USER_AGENT)

@@ -1,5 +1,4 @@
 import { invoke } from '@tauri-apps/api/core';
-import { omit } from 'lodash-es';
 
 import type { QueueItem, StreamCandidate } from '@nuclearplayer/model';
 import { stripResolutionState } from '@nuclearplayer/model';
@@ -134,11 +133,11 @@ export class StreamResolution {
     item: QueueItem,
     options: ResolveOptions,
   ): Promise<void> {
+    // Force fresh candidate discovery on 403/stale-stream recovery.
+    // Reusing stripped candidates can keep resolving the same dead URLs.
     const track = {
       ...item.track,
-      streamCandidates: item.track.streamCandidates?.map((candidate) =>
-        omit(candidate, ['stream', 'lastResolvedAtIso']),
-      ),
+      streamCandidates: undefined,
     };
     useQueueStore.getState().updateItemState(item.id, { track });
     return this.resolve({ ...item, track }, options);

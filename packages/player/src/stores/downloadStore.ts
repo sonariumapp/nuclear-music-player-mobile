@@ -276,38 +276,91 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
         getSetting('core.playback.exportDownloadsToPublicFolder'),
       );
 
-      for (const candidate of resolvedCandidates) {
+      const is403 = (err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        return /403|forbidden|expired|unauthorized/i.test(msg);
+      };
+
+      const tryDownloadCandidate = async (candidate: StreamCandidate) => {
         const stream = candidate.stream;
         if (!stream?.url) {
-          continue;
+          return false;
         }
         ext = stream.container === 'webm' ? 'webm' : 'm4a';
         fileName = `${key}.${ext}`;
         const niceExportName = `${artistName} - ${track.title}.${ext}`;
         const destFile = await join(downloadsDir, fileName);
-
-        try {
-          await downloadFile(
-            stream.url,
-            exportToPublic ? `${destFile}|${niceExportName}` : destFile,
-          );
-          if (exportToPublic) {
-            try {
-              const mimeType = ext === 'webm' ? 'audio/webm' : 'audio/mp4';
-              window.NuclearAndroid?.exportToPublicDownloads(
-                destFile,
-                niceExportName,
-                mimeType,
-              );
-            } catch {
-              // Public MediaStore export is best-effort; offline playback still works from appDataDir
-            }
+        await downloadFile(
+          stream.url,
+          exportToPublic ? `${destFile}|${niceExportName}` : destFile,
+        );
+        if (exportToPublic) {
+          try {
+            const mimeType = ext === 'webm' ? 'audio/webm' : 'audio/mp4';
+            window.NuclearAndroid?.exportToPublicDownloads(
+              destFile,
+              niceExportName,
+              mimeType,
+            );
+          } catch {
+            // Public MediaStore export is best-effort; offline playback still works from appDataDir
           }
-          downloadedFrom = candidate;
-          break;
+        }
+        downloadedFrom = candidate;
+        return true;
+      };
+
+      for (const candidate of resolvedCandidates) {
+        try {
+          if (await tryDownloadCandidate(candidate)) {
+            break;
+          }
         } catch (err) {
           lastError = err;
           console.error('[downloadStore] Candidate download failed:', err);
+          if (is403(err)) {
+            // Re-resolve the same candidate with a fresh URL
+            try {
+              const refreshed = await streamingHost.resolveStreamForCandidate({
+                ...candidate,
+                stream: undefined,
+                lastResolvedAtIso: undefined,
+                failed: false,
+              });
+              if (refreshed?.stream?.url && !refreshed.failed) {
+                try {
+                  if (await tryDownloadCandidate(refreshed)) {
+                    break;
+                  }
+                } catch (retryErr) {
+                  lastError = retryErr;
+                }
+              }
+            } catch {
+              // ignore refresh failure
+            }
+          }
+        }
+      }
+
+      // Last resort: force fresh candidate search and retry once
+      if (!downloadedFrom) {
+        try {
+          const freshCandidates = await resolveDownloadCandidates({
+            ...track,
+            streamCandidates: undefined,
+          });
+          for (const candidate of freshCandidates) {
+            try {
+              if (await tryDownloadCandidate(candidate)) {
+                break;
+              }
+            } catch (err) {
+              lastError = err;
+            }
+          }
+        } catch {
+          // ignore
         }
       }
 

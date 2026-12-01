@@ -6,14 +6,16 @@ built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) b
 
 ## what it is?
 
-- android only fork
-- clean and native ui
-- better performance
-- works on older and newer androids
-- should run fine on waydroid
+- android only fork of Nuclear
+- clean, native UI
+- faster and lighter
+- works on old and new android phones
+- should be fine on Waydroid too (hopefully)
 - local files, downloads, playlists, lyrics
-- plugins stay
-- better sound, better security, works fine with vpn/proxy
+- plugins still work
+- uses nuclear related backend/APIs, no random APIs, LLM/AIs
+- no telemetry, no tracking, no weird pings
+- better sound, better security, works with VPN/proxy
 
 ## downloads
 

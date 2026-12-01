@@ -88,21 +88,21 @@ export const TitleCell = <T extends Track>({
     <td className="truncate px-2">
       <div className="flex items-center justify-between gap-2">
         <button
-          className="min-w-0 flex-1 cursor-pointer truncate text-left hover:underline"
+          className="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
           onClick={(e) => {
             e.stopPropagation();
             actions.onPlayNow?.(track);
           }}
         >
-          <div className="truncate font-semibold md:font-normal">
+          <div className="truncate text-[13px] font-semibold leading-tight md:text-sm md:font-normal">
             {getValue()}
           </div>
           {artistName && (
             <div
               className={
                 isMobile
-                  ? 'text-muted-foreground/75 truncate text-xs'
-                  : 'text-muted-foreground/75 truncate text-xs md:hidden'
+                  ? 'text-muted-foreground/75 truncate text-[11px] leading-tight'
+                  : 'text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden'
               }
             >
               {artistName}

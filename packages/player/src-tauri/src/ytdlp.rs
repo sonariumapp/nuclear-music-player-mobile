@@ -76,7 +76,8 @@ struct YtdlpJson {
 }
 
 fn build_args<'a>(options: &[&'a str], target: &'a str) -> Vec<&'a str> {
-    let mut args = options.to_vec();
+    let mut args = vec!["--geo-bypass"];
+    args.extend_from_slice(options);
     args.push("--");
     args.push(target);
     args
