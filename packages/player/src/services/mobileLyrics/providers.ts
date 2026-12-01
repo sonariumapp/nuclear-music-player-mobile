@@ -33,7 +33,7 @@ const fetchJson = async <T>(
     if (signal?.aborted) {
       throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
     }
-    Logger.lyrics?.debug?.('Lyrics provider request failed', { url, error });
+    Logger.lyrics?.debug?.(`Lyrics provider request failed: ${url}`);
     return null;
   }
 };
@@ -155,7 +155,7 @@ export const fetchNuclearLyrics = async (
     if (signal?.aborted) {
       throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
     }
-    Logger.lyrics?.warn?.('Nuclear lyrics lookup failed', { error });
+    Logger.lyrics?.warn?.('Nuclear lyrics lookup failed');
     return null;
   }
 };
@@ -190,7 +190,7 @@ export const fetchLrclibLyrics = async (
     artist: string;
     durationSec: number;
     hasSynced: boolean;
-    result: LrclibResult;
+    value: LrclibResult;
   }> = [];
 
   let best: ReturnType<typeof pickBestMatch<LrclibResult>> = null;
@@ -222,7 +222,7 @@ export const fetchLrclibLyrics = async (
               artist: safe(result.artistName),
               durationSec: Number(result.duration) || 0,
               hasSynced: Boolean(result.syncedLyrics),
-              result,
+              value: result,
             });
           }
         }
@@ -231,7 +231,7 @@ export const fetchLrclibLyrics = async (
       if (signal?.aborted) {
         throw error instanceof Error ? error : new DOMException('Aborted', 'AbortError');
       }
-      Logger.lyrics?.debug?.('LRCLIB request failed', { url, error });
+      Logger.lyrics?.debug?.(`LRCLIB request failed: ${url}`);
     }
 
     best = pickBestMatch(items, target);
@@ -244,12 +244,12 @@ export const fetchLrclibLyrics = async (
     return null;
   }
 
-  if (best.item.result.instrumental) {
+  if (best.item.value.instrumental) {
     return { source: 'LRCLIB', synced: '', plain: '', instrumental: true };
   }
 
-  const synced = safe(best.item.result.syncedLyrics);
-  const plain = safe(best.item.result.plainLyrics) || stripLrcTimestamps(synced);
+  const synced = safe(best.item.value.syncedLyrics);
+  const plain = safe(best.item.value.plainLyrics) || stripLrcTimestamps(synced);
 
   if (!synced && !plain) {
     return null;
