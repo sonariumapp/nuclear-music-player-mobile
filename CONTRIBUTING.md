@@ -17,17 +17,17 @@ bug fixes name what they fix: `Fixes: #123` or `Closes: #123`
 - no personal data anywhere
 - keep it mobile-first, fast, and light
 
-## know your patch
+## know your code
 
 know what every line does. if you can't explain it, don't send it.
 
 basic linux/android dev basics expected: terminal, git, permissions, adb/android tooling. not an expert, but this app runs on other people's phones, so guessing isn't contributing.
 
-reviewers here are people, not bots: expect to answer questions about your patch, and don't open one you can't back up. unattended drive-by or bot PRs get closed.
+reviewers here are people, not bots: expect to answer questions about your code, and don't open one you can't back up. unattended drive-by or bot PRs get closed.
 
 ## ai / vibe-coded contributions
 
-no AI-agent contributions from new contributors. no vibe-coded PRs. every patch must be written and understood by the contributor personally. if you can't explain your patch, don't send it.
+no AI-agent contributions from new contributors. no vibe-coded PRs. every change must be written and understood by the contributor personally. if you can't explain your code, don't send it.
 
 ## issues
 
