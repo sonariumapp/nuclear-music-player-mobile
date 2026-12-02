@@ -2,28 +2,44 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.2] - 2026-12-02
+
+second fixed beta build: the post-beta.1 fixes, rebuilt into one binary.
+
+this release introduces:
+
+- desktop-only plugins are hidden on android; the registry now carries
+  a platforms flag
+- marketplace points at the sonarium-plugins registry
+- theme registry points at sonariumapp/theme-registry
+- android conventions pass: system theme mode, touch targets, back
+  order, font scale clamp
+- retry button on the artist bio header; artist test repointed to the
+  sound store
+
+bug fixes:
+
+- sonarium labels restored in the android manifest and strings after a
+  rebase dropped them
+- launcher icons regenerated after a rebase dropped them
+- local stream url matching is exact, not substring; closes the github
+  codeql alert js/incomplete-url-substring-sanitization
+- prettier import order in the playlists test (ci lint)
+
+known issues:
+
+- youtube resolution can fail and recover mid-track
+- some desktop-era tests still need care; beta is about the device
+  experience
+
+thanks:
+
+- thanks to the upstream nuclear contributors and to everyone who
+  tested on device.
+
 ## [Unreleased]
 
-### Added
-- desktop-only plugins are hidden on android; the registry now
-  carries a platforms flag
-- marketplace points at our own sonarium-plugins registry
-
-### Changed
-- dashboard: greeting vibe banner removed, cleaner action row
-
-### Fixed
-- sonarium labels restored in manifest and strings after a rebase
-  dropped them
-- launcher icons regenerated after a rebase dropped them
-
-### Security
-- local stream url matching is exact, not substring; closes the
-  codeql alert js/incomplete-url-substring-sanitization
-
-note: master is seven commits ahead of the tagged beta build.
-the apk on the beta release was built from dd01f0c3, so none of
-the above is in the tagged binary yet.
+(nothing yet)
 
 ## [1.0.0-beta.1] - 2026-12-02
 
@@ -65,5 +81,6 @@ first beta. the rebrand release.
 - telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
-[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.2...HEAD
+[1.0.0-beta.2]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.1
