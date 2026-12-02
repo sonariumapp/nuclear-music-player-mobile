@@ -1,46 +1,69 @@
 # changelog
 
-all notable changes to sonarium. format loosely follows keep a changelog.
+all notable changes to sonarium. format follows keep a changelog.
+
+## [Unreleased]
+
+### Added
+- desktop-only plugins are hidden on android; the registry now
+  carries a platforms flag
+- marketplace points at our own sonarium-plugins registry
+
+### Changed
+- dashboard: greeting vibe banner removed, cleaner action row
+
+### Fixed
+- sonarium labels restored in manifest and strings after a rebase
+  dropped them
+- launcher icons regenerated after a rebase dropped them
+
+### Security
+- local stream url matching is exact, not substring; closes the
+  codeql alert js/incomplete-url-substring-sanitization
+
+note: master is seven commits ahead of the tagged beta build.
+the apk on the beta release was built from dd01f0c3, so none of
+the above is in the tagged binary yet.
 
 ## [1.0.0-beta.1] - 2026-12-02
 
 first beta. the rebrand release.
 
-### added
-- sonarium identity: new name, logo, package com.sonarium.app
-- media3/exoplayer playback engine in a native mediasessionservice:
-  audio focus, bluetooth/headset controls, lock screen + notification,
-  playback survives backgrounding
-- foss/github distribution split (foss ships with zero self-update code)
-- desktop-only plugins hidden on android; android-ready plugins curated
-  in the sonarium-plugins registry
-- docs: wiki pages, security model, upstream sync policy
+### Added
+- sonarium identity: new name, own logo, package com.sonarium.app
+- playback moved to media3/exoplayer in a native
+  mediasessionservice: lock screen, notification, bluetooth and
+  headphone controls come from the system, audio focus is handled
+  properly, playback survives the app going to background
+- two distributions: foss (no self-update code at all) and github
+  (verified updater planned)
+- docs: wiki, security model, upstream sync policy
 - beta release channel on github releases
 
-### changed
-- peer sync: off by default, 16+ char pairing token required, binds only
-  while enabled, per-ip rate limiting, constant-time token compare
-- nuclear jam (lan remote): rate limits, body size caps, renamed to
-  sonarium jam
-- downloads and file writes scoped to app data only
-- csp tightened, remote frames and websockets dropped
-- search to album flow falls back to streaming search with retry buttons
-- queue errors show the real reason, not a generic badge
-- dashboard cleaned up: greeting vibe banner removed
-- themes, plugins, jam, logs and store fully sonarium-branded in all locales
+### Changed
+- peer sync is off by default and needs a 16+ char pairing token;
+  it binds only while enabled, is rate limited and compares
+  tokens in constant time
+- nuclear jam (lan remote control) got rate limits and body size caps
+- downloads and file writes are scoped to app data only
+- csp tightened; ws and remote frames removed
+- search to album flow no longer dead ends: falls back to
+  streaming search, retry buttons everywhere
+- queue errors show the real reason instead of a generic badge
+- themes, plugins, jam, logs and store fully sonarium-branded
+  in all locales
 
-### fixed
+### Fixed
 - local file playback, artwork and metadata extraction
-- stream recovery for expired/403 urls with honest error states
+- stream recovery for expired/403 urls, with retry and honest
+  error states
 - mobile ui scaling, artist header layout, download retries
-- codeql: exact url scheme matching for local stream urls
 - media3 1.8 api migration in the playback service
 
-### removed
-- in-app apk installer and self-update flow
-- telemetry remnants (install counters, usage pings)
-- mpd server and discord rich presence on android
-- onnx runtime (ort) dependency
+### Removed
+- in-app apk installer removed entirely (foss direction)
+- telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.1...HEAD
 [1.0.0-beta.1]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.1
