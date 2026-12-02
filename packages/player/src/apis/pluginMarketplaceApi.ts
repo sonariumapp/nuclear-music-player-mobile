@@ -22,6 +22,7 @@ const MarketplacePluginSchema = z.object({
   // TODO: Remove category after registry migration to categories
   category: PluginCategorySchema.optional(),
   categories: z.array(PluginCategorySchema).optional(),
+  platforms: z.array(z.enum(['desktop', 'android'])).optional(),
   tags: z.array(z.string()).optional(),
   version: z.string().min(1).optional(),
   downloadUrl: z.url().optional(),
@@ -44,7 +45,12 @@ class PluginRegistryApi extends ApiClient {
 
   async getPlugins(): Promise<MarketplacePlugin[]> {
     const registry = await this.fetch('/plugins.json', RegistrySchema);
-    return registry.plugins;
+    // Hide desktop-only plugins (e.g. floating mini player) on android.
+    const isAndroid =
+      typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+    return registry.plugins.filter(
+      (p) => !isAndroid || !p.platforms || p.platforms.includes('android'),
+    );
   }
 }
 
