@@ -1,6 +1,6 @@
 import { stripResolutionState } from '@nuclearplayer/model';
 
-import { PlayerBarWrapper } from '../../integration-tests/PlayerBar.test-wrapper';
+import { useSoundStore } from '../../stores/soundStore';
 import { providersHost } from '../../services/providersHost';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
@@ -150,7 +150,7 @@ describe('Artist view', () => {
         await ArtistWrapper.albums.card(0).play();
 
         await vi.waitFor(() => {
-          expect(PlayerBarWrapper.isPlaying).toBe(true);
+          expect(useSoundStore.getState().status).toBe('playing');
         });
         expect(queuedTracks().map(stripResolutionState)).toEqual(
           GIANT_STEPS_TRACKS,
