@@ -79,6 +79,10 @@ export const useHlsSource = (
           void LoggerProvider.get()?.warn(
             `[HLS] fatal ${data.type} ${data.details}; invalidating source`,
           );
+          // Stream recovery re-sets the same URL in a new src object, and
+          // the effect skips runs whose URL matches prevUrl. Clear it so
+          // the next run rebuilds instead of keeping this dead instance.
+          prevUrl.current = null;
           onSourceInvalidRef.current?.();
           return;
         }
@@ -97,6 +101,9 @@ export const useHlsSource = (
         void LoggerProvider.get()?.error(
           `[HLS] fatal ${data.type} ${data.details}`,
         );
+        // The reported instance is dead; let a later run with the same
+        // URL rebuild instead of reusing it.
+        prevUrl.current = null;
         onErrorRef.current?.(
           new SoundError(
             data.type === Hls.ErrorTypes.MEDIA_ERROR

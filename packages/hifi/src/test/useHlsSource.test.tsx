@@ -66,14 +66,16 @@ describe('useHlsSource error handling', () => {
     initMockLogger();
     const { restore } = setupAudioContextMock();
     vi.spyOn(Hls, 'isSupported').mockReturnValue(true);
-    // Spy before render: the hook registers its error listener while the
-    // effect runs. hls.js internals register their own listeners first, so
-    // the last ERROR registration is the hook's.
+    // Spy before render: the hook registers its error listener and calls
+    // loadSource while the initial effect runs. hls.js internals register
+    // their own listeners first, so the last ERROR registration is the
+    // hook's.
     const onSpy = vi.spyOn(Hls.prototype, 'on');
+    const loadSourceSpy = vi.spyOn(Hls.prototype, 'loadSource');
 
     const onError = vi.fn();
     const onSourceInvalid = vi.fn();
-    render(
+    const { rerender } = render(
       <Sound
         src={hlsSource}
         status="playing"
@@ -97,7 +99,14 @@ describe('useHlsSource error handling', () => {
       ) => void;
       listener('hlsError', data);
     };
-    return { onError, onSourceInvalid, fireHlsError, restore };
+    return {
+      onError,
+      onSourceInvalid,
+      fireHlsError,
+      loadSourceSpy,
+      rerender,
+      restore,
+    };
   };
 
   it('routes fatal network errors to onSourceInvalid', () => {
@@ -119,6 +128,48 @@ describe('useHlsSource error handling', () => {
       details: 'manifestLoadError',
     });
     expect(onSourceInvalid).toHaveBeenCalledTimes(1);
+
+    vi.restoreAllMocks();
+    restore();
+  });
+
+  it('rebuilds the instance when the same url is re-set after a fatal network error', () => {
+    const {
+      onError,
+      onSourceInvalid,
+      fireHlsError,
+      loadSourceSpy,
+      rerender,
+      restore,
+    } = setupHlsErrorListener();
+
+    rerender(
+      <Sound
+        src={{ ...hlsSource }}
+        status="playing"
+        onError={onError}
+        onSourceInvalid={onSourceInvalid}
+      />,
+    );
+    expect(loadSourceSpy).toHaveBeenCalledTimes(1);
+
+    fireHlsError({
+      fatal: true,
+      type: Hls.ErrorTypes.NETWORK_ERROR,
+      details: 'manifestLoadError',
+    });
+    expect(onSourceInvalid).toHaveBeenCalledTimes(1);
+    expect(onError).not.toHaveBeenCalled();
+
+    rerender(
+      <Sound
+        src={{ ...hlsSource }}
+        status="playing"
+        onError={onError}
+        onSourceInvalid={onSourceInvalid}
+      />,
+    );
+    expect(loadSourceSpy).toHaveBeenCalledTimes(2);
 
     vi.restoreAllMocks();
     restore();
