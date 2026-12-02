@@ -55,7 +55,10 @@ export const useHlsSource = (
       // throws DEMUXER_ERROR_COULD_NOT_PARSE, so hls.js must take priority.
       // First reported on Discord
       // Reference: https://github.com/video-dev/hls.js/issues/7827
-      const hls = new Hls();
+      // hls.js defaults keep every appended segment behind the playhead
+      // (backBufferLength: Infinity), so long streams grow without bound.
+      // A finite back buffer lets hls.js trim what it already played.
+      const hls = new Hls({ backBufferLength: 90 });
       // MSE-fed audio never fires the element's own 'error' event, so
       // without this listener a fatal hls.js failure froze the player with
       // no report and no recovery. Fatal failures route the same way the
