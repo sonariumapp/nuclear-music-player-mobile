@@ -17,10 +17,12 @@ const GITHUB_LATEST_RELEASE_URL =
 
 const externalFallbackUpdates = new WeakSet<object>();
 const externalFallbackUrls = new WeakMap<object, string>();
+const externalFallbackDigests = new WeakMap<object, string>();
 
 type GitHubReleaseAsset = {
   name?: string;
   browser_download_url?: string;
+  digest?: string;
 };
 
 type GitHubLatestRelease = {
@@ -121,7 +123,7 @@ const pickBestReleaseAsset = (
   return byExt('.appimage', matchesArch);
 };
 
-const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
+export const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
   const response = await fetch(GITHUB_LATEST_RELEASE_URL, {
     headers: { Accept: 'application/vnd.github+json' },
   });
@@ -156,6 +158,11 @@ const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
     preferredAsset?.browser_download_url ??
     release.html_url ??
     'https://github.com/sonariumapp/sonarium/releases/latest';
+  // GitHub serves digests as "sha256:<hex>"; the android bridge compares bare
+  // hex, so the prefix has to go before it reaches downloadAndInstallApk.
+  const assetDigest = (preferredAsset?.digest ?? '')
+    .replace(/^sha256:/i, '')
+    .trim();
 
   const syntheticUpdate = {
     version,
@@ -174,6 +181,9 @@ const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
 
   externalFallbackUpdates.add(syntheticUpdate);
   externalFallbackUrls.set(syntheticUpdate, downloadUrl);
+  if (assetDigest) {
+    externalFallbackDigests.set(syntheticUpdate, assetDigest);
+  }
   return syntheticUpdate;
 };
 
@@ -273,16 +283,30 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         typeof navigator !== 'undefined' &&
         /Android/i.test(navigator.userAgent);
       const url = externalFallbackUrls.get(updateInfo);
+      const digest = externalFallbackDigests.get(updateInfo);
 
-      if (isAndroid && url && window.NuclearAndroid?.downloadAndInstallApk) {
+      if (
+        isAndroid &&
+        url &&
+        digest &&
+        window.NuclearAndroid?.downloadAndInstallApk
+      ) {
         try {
-          window.NuclearAndroid.downloadAndInstallApk(url);
+          window.NuclearAndroid.downloadAndInstallApk(url, digest);
         } catch (error) {
           const message = errorMessage(error);
           Logger.updates.error(`Failed to start APK update: ${message}`);
           set({ isDownloading: false, isInstalling: false, error: message });
         }
         return;
+      }
+
+      // The native installer rejects a blank digest outright, so an asset
+      // without one can only go through the browser-open path.
+      if (isAndroid && url && !digest) {
+        Logger.updates.warn(
+          'Release asset has no sha256 digest, opening the download in the browser instead of the native installer',
+        );
       }
 
       let unlisten: (() => void) | undefined;
