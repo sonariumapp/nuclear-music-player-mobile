@@ -48,3 +48,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: packages/player/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          draft: true
