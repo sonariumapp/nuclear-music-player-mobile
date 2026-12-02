@@ -80,6 +80,9 @@ type MobileEnhancementsState = {
   desktopHubOpen: boolean;
   desktopHubTab: DesktopHubTab;
   desktopStreamPickerOpen: boolean;
+  // Android shell overlays; not persisted so back/navigation state is fresh
+  offlineDrawerOpen: boolean;
+  mobileStreamPickerOpen: boolean;
   sleepEndAt: number | null;
   oledBlackMode: boolean;
   smartAutoCacheEnabled: boolean;
@@ -107,6 +110,8 @@ type MobileEnhancementsState = {
   setDesktopHubOpen: (open: boolean) => void;
   openDesktopHub: (tab?: DesktopHubTab) => void;
   setDesktopStreamPickerOpen: (open: boolean) => void;
+  setOfflineDrawerOpen: (open: boolean) => void;
+  setMobileStreamPickerOpen: (open: boolean) => void;
   setSleepEndAt: (ts: number | null) => void;
   cycleSleepTimer: () => void;
   setOledBlackMode: (enabled: boolean) => void;
@@ -136,6 +141,8 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       desktopHubOpen: false,
       desktopHubTab: 'spotify',
       desktopStreamPickerOpen: false,
+      offlineDrawerOpen: false,
+      mobileStreamPickerOpen: false,
       sleepEndAt: null,
       oledBlackMode: false,
       smartAutoCacheEnabled: false,
@@ -168,6 +175,9 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
         })),
       setDesktopStreamPickerOpen: (desktopStreamPickerOpen) =>
         set({ desktopStreamPickerOpen }),
+      setOfflineDrawerOpen: (offlineDrawerOpen) => set({ offlineDrawerOpen }),
+      setMobileStreamPickerOpen: (mobileStreamPickerOpen) =>
+        set({ mobileStreamPickerOpen }),
       setSleepEndAt: (sleepEndAt) => set({ sleepEndAt }),
       cycleSleepTimer: () => {
         const presets = [15, 30, 45, 60];

@@ -52,7 +52,7 @@ export const ConnectedTopBar: FC = () => {
         <Button
           size="icon"
           variant={leftSidebar.isCollapsed ? 'default' : 'tertiary'}
-          className={isAndroid ? '' : 'md:hidden'}
+          className={isAndroid ? 'size-11' : 'md:hidden'}
           onClick={toggleLeftSidebar}
           aria-label="Menu"
         >
@@ -61,7 +61,7 @@ export const ConnectedTopBar: FC = () => {
         <Button
           size="icon"
           variant="default"
-          className={isAndroid ? '' : 'md:hidden'}
+          className={isAndroid ? 'size-11' : 'md:hidden'}
           onClick={handleMobileBack}
           aria-label="Back"
         >
@@ -110,7 +110,7 @@ export const ConnectedTopBar: FC = () => {
         <Button
           size="icon"
           variant={rightSidebar.isCollapsed ? 'default' : 'tertiary'}
-          className={isAndroid ? 'relative' : 'relative md:hidden'}
+          className={isAndroid ? 'relative size-11' : 'relative md:hidden'}
           onClick={toggleRightSidebar}
           aria-label="Queue"
         >

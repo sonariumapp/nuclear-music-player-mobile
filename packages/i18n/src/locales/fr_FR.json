@@ -412,6 +412,10 @@
       "titleBarStyle": {
         "title": "Style de la barre de titre",
         "description": "Choisissez le style visuel des commandes de la barre de titre personnalisée."
+      },
+      "themeMode": {
+        "title": "Mode de thème",
+        "description": "Suivre le réglage clair/sombre du système ou choisir un thème fixe."
       }
     },
     "lyrics": {

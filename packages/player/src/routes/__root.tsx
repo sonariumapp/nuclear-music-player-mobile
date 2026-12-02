@@ -84,6 +84,16 @@ const RootComponent = () => {
   useEffect(() => {
     const handleBack = (): boolean => {
       const mobileState = useMobileEnhancementsStore.getState();
+      // Topmost overlays first: the multi-source stream switcher sits above
+      // everything (z-60), then the full-screen sheets (z-50).
+      if (mobileState.mobileStreamPickerOpen) {
+        mobileState.setMobileStreamPickerOpen(false);
+        return true;
+      }
+      if (mobileState.offlineDrawerOpen) {
+        mobileState.setOfflineDrawerOpen(false);
+        return true;
+      }
       if (mobileState.nowPlayingOpen) {
         mobileState.setNowPlayingOpen(false);
         return true;

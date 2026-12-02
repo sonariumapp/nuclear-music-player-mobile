@@ -429,6 +429,10 @@
       "titleBarStyle": {
         "title": "Title bar style",
         "description": "Choose the visual style for the custom title bar controls."
+      },
+      "themeMode": {
+        "title": "Theme mode",
+        "description": "Follow the system dark or light setting, or pick a fixed theme."
       }
     },
     "lyrics": {

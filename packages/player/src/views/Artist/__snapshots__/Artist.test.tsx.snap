@@ -286,7 +286,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
           <button
             aria-checked="false"
             aria-label="Toggle theme"
-            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end"
+            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
             data-headlessui-state=""
             id="headlessui-switch-:r2:"
             role="switch"
@@ -1148,12 +1148,161 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                               </thead>
                               <tbody>
                                 <tr
-                                  class="border-none"
+                                  aria-describedby=""
+                                  aria-disabled="true"
+                                  aria-roledescription="sortable"
+                                  class="border-border bg-muted group border-b-(length:--border-width) select-none"
+                                  data-testid="track-row"
+                                  role="button"
                                   style="height: 42px;"
+                                  tabindex="0"
                                 >
                                   <td
-                                    colspan="4"
-                                  />
+                                    class="w-10 text-center"
+                                  >
+                                    <button
+                                      aria-label="Add to favorites"
+                                      class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center"
+                                      data-headlessui-state=""
+                                      type="button"
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        class="lucide lucide-heart transition-opacity opacity-60 hover:opacity-100"
+                                        fill="none"
+                                        height="16"
+                                        stroke="currentColor"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        viewBox="0 0 24 24"
+                                        width="16"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+                                        />
+                                      </svg>
+                                    </button>
+                                  </td>
+                                  <td
+                                    class="w-10 text-center md:w-12"
+                                  >
+                                    <div
+                                      class="flex w-full justify-center py-1"
+                                    >
+                                      <img
+                                        class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
+                                        decoding="async"
+                                        loading="lazy"
+                                        src="https://img/track.jpg"
+                                      />
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="cursor-default truncate px-2"
+                                  >
+                                    <div
+                                      class="truncate"
+                                    >
+                                      Test Artist
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="truncate px-2"
+                                  >
+                                    <div
+                                      class="flex items-center justify-between gap-2"
+                                    >
+                                      <button
+                                        class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
+                                      >
+                                        <div
+                                          class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
+                                        >
+                                          Smells Like Cheap Spirit
+                                        </div>
+                                        <div
+                                          class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
+                                        >
+                                          Test Artist
+                                        </div>
+                                      </button>
+                                      <div
+                                        class="flex items-center gap-1"
+                                      >
+                                        <button
+                                          aria-label="Add to queue"
+                                          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center opacity-0 transition-none group-hover:opacity-100"
+                                          data-headlessui-state=""
+                                          data-testid="add-to-queue-button"
+                                          type="button"
+                                        >
+                                          <svg
+                                            aria-hidden="true"
+                                            class="lucide lucide-plus"
+                                            fill="none"
+                                            height="16"
+                                            stroke="currentColor"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            viewBox="0 0 24 24"
+                                            width="16"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                          >
+                                            <path
+                                              d="M5 12h14"
+                                            />
+                                            <path
+                                              d="M12 5v14"
+                                            />
+                                          </svg>
+                                        </button>
+                                        <button
+                                          aria-expanded="false"
+                                          aria-haspopup="menu"
+                                          aria-label="Track options"
+                                          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center transition-none group-hover:opacity-100 max-md:opacity-100 md:opacity-0"
+                                          data-headlessui-state=""
+                                          data-state="closed"
+                                          data-testid="track-context-menu-button"
+                                          id="radix-:rh:"
+                                          type="button"
+                                        >
+                                          <svg
+                                            aria-hidden="true"
+                                            class="lucide lucide-ellipsis-vertical"
+                                            fill="none"
+                                            height="16"
+                                            stroke="currentColor"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            viewBox="0 0 24 24"
+                                            width="16"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                          >
+                                            <circle
+                                              cx="12"
+                                              cy="12"
+                                              r="1"
+                                            />
+                                            <circle
+                                              cx="12"
+                                              cy="5"
+                                              r="1"
+                                            />
+                                            <circle
+                                              cx="12"
+                                              cy="19"
+                                              r="1"
+                                            />
+                                          </svg>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </td>
                                 </tr>
                               </tbody>
                             </table>
@@ -1914,7 +2063,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
               data-headlessui-state=""
               data-testid="search-box"
               enterkeyhint="search"
-              id="input-:r6j:"
+              id="input-:r93:"
               placeholder="Search"
               type="text"
               value="test artist"
@@ -1998,9 +2147,9 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
           <button
             aria-checked="false"
             aria-label="Toggle theme"
-            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end"
+            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
             data-headlessui-state=""
-            id="headlessui-switch-:r6l:"
+            id="headlessui-switch-:r95:"
             role="switch"
             tabindex="0"
             type="button"
@@ -3045,12 +3194,161 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                               </thead>
                               <tbody>
                                 <tr
-                                  class="border-none"
+                                  aria-describedby=""
+                                  aria-disabled="true"
+                                  aria-roledescription="sortable"
+                                  class="border-border bg-muted group border-b-(length:--border-width) select-none"
+                                  data-testid="track-row"
+                                  role="button"
                                   style="height: 42px;"
+                                  tabindex="0"
                                 >
                                   <td
-                                    colspan="4"
-                                  />
+                                    class="w-10 text-center"
+                                  >
+                                    <button
+                                      aria-label="Add to favorites"
+                                      class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center"
+                                      data-headlessui-state=""
+                                      type="button"
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        class="lucide lucide-heart transition-opacity opacity-60 hover:opacity-100"
+                                        fill="none"
+                                        height="16"
+                                        stroke="currentColor"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        viewBox="0 0 24 24"
+                                        width="16"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
+                                        />
+                                      </svg>
+                                    </button>
+                                  </td>
+                                  <td
+                                    class="w-10 text-center md:w-12"
+                                  >
+                                    <div
+                                      class="flex w-full justify-center py-1"
+                                    >
+                                      <img
+                                        class="size-10 min-w-10 rounded-sm object-cover md:size-11 md:min-w-11"
+                                        decoding="async"
+                                        loading="lazy"
+                                        src="https://img/track.jpg"
+                                      />
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="cursor-default truncate px-2"
+                                  >
+                                    <div
+                                      class="truncate"
+                                    >
+                                      Deadmau5
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="truncate px-2"
+                                  >
+                                    <div
+                                      class="flex items-center justify-between gap-2"
+                                    >
+                                      <button
+                                        class="min-w-0 flex-1 cursor-pointer truncate py-1.5 text-left hover:underline md:py-2"
+                                      >
+                                        <div
+                                          class="truncate text-[13px] leading-tight font-semibold md:text-sm md:font-normal"
+                                        >
+                                          Strobe
+                                        </div>
+                                        <div
+                                          class="text-muted-foreground/75 truncate text-[11px] leading-tight md:hidden"
+                                        >
+                                          Deadmau5
+                                        </div>
+                                      </button>
+                                      <div
+                                        class="flex items-center gap-1"
+                                      >
+                                        <button
+                                          aria-label="Add to queue"
+                                          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center opacity-0 transition-none group-hover:opacity-100"
+                                          data-headlessui-state=""
+                                          data-testid="add-to-queue-button"
+                                          type="button"
+                                        >
+                                          <svg
+                                            aria-hidden="true"
+                                            class="lucide lucide-plus"
+                                            fill="none"
+                                            height="16"
+                                            stroke="currentColor"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            viewBox="0 0 24 24"
+                                            width="16"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                          >
+                                            <path
+                                              d="M5 12h14"
+                                            />
+                                            <path
+                                              d="M12 5v14"
+                                            />
+                                          </svg>
+                                        </button>
+                                        <button
+                                          aria-expanded="false"
+                                          aria-haspopup="menu"
+                                          aria-label="Track options"
+                                          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center transition-none group-hover:opacity-100 max-md:opacity-100 md:opacity-0"
+                                          data-headlessui-state=""
+                                          data-state="closed"
+                                          data-testid="track-context-menu-button"
+                                          id="radix-:r9g:"
+                                          type="button"
+                                        >
+                                          <svg
+                                            aria-hidden="true"
+                                            class="lucide lucide-ellipsis-vertical"
+                                            fill="none"
+                                            height="16"
+                                            stroke="currentColor"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            stroke-width="2"
+                                            viewBox="0 0 24 24"
+                                            width="16"
+                                            xmlns="http://www.w3.org/2000/svg"
+                                          >
+                                            <circle
+                                              cx="12"
+                                              cy="12"
+                                              r="1"
+                                            />
+                                            <circle
+                                              cx="12"
+                                              cy="5"
+                                              r="1"
+                                            />
+                                            <circle
+                                              cx="12"
+                                              cy="19"
+                                              r="1"
+                                            />
+                                          </svg>
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </td>
                                 </tr>
                               </tbody>
                             </table>

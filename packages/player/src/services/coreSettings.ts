@@ -85,6 +85,20 @@ export const CORE_SETTINGS: SettingDefinition[] = [
     widget: { type: 'toggle' },
   },
   {
+    id: 'theme.mode',
+    title: 'preferences.appearance.themeMode.title',
+    description: 'preferences.appearance.themeMode.description',
+    category: 'appearance',
+    kind: 'enum',
+    options: [
+      { value: 'system', label: 'System' },
+      { value: 'light', label: 'Light' },
+      { value: 'dark', label: 'Dark' },
+    ],
+    default: 'system',
+    widget: { type: 'select' },
+  },
+  {
     id: 'playback.volume',
     title: 'preferences.playback.volume.title',
     description: 'preferences.playback.volume.description',

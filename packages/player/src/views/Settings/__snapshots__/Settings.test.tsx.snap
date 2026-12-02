@@ -766,6 +766,62 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     Choose the visual style for the custom title bar controls.
                                   </p>
                                 </div>
+                                <div
+                                  class="relative flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="select-:rj:"
+                                    id="select-:rj:-label"
+                                  >
+                                    Theme mode
+                                  </label>
+                                  <button
+                                    aria-expanded="false"
+                                    aria-haspopup="listbox"
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
+                                    data-headlessui-state=""
+                                    id="select-:rj:"
+                                    type="button"
+                                  >
+                                    <span
+                                      class="flex min-w-0 items-center gap-2"
+                                    >
+                                      <span
+                                        class="truncate"
+                                      >
+                                        System
+                                      </span>
+                                    </span>
+                                    <span
+                                      class="flex items-center"
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        class="lucide lucide-chevron-down text-foreground transition-transform"
+                                        fill="none"
+                                        height="16"
+                                        stroke="currentColor"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        viewBox="0 0 24 24"
+                                        width="16"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="m6 9 6 6 6-6"
+                                        />
+                                      </svg>
+                                    </span>
+                                  </button>
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="select-:rj:-description"
+                                  >
+                                    Follow the system dark or light setting, or pick a fixed theme.
+                                  </p>
+                                </div>
                               </div>
                             </div>
                           </section>
@@ -795,8 +851,8 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="select-:rj:"
-                                    id="select-:rj:-label"
+                                    for="select-:rq:"
+                                    id="select-:rq:-label"
                                   >
                                     Language
                                   </label>
@@ -805,7 +861,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     aria-haspopup="listbox"
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
                                     data-headlessui-state=""
-                                    id="select-:rj:"
+                                    id="select-:rq:"
                                     type="button"
                                   >
                                     <span
@@ -841,7 +897,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                   </button>
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="select-:rj:-description"
+                                    id="select-:rq:-description"
                                   >
                                     Select your preferred language
                                   </p>
@@ -882,7 +938,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:rq:"
+                                      id="headlessui-switch-:r11:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -938,7 +994,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Sonarium Jam"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rr:"
+                                      id="headlessui-switch-:r12:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1078,7 +1134,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Enable MPD Server"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rs:"
+                                      id="headlessui-switch-:r13:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1166,7 +1222,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Discord Rich Presence"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:rt:"
+                                      id="headlessui-switch-:r14:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1222,8 +1278,8 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     >
                                       <label
                                         class="text-foreground font-semibold"
-                                        for=":ru:"
-                                        id=":ru:-label"
+                                        for=":r15:"
+                                        id=":r15:-label"
                                       >
                                         Discovery variety
                                       </label>
@@ -1258,13 +1314,13 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                         </div>
                                       </div>
                                       <input
-                                        aria-labelledby=":ru:-label"
+                                        aria-labelledby=":r15:-label"
                                         aria-valuemax="1"
                                         aria-valuemin="0"
                                         aria-valuenow="0.5"
                                         aria-valuetext="0.5"
                                         class="absolute inset-0 z-[1] h-6 w-full appearance-none opacity-0 cursor-pointer"
-                                        id=":ru:"
+                                        id=":r15:"
                                         max="1"
                                         min="0"
                                         step="0.05"
@@ -1289,22 +1345,22 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="input-:rv:"
-                                    id="input-:rv:-label"
+                                    for="input-:r16:"
+                                    id="input-:r16:-label"
                                   >
                                     Skip duration
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
                                     data-headlessui-state=""
-                                    id="input-:rv:"
+                                    id="input-:r16:"
                                     inputmode="numeric"
                                     type="number"
                                     value="5"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="input-:rv:-description"
+                                    id="input-:r16:-description"
                                   >
                                     Number of seconds to skip forward/backward
                                   </p>
@@ -1314,22 +1370,22 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="input-:r11:"
-                                    id="input-:r11:-label"
+                                    for="input-:r18:"
+                                    id="input-:r18:-label"
                                   >
                                     Crossfade
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
                                     data-headlessui-state=""
-                                    id="input-:r11:"
+                                    id="input-:r18:"
                                     inputmode="numeric"
                                     type="number"
                                     value="0"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="input-:r11:-description"
+                                    id="input-:r18:-description"
                                   >
                                     Crossfade duration between tracks in milliseconds
                                   </p>
@@ -1339,22 +1395,22 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="input-:r13:"
-                                    id="input-:r13:-label"
+                                    for="input-:r1a:"
+                                    id="input-:r1a:-label"
                                   >
                                     Stream expiry time
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
                                     data-headlessui-state=""
-                                    id="input-:r13:"
+                                    id="input-:r1a:"
                                     inputmode="numeric"
                                     type="number"
                                     value="3600000"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="input-:r13:-description"
+                                    id="input-:r1a:-description"
                                   >
                                     How long before a resolved stream URL is considered expired and needs re-resolution
                                   </p>
@@ -1364,22 +1420,22 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                 >
                                   <label
                                     class="text-foreground text-sm font-semibold"
-                                    for="input-:r15:"
-                                    id="input-:r15:-label"
+                                    for="input-:r1c:"
+                                    id="input-:r1c:-label"
                                   >
                                     Stream resolution retries
                                   </label>
                                   <input
                                     class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
                                     data-headlessui-state=""
-                                    id="input-:r15:"
+                                    id="input-:r1c:"
                                     inputmode="numeric"
                                     type="number"
                                     value="3"
                                   />
                                   <p
                                     class="text-foreground/60 text-sm select-none"
-                                    id="input-:r15:-description"
+                                    id="input-:r1c:-description"
                                   >
                                     Number of times to retry resolving a stream URL before moving to the next candidate
                                   </p>
@@ -1396,7 +1452,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r17:"
+                                      id="headlessui-switch-:r1e:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1429,7 +1485,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r18:"
+                                      id="headlessui-switch-:r1f:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1461,7 +1517,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Auto-download played songs"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r19:"
+                                      id="headlessui-switch-:r1g:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1493,7 +1549,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Export downloads to Downloads folder"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r1a:"
+                                      id="headlessui-switch-:r1h:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1550,7 +1606,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1b:"
+                                      id="headlessui-switch-:r1i:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1607,7 +1663,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r1c:"
+                                      id="headlessui-switch-:r1j:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1639,7 +1695,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Auto-install updates"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r1d:"
+                                      id="headlessui-switch-:r1k:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"

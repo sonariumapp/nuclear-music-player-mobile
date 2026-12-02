@@ -13,6 +13,7 @@ import { useSoundStore } from '../../stores/soundStore';
 import { errorMessage } from '../../utils/errorMessage';
 import { Logger } from '../logger';
 import { playbackSettings } from '../playbackSettings';
+import { getEffectiveDark } from '../themePreference';
 
 const JAM_ENABLED_SETTING = 'core.integrations.jam.enabled';
 const JAM_REMOTE_URL_SETTING = 'core.integrations.jam.remoteUrl';
@@ -53,7 +54,7 @@ const getSettingsSnapshot = () => {
     repeat: playbackSettings.repeatMode,
     discovery: (getValue('core.playback.discovery') as boolean) ?? false,
     language: (getValue('core.general.language') as string) ?? 'en_US',
-    dark: (getValue('core.theme.dark') as boolean) ?? false,
+    dark: getEffectiveDark(),
     themeId: (getValue('core.theme.active.id') as string) ?? DEFAULT_THEME_ID,
     lyricsTextSize: (getValue('core.lyrics.textSize') as number) ?? 1,
   };

@@ -409,6 +409,10 @@
       "titleBarStyle": {
         "title": "标题栏样式",
         "description": "选择自定义标题栏控件的视觉样式。"
+      },
+      "themeMode": {
+        "title": "主题模式",
+        "description": "跟随系统的深色/浅色设置，或选择固定主题。"
       }
     },
     "lyrics": {

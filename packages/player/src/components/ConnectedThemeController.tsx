@@ -2,16 +2,16 @@ import { FC } from 'react';
 
 import { ThemeController } from '@nuclearplayer/ui';
 
-import { useCoreSetting } from '../hooks/useCoreSetting';
+import { useEffectiveDarkMode } from '../hooks/useEffectiveDarkMode';
 
 export const ConnectedThemeController: FC = () => {
-  const [isDark, setIsDark] = useCoreSetting<boolean>('theme.dark');
+  const { effectiveIsDark, setExplicitMode } = useEffectiveDarkMode();
 
   return (
     <ThemeController
-      isDark={isDark ?? false}
-      onThemeChange={setIsDark}
-      className="justify-self-end"
+      isDark={effectiveIsDark}
+      onThemeChange={setExplicitMode}
+      className="justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
     />
   );
 };

@@ -139,8 +139,18 @@ export const MobileAndroidShell: FC = () => {
   const updateProgress = useUpdaterStore((s) => s.downloadProgress);
   const downloadUpdate = useUpdaterStore((s) => s.downloadUpdate);
 
-  const [offlineDrawerOpen, setOfflineDrawerOpen] = useState(false);
-  const [streamPickerOpen, setStreamPickerOpen] = useState(false);
+  const offlineDrawerOpen = useMobileEnhancementsStore(
+    (s) => s.offlineDrawerOpen,
+  );
+  const setOfflineDrawerOpen = useMobileEnhancementsStore(
+    (s) => s.setOfflineDrawerOpen,
+  );
+  const streamPickerOpen = useMobileEnhancementsStore(
+    (s) => s.mobileStreamPickerOpen,
+  );
+  const setStreamPickerOpen = useMobileEnhancementsStore(
+    (s) => s.setMobileStreamPickerOpen,
+  );
   const [searchingAllStreams, setSearchingAllStreams] = useState(false);
   const [heartBurstKey, setHeartBurstKey] = useState(0);
   const [scrubTime, setScrubTime] = useState<number | null>(null);
@@ -202,11 +212,35 @@ export const MobileAndroidShell: FC = () => {
   }, []);
 
   useEffect(() => {
+    // Android WebView applies the OS font scale (e.g. 1.3x) as text zoom,
+    // which shows up in computed font sizes. Probe with a fixed 100px font
+    // so the device scale below can compensate instead of compounding.
+    const readSystemFontScale = (): number => {
+      if (typeof document === 'undefined' || typeof window === 'undefined') {
+        return 1;
+      }
+      try {
+        const probe = document.createElement('span');
+        probe.style.cssText =
+          'position:absolute;visibility:hidden;white-space:pre;font-size:100px;line-height:0;';
+        document.body.appendChild(probe);
+        const size = parseFloat(window.getComputedStyle(probe).fontSize) || 100;
+        probe.remove();
+        return size / 100;
+      } catch {
+        return 1;
+      }
+    };
     const applyDeviceScale = () => {
       const w = Math.min(window.innerWidth, window.innerHeight);
       const h = Math.max(window.innerWidth, window.innerHeight);
       // Base 390x844 phone = 16px. Scale gently for small phones and tablets.
-      const scale = Math.max(0.92, Math.min(1.18, w / 390));
+      const widthScale = Math.max(0.92, Math.min(1.18, w / 390));
+      // Cap the combined text growth (device scale x system font scale) at
+      // 1.3x so a large system font setting doesn't additionally inflate the
+      // layout and overflow the top bar.
+      const fontScale = Math.min(Math.max(1, readSystemFontScale()), 1.3);
+      const scale = Math.max(0.85, Math.min(widthScale, 1.3 / fontScale));
       document.documentElement.style.fontSize = `${(16 * scale).toFixed(2)}px`;
       document.documentElement.style.setProperty(
         '--app-device-scale',
@@ -504,7 +538,7 @@ export const MobileAndroidShell: FC = () => {
                 haptic('medium');
                 void downloadUpdate();
               }}
-              className="bg-primary text-primary-foreground flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-extrabold shadow transition active:scale-95 disabled:opacity-60"
+              className="bg-primary text-primary-foreground flex min-h-[44px] shrink-0 items-center gap-1 rounded-full px-3 text-[11px] font-extrabold shadow transition active:scale-95 disabled:opacity-60"
             >
               <Download size={12} />
               <span>
@@ -534,7 +568,7 @@ export const MobileAndroidShell: FC = () => {
                   haptic('light');
                   void sendRemoteControl('previous');
                 }}
-                className="flex size-8 items-center justify-center rounded-full bg-white/10 active:scale-95"
+                className="relative flex size-8 items-center justify-center rounded-full bg-white/10 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-95"
                 aria-label="PC Previous"
               >
                 <SkipBack size={14} />
@@ -544,7 +578,7 @@ export const MobileAndroidShell: FC = () => {
                   haptic('medium');
                   void sendRemoteControl('toggle');
                 }}
-                className="flex size-8 items-center justify-center rounded-full bg-emerald-500 text-black active:scale-95"
+                className="relative flex size-8 items-center justify-center rounded-full bg-emerald-500 text-black after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-95"
                 aria-label="PC Play/Pause"
               >
                 <Pause size={14} />
@@ -554,7 +588,7 @@ export const MobileAndroidShell: FC = () => {
                   haptic('light');
                   void sendRemoteControl('next');
                 }}
-                className="flex size-8 items-center justify-center rounded-full bg-white/10 active:scale-95"
+                className="relative flex size-8 items-center justify-center rounded-full bg-white/10 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-95"
                 aria-label="PC Next"
               >
                 <SkipForward size={14} />
@@ -564,7 +598,7 @@ export const MobileAndroidShell: FC = () => {
                   haptic('medium');
                   void pullHandoffFromPeer(false);
                 }}
-                className="rounded-full bg-white/10 px-2.5 py-1.5 text-[11px] font-semibold active:scale-95"
+                className="flex min-h-[44px] items-center rounded-full bg-white/10 px-3 text-[11px] font-semibold active:scale-95"
               >
                 Here
               </button>
@@ -698,7 +732,7 @@ export const MobileAndroidShell: FC = () => {
 
             <div className="flex shrink-0 items-center gap-1">
               <button
-                className="flex size-10 items-center justify-center rounded-full transition-transform active:scale-90"
+                className="relative flex size-10 items-center justify-center rounded-full transition-transform after:absolute after:-inset-1 after:rounded-full after:content-[''] active:scale-90"
                 onClick={(e) => {
                   e.stopPropagation();
                   haptic('medium');
@@ -714,7 +748,7 @@ export const MobileAndroidShell: FC = () => {
               </button>
 
               <button
-                className="flex size-10 items-center justify-center rounded-full opacity-80 transition-transform active:scale-90"
+                className="relative flex size-10 items-center justify-center rounded-full opacity-80 transition-transform after:absolute after:-inset-1 after:rounded-full after:content-[''] active:scale-90"
                 onClick={(e) => {
                   e.stopPropagation();
                   haptic('medium');
@@ -833,7 +867,7 @@ export const MobileAndroidShell: FC = () => {
               <span className="text-base font-extrabold">Downloads</span>
             </div>
             <button
-              className="rounded-md border px-2.5 py-1 text-xs font-bold active:scale-95"
+              className="flex min-h-[44px] items-center rounded-md border px-3 text-xs font-bold active:scale-95"
               onClick={() => {
                 haptic('light');
                 setOfflineDrawerOpen(false);
@@ -868,14 +902,14 @@ export const MobileAndroidShell: FC = () => {
 
             <div className="grid grid-cols-2 gap-2">
               <button
-                className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
+                className="border-border surface-card flex min-h-[44px] items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
                 onClick={() => localAudioInputRef.current?.click()}
               >
                 <Disc size={16} />
                 <span>Play local files</span>
               </button>
               <button
-                className="border-border surface-card flex items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
+                className="border-border surface-card flex min-h-[44px] items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold"
                 onClick={() =>
                   void downloadTracks(queueItems.map((i) => i.track))
                 }
@@ -897,7 +931,7 @@ export const MobileAndroidShell: FC = () => {
                       haptic('medium');
                       void clearAllDownloads();
                     }}
-                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-400 active:scale-95"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-md border border-rose-500/40 bg-rose-500/15 px-3 text-[11px] font-bold text-rose-400 active:scale-95"
                   >
                     <Trash2 size={12} /> Clear All
                   </button>
@@ -946,7 +980,7 @@ export const MobileAndroidShell: FC = () => {
                           </div>
                         </button>
                         <button
-                          className="p-1.5 opacity-70 hover:opacity-100"
+                          className="relative p-1.5 opacity-70 after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:opacity-100"
                           onClick={() => void removeDownload(synthTrack)}
                           aria-label="Remove download"
                         >
@@ -1000,7 +1034,7 @@ export const MobileAndroidShell: FC = () => {
 
           <div className="mx-auto flex w-full max-w-[560px] items-center justify-between px-4 pb-3">
             <button
-              className="flex size-10 items-center justify-center rounded-full text-current/80 transition active:scale-90 active:bg-white/10"
+              className="relative flex size-10 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
               onClick={() => {
                 haptic('light');
                 setNowPlayingOpen(false);
@@ -1020,7 +1054,7 @@ export const MobileAndroidShell: FC = () => {
               ).map(([tabKey, label]) => (
                 <button
                   key={tabKey}
-                  className={`rounded-full px-2.5 py-1.5 text-[11px] transition min-[380px]:px-3 min-[380px]:text-[12px] ${
+                  className={`flex min-h-[44px] items-center rounded-full px-2.5 py-1.5 text-[11px] transition min-[380px]:px-3 min-[380px]:text-[12px] ${
                     nowPlayingTab === tabKey
                       ? 'bg-white/15 text-current shadow-sm'
                       : 'text-current/65'
@@ -1041,7 +1075,7 @@ export const MobileAndroidShell: FC = () => {
             </div>
 
             <button
-              className={`flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-medium transition active:scale-90 ${
+              className={`relative flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-2 text-[12px] font-medium transition after:absolute after:-inset-1 after:rounded-full after:content-[''] active:scale-90 ${
                 sleepRemainingMin
                   ? 'bg-primary/90 text-primary-foreground'
                   : 'text-current/80 active:bg-white/10'
@@ -1127,7 +1161,7 @@ export const MobileAndroidShell: FC = () => {
                         haptic('light');
                         setStreamPickerOpen(true);
                       }}
-                      className="rounded-full bg-white/10 px-3 py-1 text-current/90 transition active:scale-95"
+                      className="flex min-h-[44px] items-center rounded-full bg-white/10 px-3 text-current/90 transition active:scale-95"
                     >
                       Source:{' '}
                       {isTrackDownloaded &&
@@ -1153,7 +1187,7 @@ export const MobileAndroidShell: FC = () => {
                           void streamVerification.onVerify();
                         }
                       }}
-                      className={`rounded-full px-3 py-1 transition active:scale-95 disabled:opacity-50 ${
+                      className={`flex min-h-[44px] items-center rounded-full px-3 transition active:scale-95 disabled:opacity-50 ${
                         streamVerification.status === 'verifiedByUser' ||
                         streamVerification.status === 'verified'
                           ? 'bg-emerald-500/20 text-emerald-200'
@@ -1441,7 +1475,7 @@ export const MobileAndroidShell: FC = () => {
                           useSoundStore.getState().seekTo(line.timeSec);
                           playbackManager.play();
                         }}
-                        className={`block w-full px-2 text-left transition-all duration-300 ${
+                        className={`flex min-h-[44px] w-full items-center px-2 text-left transition-all duration-300 ${
                           isActive
                             ? 'text-[1.65rem] leading-snug font-extrabold text-current opacity-100'
                             : isPast
@@ -1493,7 +1527,7 @@ export const MobileAndroidShell: FC = () => {
             <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col overflow-hidden px-[clamp(16px,5vw,24px)] py-2">
               <div className="mb-2 flex items-center justify-between gap-1.5">
                 <button
-                  className="flex items-center gap-1 rounded-lg bg-black/25 px-2.5 py-1.5 text-xs font-bold active:scale-95"
+                  className="flex min-h-[44px] items-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
                   onClick={() => {
                     haptic('light');
                     shuffleRemainingQueue();
@@ -1502,7 +1536,7 @@ export const MobileAndroidShell: FC = () => {
                   <Shuffle size={13} /> Shuffle
                 </button>
                 <button
-                  className="flex items-center gap-1 rounded-lg bg-black/25 px-2.5 py-1.5 text-xs font-bold active:scale-95"
+                  className="flex min-h-[44px] items-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
                   onClick={() =>
                     void downloadTracks(queueItems.map((i) => i.track))
                   }
@@ -1510,8 +1544,9 @@ export const MobileAndroidShell: FC = () => {
                   <Download size={13} /> Save ({queueItems.length})
                 </button>
                 <button
-                  className="flex items-center gap-1 rounded-lg bg-black/25 px-2.5 py-1.5 text-xs font-bold active:scale-95"
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
                   onClick={clearQueue}
+                  aria-label="Clear queue"
                 >
                   <Trash2 size={13} />
                 </button>
@@ -1601,7 +1636,7 @@ export const MobileAndroidShell: FC = () => {
               </div>
               <button
                 onClick={() => setStreamPickerOpen(false)}
-                className="rounded-md border px-2.5 py-1 text-xs font-bold active:scale-95"
+                className="flex min-h-[44px] items-center rounded-md border px-3 text-xs font-bold active:scale-95"
               >
                 Close
               </button>

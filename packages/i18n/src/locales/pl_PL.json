@@ -415,6 +415,10 @@
       "titleBarStyle": {
         "title": "Styl paska tytułu",
         "description": "Wybierz wygląd elementów własnego paska tytułu."
+      },
+      "themeMode": {
+        "title": "Tryb motywu",
+        "description": "Wybierz, czy aplikacja ma używać systemowego trybu ciemnego/jasnego, czy stałego motywu."
       }
     },
     "lyrics": {

@@ -11,7 +11,7 @@ import {
   Select,
 } from '@nuclearplayer/ui';
 
-import { useCoreSetting } from '../../../hooks/useCoreSetting';
+import { useEffectiveDarkMode } from '../../../hooks/useEffectiveDarkMode';
 import { useDailyListeningTime } from '../hooks/queries/useDailyListeningTime';
 import { useFirstPlayAt } from '../hooks/queries/useFirstPlayAt';
 import { useHistoryStats } from '../hooks/useHistoryStats';
@@ -36,9 +36,8 @@ const HistoryStatsBody: FC<HistoryStatsBodyProps> = ({ firstPlayAt }) => {
     hasListening,
   } = useHistoryStats(firstPlayAt);
   const { data: dailyDays } = useDailyListeningTime();
-  const [isDark] = useCoreSetting<boolean>('theme.dark');
+  const { effectiveIsDark: isDark } = useEffectiveDarkMode();
   const colorScheme = isDark ? 'dark' : 'light';
-
   const rangeDates = Interval.fromDateTimes(
     DateTime.fromMillis(range.from),
     DateTime.fromMillis(range.to),

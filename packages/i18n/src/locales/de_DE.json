@@ -409,6 +409,10 @@
       "titleBarStyle": {
         "title": "Stil der Titelleiste",
         "description": "Wähle den visuellen Stil für die Bedienelemente der eigenen Titelleiste."
+      },
+      "themeMode": {
+        "title": "Design-Modus",
+        "description": "Der Systemeinstellung für Dunkel/Hell folgen oder ein festes Design wählen."
       }
     },
     "lyrics": {
