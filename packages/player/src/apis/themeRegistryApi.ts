@@ -7,7 +7,11 @@ import { ApiClient } from './ApiClient';
 
 class ThemeRegistryApi extends ApiClient {
   constructor() {
-    super('https://cdn.jsdelivr.net/gh/sonariumapp/theme-registry@master');
+    // jsDelivr caches the master branch for ~12h at the edge, which delays
+    // theme updates; raw.githubusercontent revalidates in ~5 minutes.
+    super(
+      'https://raw.githubusercontent.com/sonariumapp/theme-registry/master',
+    );
   }
 
   async getThemes() {
