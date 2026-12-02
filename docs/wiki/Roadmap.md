@@ -18,27 +18,20 @@ from nuclear and skip desktop only stuff. see
 
 ## two distributions
 
-the current single release apk will split into two:
+the split exists today in the build flavors:
 
 - foss build. no self-update flow at all. updates happen through your
-  app source, f-droid ideally, or manual apk installs. this is what we
-  ship today in spirit
-- github build. same app plus a verified self-updater: it checks the
-  releases api, downloads the apk, verifies its sha256 against the
-  release metadata, then hands the install to the system package
-  installer. no silent installs, android shows you the dialog
-
-what exists today is between those: the app checks the releases api
-for a newer version and opens the release page in your browser. no
-in-app install yet.
+  app source, f-droid ideally, or manual apk installs
+- github build. the release apk. same app plus the hardened
+  self-updater described in [[security-model]]. no silent installs,
+  android shows you the dialog
 
 ## beta releases
 
-once the distribution split exists we want a beta channel: builds
-published from the main branch more often than the stable releases,
-labelled as beta, with the same signing key so a beta can be upgraded
-in place to stable. this lets non-builders test fixes without
-compiling.
+the beta channel exists now. beta builds are tagged from master,
+signed with the same release key as the future stable releases, so an
+installed beta upgrades in place to stable. beta.1 was the exception:
+it was signed with a debug key, so it has to be uninstalled once.
 
 ## jam hardening
 

@@ -41,22 +41,38 @@ automatically. they install fine and behave the same.
 
 ## signing release builds
 
-`tauri android build --apk` with a release profile produces unsigned
-apks. sign them with the wrapper script `generate-release` in the repo
-root. it runs apksigner over every unsigned apk in a directory:
+release apks are signed by gradle when the release signing environment
+is present. the keystore and credentials are never committed. set:
 
 ```bash
-export KEYSTORE=/path/to/your.keystore
-export KEY_ALIAS=nuclear
-./generate-release <apk-output-dir>
+export SONARIUM_KEYSTORE_PATH=/absolute/path/to/sonarium-release.keystore
+export SONARIUM_KEYSTORE_PASSWORD=...
+export SONARIUM_KEY_ALIAS=sonarium
+export SONARIUM_KEY_PASSWORD=...
+corepack pnpm --filter @nuclearplayer/player tauri android build --apk
 ```
 
-it looks for apksigner under `$ANDROID_HOME/build-tools/36.0.0` or
-searches for it, override with `APKSIGNER` if needed. the keystore
-passphrase is read from stdin, never from argv.
+if the keystore file or any variable is missing, the release build is
+left unsigned instead of failing, so local and debug builds keep
+working. verify a signed apk with:
+
+```bash
+"$ANDROID_HOME/build-tools/<version>/apksigner" verify --print-certs <apk>
+```
+
+for older unsigned artifacts, `generate-release` can still sign them
+post-build. it reads the passphrase from stdin, never from argv.
 
 keep your release keystore private and backed up. the debug keystore is
 for development only, never ship a debug signed apk as a release.
+
+## android version code
+
+tauri derives `versionCode` from the semver version but ignores
+prerelease suffixes, so `1.0.0-beta.1` and `1.0.0-beta.2` both got
+`1000000`. `bundle.android.versionCode` in `tauri.conf.json` overrides
+it. bump that value for every release and keep it above the last shipped
+code; the gradle build fails if it is `1000000` or lower.
 
 ## notes
 

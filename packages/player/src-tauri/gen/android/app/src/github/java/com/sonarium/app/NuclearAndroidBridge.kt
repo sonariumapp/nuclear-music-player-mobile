@@ -3,6 +3,9 @@ package com.sonarium.app
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.content.pm.Signature
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -66,7 +69,7 @@ class NuclearAndroidBridge(
     onShakeConfig(enabled, sensitivity)
   }
 
-  /** Decodes a PNG data URL, saves to cache + Pictures/Sonarium, and opens Android Share Sheet. */
+  /** Decodes a PNG data URL, saves to cache + Pictures/Nuclear, and opens Android Share Sheet. */
   @JavascriptInterface
   fun shareImageBase64(dataUrl: String, fileName: String, caption: String): String {
     return try {
@@ -82,7 +85,7 @@ class NuclearAndroidBridge(
       val shareFile = File(cacheDir, safeName)
       shareFile.writeBytes(bytes)
 
-      // Also save a copy to Pictures/Sonarium so user can find it in Gallery
+      // Also save a copy to Pictures/Nuclear so user can find it in Gallery
       try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
           val values = ContentValues().apply {
@@ -431,9 +434,11 @@ class NuclearAndroidBridge(
           activeConn.disconnect()
         }
 
+        verifySignerMatch(finalFile)
         installApk(finalFile)
       } catch (e: Throwable) {
         partFile.delete()
+        finalFile.delete()
         Log.e(TAG, "APK update failed", e)
       }
     }.start()
@@ -469,6 +474,52 @@ class NuclearAndroidBridge(
     } catch (e: Throwable) {
       Log.e(TAG, "Failed to launch APK installer", e)
     }
+  }
+
+  /** Provenance: whoever controls the release controls both the APK and its
+    *  digest, so a digest match proves nothing about the publisher. Refuse an
+    *  update signed by a different identity than the running app. */
+  @Suppress("DEPRECATION")
+  private fun verifySignerMatch(apkFile: File) {
+    val pm = context.packageManager
+    // GET_SIGNATURES stays alongside the modern flag on P+: some API 28-29
+    // and OEM builds only populate signer info when the legacy flag is set.
+    val flags =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
+      } else {
+        PackageManager.GET_SIGNATURES
+      }
+    val archiveInfo = pm.getPackageArchiveInfo(apkFile.absolutePath, flags)
+      ?: throw SecurityException("Downloaded APK cannot be parsed as a package")
+    val installedSigners = signerFingerprints(pm.getPackageInfo(context.packageName, flags))
+    val archiveSigners = signerFingerprints(archiveInfo)
+    if (installedSigners.isEmpty() || archiveSigners.isEmpty()) {
+      throw SecurityException("Signer info unavailable for update check")
+    }
+    if (installedSigners != archiveSigners) {
+      throw SecurityException("Update APK signer does not match the installed app")
+    }
+  }
+
+  /** SHA-256 fingerprints (lowercase hex, no separators) of a package's signers,
+    *  or an empty set when signer info is unavailable. */
+  @Suppress("DEPRECATION")
+  private fun signerFingerprints(info: PackageInfo): Set<String> {
+    val fromSigningInfo =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        info.signingInfo?.apkContentsSigners
+      } else {
+        null
+      }
+    // Gating builds leave signingInfo null but fill the legacy signatures
+    // array when GET_SIGNATURES is requested, so use it as the fallback.
+    val signatures = fromSigningInfo ?: info.signatures
+    if (signatures.isNullOrEmpty()) return emptySet()
+    val digest = MessageDigest.getInstance("SHA-256")
+    return signatures.map { signature ->
+      digest.digest(signature.toByteArray()).joinToString("") { "%02x".format(it) }
+    }.toSet()
   }
 
   private companion object {

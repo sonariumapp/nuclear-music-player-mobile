@@ -267,6 +267,11 @@ export const MobileAndroidShell: FC = () => {
     ? (pickArtwork(track.artwork, 'thumbnail', 512)?.url ??
       pickArtwork(track.album?.artwork, 'thumbnail', 512)?.url)
     : undefined;
+  const miniCoverUrl = track
+    ? (pickArtwork(track.artwork, 'thumbnail', 64)?.url ??
+      pickArtwork(track.album?.artwork, 'thumbnail', 64)?.url ??
+      coverUrl)
+    : undefined;
   const artistName =
     track?.artists?.map((a) => a.name).join(', ') || 'Unknown Artist';
   const dlKey = track ? getTrackDownloadKey(track) : '';
@@ -650,8 +655,13 @@ export const MobileAndroidShell: FC = () => {
             </div>
 
             <div className="bg-background/60 relative size-11 shrink-0 overflow-hidden rounded-[6px] shadow-sm">
-              {coverUrl ? (
-                <img src={coverUrl} alt="" className="size-full object-cover" />
+              {miniCoverUrl ? (
+                <img
+                  src={miniCoverUrl}
+                  alt=""
+                  decoding="async"
+                  className="size-full object-cover"
+                />
               ) : (
                 <div className="flex size-full items-center justify-center">
                   <Music2 size={18} className="opacity-60" />

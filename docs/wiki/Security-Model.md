@@ -7,12 +7,25 @@ honest list.
 
 - telemetry. there is none in nuclear-mobile and none here either. no
   analytics or crash reporting libraries in the deps at all
-- in app apk installs. the android build has no download and install
-  apk path. when an update shows up the app opens the release page in
-  your browser instead. you install it yourself
 - desktop servers. mpd and discord rich presence are compiled out of
   the android build. the library code is behind cfg gates and never
   initialized on android
+
+## self updater
+
+the foss flavor has no update flow at all: it opens the release page
+in your browser and you install the apk yourself. the github flavor,
+which is the release apk, self updates, hardened:
+
+- https only, and the manual redirect loop refuses any non-https hop
+- the apk sha256 is verified against the release metadata in constant
+  time before anything else happens
+- the apk magic bytes and a minimum size are sanity checked
+- the downloaded apk must be signed by the same certificate as the
+  installed app, so a different signing identity never reaches the
+  installer
+- install goes through the system package installer. no silent
+  installs, android shows you the dialog
 
 ## scoped writes
 

@@ -68,3 +68,32 @@ export const revokeQueueItemBlobUrls = (items: QueueItem[]): void => {
     }
   }
 };
+
+export const revokeRemovedQueueItemBlobUrls = (
+  removed: QueueItem[],
+  remaining: QueueItem[],
+): void => {
+  // Blob URLs can be shared between queue items (same track added twice);
+  // only revoke the ones that actually leave the queue.
+  const retainedUrls = new Set<string>();
+  for (const item of remaining) {
+    for (const url of collectTrackBlobUrls(item.track)) {
+      retainedUrls.add(url);
+    }
+  }
+
+  const revoked = new Set<string>();
+  for (const item of removed) {
+    for (const url of collectTrackBlobUrls(item.track)) {
+      if (retainedUrls.has(url) || revoked.has(url)) {
+        continue;
+      }
+      revoked.add(url);
+      try {
+        URL.revokeObjectURL(url);
+      } catch {
+        // Ignore invalid or already-revoked URLs
+      }
+    }
+  }
+};

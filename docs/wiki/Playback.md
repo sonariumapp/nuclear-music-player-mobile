@@ -30,19 +30,28 @@ expired candidates are re-resolved instead of replayed.
 
 ## recovery
 
-if playback dies with something like a 403 or a media element error,
-the queue item is re-resolved with fresh candidates. the stale
-candidate list is thrown away entirely so recovery does not keep
-hitting the same dead url.
+if playback dies with something like a 403, a media element error or a
+fatal hls error, the queue item is re-resolved with fresh candidates.
+the stale candidate list is thrown away entirely so recovery does not
+keep hitting the same dead url. hls streams that fail to decode get
+one in-place recovery attempt before the item is re-resolved.
 
-## native audio on android
+## loopback proxy
 
-audio does not play in the webview. the webview owns the ui and the
-queue and hands the resolved url to `NuclearMediaService` through the
-android bridge. that service runs Media3/ExoPlayer, so you get real
-android background playback, media session, notification controls and
-audio focus handled natively. the ui keeps the queue and state in sync
-with the service.
+downloaded tracks and some provider streams are served from a local
+http proxy on 127.0.0.1. release builds block cleartext http for every
+host except 127.0.0.1 and localhost, exactly for this. nothing else is
+allowed cleartext.
+
+## where audio actually runs
+
+audio plays in the webview. the ui renders one hidden html5 audio
+element and streams into it: hls sources through hls.js and media
+source extensions, proxied streams through the app's own fmp4 media
+source pipeline, local files directly. the android media service does
+not render audio. it owns the media session: notification, lock
+screen, widget, transport actions and the audio-becoming-noisy pause,
+mirrored from the webview state.
 
 ## yt-dlp
 

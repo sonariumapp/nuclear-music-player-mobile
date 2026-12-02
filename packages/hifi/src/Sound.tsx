@@ -65,7 +65,7 @@ export const Sound: React.FC<SoundProps> = ({
   useAudioSeek(audioRef, seek, seekVersion);
   useStartPosition(audioRef, src, handleStartPositionApplied);
   useAudioLoader(audioRef, src);
-  useHlsSource(audioRef, src);
+  useHlsSource(audioRef, src, { onError, onSourceInvalid });
   useMseSource(
     audioRef,
     src,

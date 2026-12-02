@@ -42,6 +42,7 @@ fn typescript_export_config() -> specta_typescript::Typescript {
 
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
+        commands::is_flatpak,
         commands::copy_dir_recursive,
         commands::extract_zip,
         commands::download_file,

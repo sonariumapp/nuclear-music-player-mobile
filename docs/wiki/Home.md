@@ -3,7 +3,9 @@
 sonarium is an android music player based on nuclear by nukeop,
 through ivan's nuclear-mobile fork. same idea, rebuilt for phones.
 
-- android first. tauri webview ui, media3/exoplayer native audio
+- android first. tauri webview ui, media3 media session for the
+  notification, lock screen and widget. audio itself runs in the
+  webview, see [[playback]]
 - local files, downloads, playlists, lyrics
 - plugins still work, nuclear marketplace included
 - nuclear related apis only. no random apis, no llm stuff

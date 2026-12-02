@@ -149,7 +149,7 @@ export const initAndroidMediaBridge = () => {
         snapshot.hasNext,
       );
     } catch {
-      // Native bridge unavailable (e.g. during reload) — try again next tick.
+      // Native bridge unavailable (e.g. during reload); try again next tick.
       last = undefined;
     }
   };

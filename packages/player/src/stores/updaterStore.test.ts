@@ -1,10 +1,18 @@
 import { check, Update } from '@tauri-apps/plugin-updater';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useUpdaterStore } from './updaterStore';
+import { checkGitHubReleaseFallback, useUpdaterStore } from './updaterStore';
 
 vi.mock('@tauri-apps/plugin-updater', () => ({
   check: vi.fn(),
+}));
+
+vi.mock('@tauri-apps/api/core', () => ({
+  invoke: vi.fn().mockResolvedValue({
+    os: 'android',
+    arch: 'arm64',
+    package_type: 'apk',
+  }),
 }));
 
 describe('useUpdaterStore', () => {
@@ -99,5 +107,96 @@ describe('useUpdaterStore', () => {
       const state = useUpdaterStore.getState();
       expect(state.error).toBe(null);
     });
+  });
+});
+
+describe('android apk self-update', () => {
+  const apkUrl =
+    'https://github.com/sonariumapp/sonarium/releases/download/v1.0.1/sonarium-1.0.1.apk';
+
+  const stubAndroidEnvironment = (asset: { digest?: string }) => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          tag_name: 'v1.0.1',
+          html_url: 'https://github.com/sonariumapp/sonarium/releases/latest',
+          published_at: '2026-11-20T00:00:00Z',
+          body: 'fixes and polish',
+          assets: [
+            {
+              name: 'sonarium-1.0.1.apk',
+              browser_download_url: apkUrl,
+              ...asset,
+            },
+          ],
+        }),
+      }),
+    );
+    vi.stubGlobal('navigator', {
+      userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8)',
+    });
+  };
+
+  const stubAndroidBridge = () => {
+    const downloadAndInstallApk = vi.fn();
+    const openExternalUrl = vi.fn();
+    window.NuclearAndroid = {
+      downloadAndInstallApk,
+      openExternalUrl,
+    } as unknown as Window['NuclearAndroid'];
+    return { downloadAndInstallApk, openExternalUrl };
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete window.NuclearAndroid;
+    useUpdaterStore.setState({
+      isUpdateAvailable: false,
+      updateInfo: null,
+      isDownloading: false,
+      isInstalling: false,
+      isReadyToRestart: false,
+      downloadProgress: 0,
+      error: null,
+    });
+  });
+
+  it('passes apk url and bare sha256 to the android bridge', async () => {
+    const sha256 =
+      '3a7f1c5e9b2d4f6a8c0e2b4d6f8a1c3e5b7d9f1a3c5e7b9d1f3a5c7e9b1d3f5a';
+    stubAndroidEnvironment({ digest: `sha256:${sha256}` });
+
+    const update = await checkGitHubReleaseFallback();
+    if (!update) {
+      throw new Error('expected a synthetic update for v1.0.1');
+    }
+
+    const { downloadAndInstallApk } = stubAndroidBridge();
+    useUpdaterStore.setState({ updateInfo: update });
+
+    await useUpdaterStore.getState().downloadUpdate();
+
+    expect(downloadAndInstallApk).toHaveBeenCalledTimes(1);
+    expect(downloadAndInstallApk).toHaveBeenCalledWith(apkUrl, sha256);
+  });
+
+  it('skips the android bridge when the asset has no digest', async () => {
+    stubAndroidEnvironment({});
+
+    const update = await checkGitHubReleaseFallback();
+    if (!update) {
+      throw new Error('expected a synthetic update for v1.0.1');
+    }
+
+    const { downloadAndInstallApk, openExternalUrl } = stubAndroidBridge();
+    useUpdaterStore.setState({ updateInfo: update });
+
+    await useUpdaterStore.getState().downloadUpdate();
+
+    expect(downloadAndInstallApk).not.toHaveBeenCalled();
+    expect(openExternalUrl).toHaveBeenCalledWith(apkUrl);
+    expect(useUpdaterStore.getState().error).toBe(null);
   });
 });

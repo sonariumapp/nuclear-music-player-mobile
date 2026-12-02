@@ -2,28 +2,77 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.3] - 2026-12-02
+
+third beta build, with proper release signing.
+
+- release apks are signed with a dedicated release keystore instead of
+  the android debug key, and ci verifies the signature with apksigner
+  before uploading
+- android version code is now 1000003, above the 1000000 used by beta.1
+  and beta.2
+- release credentials come from environment variables; builds without
+  them stay unsigned so local work is unaffected
+- hls streams that fail to load or decode no longer freeze the player
+  silently: unreachable streams go through stream recovery, decode
+  failures get one in-place recovery attempt, and anything left surfaces
+  as a playback error
+- release builds no longer block the local stream proxy: cleartext http
+  is allowed only for 127.0.0.1 and localhost, which proxied sources such
+  as youtube need to start
+- in-app updates on android work now: the release asset digest reaches
+  the native installer (it never did before, so every attempt failed),
+  and the downloaded apk must be signed by the same certificate as the
+  installed app before it is offered to the installer. assets without
+  a published digest fall back to opening the browser
+- the plugin marketplace fetches the registry from raw github, so
+  registry changes land within minutes instead of waiting out a
+  half-day cdn cache
+- unused access_wifi_state permission removed from the manifest
+
+note: beta.1 was signed with the android debug key, so it cannot be
+upgraded in place by this build. uninstall it first, then install
+beta.3. beta.2 was unsigned. future releases signed with the same
+release key can upgrade normally.
+
+## [1.0.0-beta.2] - 2026-12-02
+
+second fixed beta build: the post-beta.1 fixes, rebuilt into one binary.
+
+this release introduces:
+
+- desktop-only plugins are hidden on android; the registry now carries
+  a platforms flag
+- marketplace points at the sonarium-plugins registry
+- theme registry points at sonariumapp/theme-registry
+- android conventions pass: system theme mode, touch targets, back
+  order, font scale clamp
+- retry button on the artist bio header; artist test repointed to the
+  sound store
+
+bug fixes:
+
+- sonarium labels restored in the android manifest and strings after a
+  rebase dropped them
+- launcher icons regenerated after a rebase dropped them
+- local stream url matching is exact, not substring; closes the github
+  codeql alert js/incomplete-url-substring-sanitization
+- prettier import order in the playlists test (ci lint)
+
+known issues:
+
+- youtube resolution can fail and recover mid-track
+- some desktop-era tests still need care; beta is about the device
+  experience
+
+thanks:
+
+- thanks to the upstream nuclear contributors and to everyone who
+  tested on device.
+
 ## [Unreleased]
 
-### Added
-- desktop-only plugins are hidden on android; the registry now
-  carries a platforms flag
-- marketplace points at our own sonarium-plugins registry
-
-### Changed
-- dashboard: greeting vibe banner removed, cleaner action row
-
-### Fixed
-- sonarium labels restored in manifest and strings after a rebase
-  dropped them
-- launcher icons regenerated after a rebase dropped them
-
-### Security
-- local stream url matching is exact, not substring; closes the
-  codeql alert js/incomplete-url-substring-sanitization
-
-note: master is seven commits ahead of the tagged beta build.
-the apk on the beta release was built from dd01f0c3, so none of
-the above is in the tagged binary yet.
+(nothing yet)
 
 ## [1.0.0-beta.1] - 2026-12-02
 
@@ -65,5 +114,7 @@ first beta. the rebrand release.
 - telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
-[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.3...HEAD
+[1.0.0-beta.3]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.3
+[1.0.0-beta.2]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.1

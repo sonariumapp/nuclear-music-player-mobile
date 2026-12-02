@@ -12,6 +12,7 @@ import {
   clearAllOfflineBypass,
   clearOfflineBypass,
 } from '../../../services/streamResolution/offlineBypass';
+import { revokeRemovedQueueItemBlobUrls } from '../../../utils/blobUrls';
 import { useSoundStore } from '../../soundStore';
 import { withPersistence } from '../persistence';
 import { PlayOrder } from '../playOrder';
@@ -105,10 +106,11 @@ export const createEditingSlice: StateCreator<
   removeByIds: withPersistence(get, (ids: string[]) => {
     const currentItem = get().getCurrentItem();
     const currentItemRemoved = currentItem && ids.includes(currentItem.id);
+    const idsSet = new Set(ids);
+    const removedItems = get().items.filter((item) => idsSet.has(item.id));
 
     set(
       produce((state: QueueStore) => {
-        const idsSet = new Set(ids);
         const removedBeforeCurrent = state.items
           .slice(0, state.currentIndex)
           .filter((item) => idsSet.has(item.id)).length;
@@ -130,6 +132,7 @@ export const createEditingSlice: StateCreator<
     if (currentItemRemoved || get().items.length === 0) {
       useSoundStore.getState().stop();
     }
+    revokeRemovedQueueItemBlobUrls(removedItems, get().items);
     for (const id of ids) {
       clearOfflineBypass(id);
     }
@@ -144,7 +147,8 @@ export const createEditingSlice: StateCreator<
   },
 
   clearQueue: withPersistence(get, () => {
-    const itemCount = get().items.length;
+    const items = get().items;
+    const itemCount = items.length;
     clearAllOfflineBypass();
     set({
       items: [],
@@ -154,6 +158,11 @@ export const createEditingSlice: StateCreator<
       playNextTailId: null,
     });
     useSoundStore.getState().stop();
+    // Play All / handoff pull clear the queue and immediately re-add the same
+    // tracks (blob URLs included), so revoke only what stays unqueued.
+    window.setTimeout(() => {
+      revokeRemovedQueueItemBlobUrls(items, get().items);
+    }, 2000);
     Logger.queue.info(`Cleared queue (${itemCount} items removed)`);
   }),
 

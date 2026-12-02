@@ -51,7 +51,7 @@ declare global {
       isIgnoringBatteryOptimizations?: () => boolean;
       requestIgnoreBatteryOptimizations?: () => void;
       openExternalUrl?: (url: string) => void;
-      downloadAndInstallApk?: (apkUrl: string) => void;
+      downloadAndInstallApk?: (apkUrl: string, expectedSha256: string) => void;
       playbackSetSource?: (url: string, startPositionMs: number) => void;
       playbackPlay?: () => void;
       playbackPause?: () => void;

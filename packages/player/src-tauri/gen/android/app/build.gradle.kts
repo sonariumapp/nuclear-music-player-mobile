@@ -13,6 +13,25 @@ val tauriProperties = Properties().apply {
     }
 }
 
+val releaseKeystorePath = System.getenv("SONARIUM_KEYSTORE_PATH")
+val releaseKeystoreFile = releaseKeystorePath
+    ?.takeIf { it.isNotBlank() }
+    ?.let { file(it) }
+val releaseKeystorePassword = System.getenv("SONARIUM_KEYSTORE_PASSWORD")
+val releaseKeyAlias = System.getenv("SONARIUM_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("SONARIUM_KEY_PASSWORD")
+
+val hasReleaseSigning = releaseKeystoreFile?.exists() == true &&
+    !releaseKeystorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank() &&
+    !releaseKeyPassword.isNullOrBlank()
+
+if (hasReleaseSigning) {
+    logger.lifecycle("Release signing enabled (alias: $releaseKeyAlias)")
+} else {
+    logger.lifecycle("Release signing not configured; release APKs will be unsigned")
+}
+
 android {
     compileSdk = 36
     namespace = "com.sonarium.app"
@@ -21,8 +40,30 @@ android {
         applicationId = "com.sonarium.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
+        // Tauri derives versionCode from the semver version but ignores
+        // prerelease suffixes, so beta.1 and beta.2 both shipped 1000000.
+        // Set bundle.android.versionCode in tauri.conf.json on every version
+        // bump and keep it above the last shipped code.
+        val versionCodeFromTauri = tauriProperties
+            .getProperty("tauri.android.versionCode", "1000003")
+            .toIntOrNull() ?: 1000003
+        check(versionCodeFromTauri > 1_000_000) {
+            "Android versionCode $versionCodeFromTauri is not greater than 1000000, " +
+                "which beta.1 and beta.2 already used. Set bundle.android.versionCode " +
+                "in packages/player/src-tauri/tauri.conf.json."
+        }
+        versionCode = versionCodeFromTauri
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
+    }
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = releaseKeystorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
     }
     buildTypes {
         getByName("debug") {
@@ -38,6 +79,9 @@ android {
         }
         getByName("release") {
             isMinifyEnabled = true
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }
                     .plus(getDefaultProguardFile("proguard-android-optimize.txt"))
