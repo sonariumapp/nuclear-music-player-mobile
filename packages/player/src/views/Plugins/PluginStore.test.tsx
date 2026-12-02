@@ -16,7 +16,7 @@ import {
 } from './Plugins.test.data';
 
 const setupRegistryMock = (plugins = fakeMarketplacePlugins) => {
-  FetchMock.get('plugin-registry', {
+  FetchMock.get('sonarium-plugins', {
     version: 1,
     plugins,
   });

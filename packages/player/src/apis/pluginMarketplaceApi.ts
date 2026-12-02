@@ -40,7 +40,11 @@ export type MarketplacePlugin = z.infer<typeof MarketplacePluginSchema>;
 
 class PluginRegistryApi extends ApiClient {
   constructor() {
-    super('https://cdn.jsdelivr.net/gh/sonariumapp/sonarium-plugins@master');
+    // jsDelivr caches the master branch for ~12h at the edge, which delays
+    // plugin updates; raw.githubusercontent revalidates in ~5 minutes.
+    super(
+      'https://raw.githubusercontent.com/sonariumapp/sonarium-plugins/master',
+    );
   }
 
   async getPlugins(): Promise<MarketplacePlugin[]> {
