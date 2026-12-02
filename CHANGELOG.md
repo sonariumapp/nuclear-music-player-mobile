@@ -2,6 +2,30 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.3] - 2026-12-02
+
+third beta build, with proper release signing.
+
+- release apks are signed with a dedicated release keystore instead of
+  the android debug key, and ci verifies the signature with apksigner
+  before uploading
+- android version code is now 1000003, above the 1000000 used by beta.1
+  and beta.2
+- release credentials come from environment variables; builds without
+  them stay unsigned so local work is unaffected
+- hls streams that fail to load or decode no longer freeze the player
+  silently: unreachable streams go through stream recovery, decode
+  failures get one in-place recovery attempt, and anything left surfaces
+  as a playback error
+- release builds no longer block the local stream proxy: cleartext http
+  is allowed only for 127.0.0.1 and localhost, which proxied sources such
+  as youtube need to start
+
+note: beta.1 was signed with the android debug key, so it cannot be
+upgraded in place by this build. uninstall it first, then install
+beta.3. beta.2 was unsigned. future releases signed with the same
+release key can upgrade normally.
+
 ## [1.0.0-beta.2] - 2026-12-02
 
 second fixed beta build: the post-beta.1 fixes, rebuilt into one binary.
@@ -81,6 +105,7 @@ first beta. the rebrand release.
 - telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
-[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.3...HEAD
+[1.0.0-beta.3]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.1
