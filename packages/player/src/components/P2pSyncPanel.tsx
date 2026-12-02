@@ -73,7 +73,7 @@ export const P2pSyncPanel: FC = () => {
             <div className="flex items-center gap-2">
               <Smartphone size={17} />
               <h3 className="text-sm font-extrabold">
-                Sonarium Connect — Choose Device & Control
+                Sonarium Connect: Choose Device & Control
               </h3>
             </div>
             <span
@@ -202,7 +202,7 @@ export const P2pSyncPanel: FC = () => {
                 This Device ({localInfo?.deviceName ?? 'Sonarium Peer'})
               </h3>
               <p className="text-[11px] opacity-70">
-                Serverless 2-way sync — both your PC & phone store everything
+                Serverless 2-way sync, both your PC & phone store everything
                 locally and merge changes safely.
               </p>
             </div>
@@ -338,7 +338,7 @@ export const P2pSyncPanel: FC = () => {
 
       <div className="border-border rounded-xl border p-3 text-[11px] opacity-75">
         <strong>Safe 2-Way Merge:</strong> Playlists, tracks, favorites, Drop
-        bookmarks, and streaks are merged from both sides — nothing on either
+        bookmarks, and streaks are merged from both sides, nothing on either
         device gets overwritten!
       </div>
     </div>

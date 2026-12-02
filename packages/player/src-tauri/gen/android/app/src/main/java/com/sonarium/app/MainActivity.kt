@@ -134,10 +134,6 @@ class MainActivity : TauriActivity() {
     }
   }
 
-  override fun onResume() {
-    super.onResume()
-  }
-
   override fun onPause() {
     super.onPause()
     // Keep WebView audio and JS timers alive for background music playback and queue transitions

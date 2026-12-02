@@ -332,7 +332,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
             }).catch(() => false);
             if (opened === true) {
               toast.success(
-                `Downloaded Sonarium v${updateInfo.version} — drag Sonarium to Applications in the opened installer`,
+                `Downloaded Sonarium v${updateInfo.version}. Drag Sonarium to Applications in the opened installer`,
               );
               return;
             }
@@ -346,7 +346,7 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
             ).catch(() => false);
             if (updatedInPlace === true) {
               toast.success(
-                `Updated AppImage to v${updateInfo.version} — click Restart to apply`,
+                `Updated AppImage to v${updateInfo.version}, click Restart to apply`,
               );
               set({
                 isDownloading: false,

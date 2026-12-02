@@ -1361,7 +1361,7 @@ export const initMobileEnhancements = () => {
       if (endAt && Date.now() >= endAt) {
         playbackManager.pause();
         useMobileEnhancementsStore.getState().setSleepEndAt(null);
-        toast.info('🌙 Sleep timer finished — playback paused');
+        toast.info('🌙 Sleep timer finished, playback paused');
       }
     }, 5000);
   }
