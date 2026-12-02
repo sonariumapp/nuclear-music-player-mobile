@@ -16,6 +16,8 @@ export const PluginIconComponent = ({ icon }: PluginIconComponentProps) => {
         alt="plugin icon"
         className="h-full w-full object-contain"
         draggable={false}
+        loading="lazy"
+        decoding="async"
       />
     );
   }

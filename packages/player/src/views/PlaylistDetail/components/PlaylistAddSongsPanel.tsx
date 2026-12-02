@@ -478,6 +478,8 @@ export const PlaylistAddSongsPanel: FC<PlaylistAddSongsPanelProps> = ({
                           <img
                             src={thumb}
                             alt=""
+                            loading="lazy"
+                            decoding="async"
                             className="size-full object-cover"
                           />
                         ) : (
