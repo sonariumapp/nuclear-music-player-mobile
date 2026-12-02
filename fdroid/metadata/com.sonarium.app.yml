@@ -1,0 +1,42 @@
+Categories:
+  - Internet
+  - Multimedia
+License: AGPL-3.0-only
+WebSite: https://sonariumapp.github.io
+SourceCode: https://github.com/sonariumapp/sonarium
+IssueTracker: https://github.com/sonariumapp/sonarium/issues
+Changelog: https://github.com/sonariumapp/sonarium/blob/master/CHANGELOG.md
+
+AutoName: Sonarium
+Summary: Nuclear music player, rebuilt for mobile.
+Description: |-
+    Sonarium is a music player for Android, forked from Nuclear and rebuilt mobile-first.
+
+    * streams from nuclear-related sources (yt-dlp/innertube/piped) and plays local files
+    * real android audio: media3/exoplayer with lock screen, bluetooth and audio focus
+    * synced lyrics, downloads for offline, playlists, themes
+    * no telemetry, no tracking, no ads, no analytics
+
+    the foss build contains no self-updater and installs no executables at runtime.
+RepoType: git
+Repo: https://github.com/sonariumapp/sonarium.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 1000000
+    commit: <pin-at-1.0.0-tag>
+    subdir: packages/player/src-tauri
+    sudo:
+      - apt-get install -y scdoc
+    output: gen/android/app/build/outputs/apk/universalFoss/release/app-universal-foss-release-unsigned.apk
+    build:
+      - corepack enable
+      - corepack pnpm install
+      - corepack pnpm --filter @nuclearplayer/player build:frontend
+      - cargo tauri android build --apk --target aarch64-linux-android --flavor foss
+    ndk: '30.0.16248370'
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+CurrentVersion: 1.0.0
+CurrentVersionCode: 1000000
