@@ -9,10 +9,10 @@ import {
   type Track,
 } from '@nuclearplayer/model';
 
-import { useSoundStore } from '../../stores/soundStore';
 import { providersHost } from '../../services/providersHost';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
+import { useSoundStore } from '../../stores/soundStore';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
 import { PlaylistFolderBuilder } from '../../test/builders/PlaylistFolderBuilder';
 import {
@@ -44,9 +44,8 @@ vi.mock('@tauri-apps/plugin-fs', async () => ({
 }));
 
 vi.mock('@tauri-apps/api/core', async () => {
-  const { defaultInvokeResult } = await import(
-    '../../test/utils/defaultInvokeResult'
-  );
+  const { defaultInvokeResult } =
+    await import('../../test/utils/defaultInvokeResult');
   return { invoke: vi.fn((cmd: string) => defaultInvokeResult(cmd)) };
 });
 
