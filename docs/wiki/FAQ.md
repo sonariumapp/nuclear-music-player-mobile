@@ -31,9 +31,11 @@ and check the signature matches our release key:
 apksigner verify --print-certs sonarium-*.apk
 ```
 
-the cert fingerprint should match across releases from us. if you
-build from source you skip the trust question entirely, that is the
-best verification there is.
+the cert fingerprint should match across releases from us. from
+beta.3 onward the release key is fixed. beta.1 was signed with a debug
+key and beta.2 was unsigned, so their fingerprints will not match. if
+you build from source you skip the trust question entirely, that is
+the best verification there is.
 
 ## does it work with a vpn or proxy?
 

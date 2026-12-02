@@ -20,6 +20,15 @@ third beta build, with proper release signing.
 - release builds no longer block the local stream proxy: cleartext http
   is allowed only for 127.0.0.1 and localhost, which proxied sources such
   as youtube need to start
+- in-app updates on android work now: the release asset digest reaches
+  the native installer (it never did before, so every attempt failed),
+  and the downloaded apk must be signed by the same certificate as the
+  installed app before it is offered to the installer. assets without
+  a published digest fall back to opening the browser
+- the plugin marketplace fetches the registry from raw github, so
+  registry changes land within minutes instead of waiting out a
+  half-day cdn cache
+- unused access_wifi_state permission removed from the manifest
 
 note: beta.1 was signed with the android debug key, so it cannot be
 upgraded in place by this build. uninstall it first, then install

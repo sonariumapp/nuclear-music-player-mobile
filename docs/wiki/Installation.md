@@ -19,6 +19,14 @@ some browsers rename it.
 verify it first if you want. see the
 [[faq]].
 
+## upgrading from the early betas
+
+beta.1 was signed with an android debug key and beta.2 was unsigned.
+from beta.3 on, every release is signed with the sonarium release key.
+android sees that as a different app than beta.1, so uninstall beta.1
+first, then install beta.3. after that, every future release upgrades
+in place with no uninstall.
+
 ## f-droid
 
 not there yet. we want it on f-droid eventually. f-droid builds

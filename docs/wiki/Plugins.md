@@ -26,10 +26,14 @@ see [[security-model]] for how marketplace installs are verified.
 
 ## marketplace
 
-the store reads `plugins.json` from the nuclear plugin registry,
-served over jsdelivr from the NuclearPlayer/plugin-registry repo.
-same registry upstream nuclear uses. entries carry id, name, repo,
-version, download url and sha256.
+the store reads `plugins.json` from the sonarium plugin registry,
+sonariumapp/sonarium-plugins, fetched from raw.githubusercontent.com
+so registry changes land within minutes instead of sitting in a cdn
+cache for half a day. the registry is not a plain copy of nuclear's:
+it carries sonarium built-ins, a six hour automated sync of upstream
+nuclear plugins, and an overrides file that decides what to ignore or
+patch. entries carry id, name, repo, version, download url and sha256.
+plugins marked desktop-only are hidden on android.
 
 install happens only through the store flow above. an entry without a
 version, download url and sha256 cannot be installed from the store.
