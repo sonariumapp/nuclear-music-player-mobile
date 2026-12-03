@@ -6,17 +6,17 @@
 
 originally built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by ivan and [nuclear](https://github.com/nukeop/nuclear) by nukeop.
 
-## what it is
+## What It Is
 
-Sonarium is an Android-only, rebranded fork of Nuclear. It keeps the Nuclear backend/API ecosystem, but the app itself is rebuilt to be mobile-first, fast, and plain.
+Sonarium is an Android-only fork of Nuclear. It uses the Nuclear backend and API ecosystem, rebuilt as a mobile-first app.
 
-- **Android-native playback:** flat UI on top of a real Android media service (Media3) — lock screen, notifications, Bluetooth/headset buttons, and audio focus behave like a normal Android player.
-- **Runs light:** works on older and newer Android phones, and should be fine on Waydroid too (hopefully, i swear i'll do it someday).
-- **Your music:** local files, downloads for offline listening, playlists, lyrics, and plugins still work.
-- **Nuclear ecosystem, no random APIs:** uses Nuclear-related backends/APIs; no unrelated third-party services bolted on.
-- **Private by default:** no telemetry, no tracking, no weird pings, no accounts, no Google Play, no microtransactions. free, entirely.
-- **Hardened:** no in-app APK sideloading, scoped file access, and rate-limited peer sync off by default.
-- **Better sound, better security:** works well with VPN/proxy and keeps the playback path solid.
+- **Android-native playback:** A flat UI on top of a real Android media service (Media3). Lock screen, notifications, Bluetooth/headset buttons, and audio focus work like a normal Android player.
+- **Lightweight:** Runs well on older and newer Android phones. It should also work on Waydroid.
+- **Your music:** Local files, offline downloads, playlists, lyrics, and plugins.
+- **Nuclear ecosystem:** Uses Nuclear-related backends and APIs. No unrelated third-party services.
+- **Private by default:** No telemetry, no tracking, no accounts, no Google Play, no microtransactions.
+- **Hardened:** No in-app APK sideloading, scoped file access, and rate-limited peer sync off by default.
+- **Works with VPN/proxy:** Built to work well on restricted networks.
 
 ## screenshots
 
