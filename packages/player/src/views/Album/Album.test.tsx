@@ -1,3 +1,6 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+
 import { providersHost } from '../../services/providersHost';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
@@ -230,6 +233,81 @@ describe('Album view', () => {
       const thumbnail = await AlbumWrapper.findQueueItemThumbnail();
       expect(thumbnail).toHaveAttribute('src', 'https://img/album-cover.jpg');
       expect(thumbnail).toHaveAttribute('alt', 'Going Solo');
+    });
+  });
+
+  describe('Mobile viewport', () => {
+    const originalInnerWidth = window.innerWidth;
+
+    beforeEach(() => {
+      useQueueStore.getState().clearQueue();
+      Object.defineProperty(window, 'innerWidth', {
+        value: 390,
+        configurable: true,
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(window, 'innerWidth', {
+        value: originalInnerWidth,
+        configurable: true,
+      });
+    });
+
+    it('(Snapshot) renders the mobile album layout', async () => {
+      const component = await AlbumWrapper.mount('Prism');
+      expect(component.asFragment()).toMatchSnapshot();
+    });
+
+    it('renders a large header with an action row and no heart column', async () => {
+      await AlbumWrapper.mount('Prism');
+
+      expect(screen.getByAltText('Prism')).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { name: 'Prism' }),
+      ).toBeInTheDocument();
+      expect(screen.getByTestId('album-play-button')).toBeInTheDocument();
+      expect(screen.getByTestId('album-favorite-button')).toBeInTheDocument();
+      expect(screen.getByTestId('add-all-to-queue-button')).toBeInTheDocument();
+
+      expect(screen.queryByRole('table')).not.toBeInTheDocument();
+      const rows = screen.getAllByTestId('track-row');
+      expect(rows).toHaveLength(2);
+      for (const row of rows) {
+        expect(
+          within(row).queryByRole('button', { name: /favorites/i }),
+        ).not.toBeInTheDocument();
+      }
+    });
+
+    it('queues the album from the play button', async () => {
+      const user = userEvent.setup();
+      await AlbumWrapper.mount('Prism');
+
+      await user.click(screen.getByTestId('album-play-button'));
+
+      expect(useQueueStore.getState().items).toHaveLength(2);
+    });
+
+    it('queues the album from the tapped row onward', async () => {
+      const user = userEvent.setup();
+      await AlbumWrapper.mount('Prism');
+
+      const rows = await screen.findAllByTestId('track-row');
+      const row = rows.find((candidate) =>
+        candidate.textContent?.includes('King of California'),
+      )!;
+      await user.click(
+        within(row).getByRole('button', { name: /King of California/ }),
+      );
+
+      // Same queue semantics as the desktop table's play-now: the album stays
+      // queued from the tapped track onward, earlier tracks kept ahead.
+      const items = useQueueStore.getState().items;
+      expect(items.map((item) => item.track.title)).toEqual([
+        'Going Solo',
+        'King of California',
+      ]);
     });
   });
 });
