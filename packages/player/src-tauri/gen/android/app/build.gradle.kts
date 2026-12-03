@@ -68,6 +68,9 @@ android {
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
+            // Debug builds coexist with the release app on the same device
+            // and expose webview debugging for qa.
+            applicationIdSuffix = ".debug"
             isDebuggable = true
             isJniDebuggable = true
             isMinifyEnabled = false
