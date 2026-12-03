@@ -35,7 +35,6 @@ tokio = { version = "1", features = ["full"] }
 base64 = "0.23"
 http = "1.0"
 percent-encoding = "2.3"
-tempfile = "3.10"
 tauri-plugin-opener = "2"
 fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs" }
 async-stream = "0.3"
@@ -53,9 +52,6 @@ specta-typescript = "0.0.15"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 sha2 = "0.11"
 pgp = { version = "0.21", default-features = false }
-ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic"] }
-symphonia = { version = "0.6.1", features = ["aac", "isomp4", "mp3", "flac", "ogg", "vorbis", "wav", "pcm", "mkv", "opt-simd"] }
-rustfft = "6.4"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2.12"
@@ -74,6 +70,7 @@ glib = "0.22"
 
 [dev-dependencies]
 rand = "0.8"
+tempfile = "3.10"
 tower = { version = "0.5", features = ["util"] }
 
 [features]

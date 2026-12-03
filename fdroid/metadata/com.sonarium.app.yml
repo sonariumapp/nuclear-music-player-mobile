@@ -12,8 +12,10 @@ Summary: Nuclear music player, rebuilt for mobile.
 Description: |-
     Sonarium is a music player for Android, forked from Nuclear and rebuilt mobile-first.
 
-    * streams from nuclear-related sources (yt-dlp/innertube/piped) and plays local files
-    * real android audio: media3/exoplayer with lock screen, bluetooth and audio focus
+    * streams from nuclear-related sources (innertube/piped) and plays local files
+    * audio playback runs in the app's webview; media3 runs the media session
+      behind it, so lock screen controls, bluetooth/headphone buttons and audio
+      focus work like a native player
     * synced lyrics, downloads for offline, playlists, themes
     * no telemetry, no tracking, no ads, no analytics
 
@@ -22,21 +24,26 @@ RepoType: git
 Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
-  - versionName: 1.0.0
-    versionCode: 1000000
-    commit: <pin-at-1.0.0-tag>
+  - versionName: 1.0.0-beta.4
+    versionCode: 1000004
+    commit: b2c090a35e64afa6b286ba60812f00b9ef99306b
     subdir: packages/player/src-tauri
     sudo:
-      - apt-get install -y scdoc
+      - apt-get install -y curl ca-certificates gnupg
+      - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
+      - apt-get install -y nodejs
     output: gen/android/app/build/outputs/apk/universalFoss/release/app-universal-foss-release-unsigned.apk
     build:
-      - corepack enable
-      - corepack pnpm install
+      - cd ../..
+      - corepack pnpm install --frozen-lockfile
       - corepack pnpm --filter @nuclearplayer/player build:frontend
+      - cd packages/player/src-tauri
+      - rustup target add aarch64-linux-android
+      - cargo install --locked tauri-cli --version 2.12.6
       - cargo tauri android build --apk --target aarch64-linux-android --flavor foss
-    ndk: '30.0.16248370'
+    ndk: '28.2.13676358'
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0
-CurrentVersionCode: 1000000
+CurrentVersion: 1.0.0-beta.4
+CurrentVersionCode: 1000004
