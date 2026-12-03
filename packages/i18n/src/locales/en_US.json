@@ -467,6 +467,10 @@
         "startLabel": "Less crazy",
         "endLabel": "More crazy"
       },
+      "shuffleMode": {
+        "title": "Shuffle mode",
+        "description": "How shuffled queues are ordered. Explore favors tracks you listen to less, balanced sits between the two."
+      },
       "streamVerification": {
         "title": "Stream verification",
         "description": "Sonarium plays the streams that you verified and shows the verification bar. When this setting is off, Sonarium ignores all verifications."

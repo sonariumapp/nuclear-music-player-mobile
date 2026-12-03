@@ -129,6 +129,20 @@ export const CORE_SETTINGS: SettingDefinition[] = [
     widget: { type: 'toggle' },
   },
   {
+    id: 'playback.shuffleMode',
+    title: 'preferences.playback.shuffleMode.title',
+    description: 'preferences.playback.shuffleMode.description',
+    category: 'playback',
+    kind: 'enum',
+    options: [
+      { value: 'random', label: 'Fully random' },
+      { value: 'explore', label: 'Explore' },
+      { value: 'balanced', label: 'Balanced' },
+    ],
+    default: 'random',
+    widget: { type: 'select' },
+  },
+  {
     id: 'playback.repeat',
     title: 'preferences.playback.repeat.title',
     description: 'preferences.playback.repeat.description',

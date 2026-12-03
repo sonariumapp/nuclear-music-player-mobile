@@ -8,6 +8,7 @@ import { stripResolutionState } from '@nuclearplayer/model';
 
 import { Logger } from '../../../services/logger';
 import { playbackSettings } from '../../../services/playbackSettings';
+import { shufflePickForItems } from '../../../services/shufflePlayCounts';
 import {
   clearAllOfflineBypass,
   clearOfflineBypass,
@@ -79,7 +80,9 @@ export const createEditingSlice: StateCreator<
         const newItems = tracks.map(createQueueItem);
         state.items.push(...newItems);
         const newItemIds = newItems.map((item) => item.id);
-        updatePlayOrder(state, (playOrder) => playOrder.shuffleIn(newItemIds));
+        updatePlayOrder(state, (playOrder) =>
+          playOrder.shuffleIn(newItemIds, shufflePickForItems(state.items)),
+        );
       }),
     );
     Logger.queue.debug(`Added ${tracks.length} tracks to queue`);
@@ -98,7 +101,9 @@ export const createEditingSlice: StateCreator<
     set(
       produce((state: QueueStore) => {
         const newItemIds = insertTracks(state, tracks, index);
-        updatePlayOrder(state, (playOrder) => playOrder.shuffleIn(newItemIds));
+        updatePlayOrder(state, (playOrder) =>
+          playOrder.shuffleIn(newItemIds, shufflePickForItems(state.items)),
+        );
       }),
     );
   }),
@@ -174,9 +179,10 @@ export const createEditingSlice: StateCreator<
 
     if (playbackSettings.shuffleEnabled) {
       const baseOrder = PlayOrder.fromQueue(items, currentIndex);
+      const pick = shufflePickForItems(items);
       const nextOrder = shuffleAll
-        ? baseOrder.shuffleAll()
-        : baseOrder.shuffle();
+        ? baseOrder.shuffleAll(pick)
+        : baseOrder.shuffle(pick);
       const nextIndex = items.findIndex(
         (item) => item.id === nextOrder.currentItemId,
       );
