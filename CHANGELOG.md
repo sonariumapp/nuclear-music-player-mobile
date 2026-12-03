@@ -16,6 +16,10 @@ ui polish pass on top of beta.4.
   alignment
 - the search view no longer repeats the "Search" heading and query
   subtitle above the results
+- the theme toggle no longer stretches its hit area over the whole top
+  bar
+- the next/previous transport icons keep their bar visible instead of
+  collapsing into play triangles
 
 ## [1.0.0-beta.4] - 2026-12-03
 

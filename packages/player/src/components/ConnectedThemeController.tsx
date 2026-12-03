@@ -11,7 +11,7 @@ export const ConnectedThemeController: FC = () => {
     <ThemeController
       isDark={effectiveIsDark}
       onThemeChange={setExplicitMode}
-      className="justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
+      className="relative justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
     />
   );
 };

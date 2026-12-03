@@ -1512,7 +1512,7 @@ export const MobileAndroidShell: FC = () => {
                     }}
                     aria-label="Previous"
                   >
-                    <SkipBack size={26} fill="currentColor" strokeWidth={0} />
+                    <SkipBack size={26} fill="currentColor" strokeWidth={2} />
                   </button>
 
                   <button
@@ -1546,7 +1546,7 @@ export const MobileAndroidShell: FC = () => {
                     <SkipForward
                       size={26}
                       fill="currentColor"
-                      strokeWidth={0}
+                      strokeWidth={2}
                     />
                   </button>
 
