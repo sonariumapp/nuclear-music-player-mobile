@@ -1059,7 +1059,17 @@ export const MobileAndroidShell: FC = () => {
             {/* No backdrop blur here: a persistent blur on the always-visible
                 header pill is pure decoration (R-10 dose) and a constant GPU
                 cost in Android WebView; the darker tint keeps contrast. */}
-            <div className="flex items-center rounded-full bg-black/30 p-0.5 text-[12px] font-medium">
+            {/* Segmented control: the container uses surface-muted (var(--muted)
+                + var(--muted-foreground)) instead of the old bg-black/30, which
+                turned into a dark slab under light palettes like sonarium-dawn
+                and swallowed the near-black labels. flex-1 on the row gives the
+                three segments equal, stable widths so the Queue count badge
+                never reflows the strip. */}
+            <div
+              className="surface-muted mx-2 flex min-w-0 flex-1 items-center rounded-full p-1"
+              role="tablist"
+              aria-label="Now playing sections"
+            >
               {(
                 [
                   ['player', 'Player'],
@@ -1069,10 +1079,12 @@ export const MobileAndroidShell: FC = () => {
               ).map(([tabKey, label]) => (
                 <button
                   key={tabKey}
-                  className={`flex min-h-[44px] items-center rounded-full px-2.5 py-1.5 text-[11px] transition min-[380px]:px-3 min-[380px]:text-[12px] ${
+                  role="tab"
+                  aria-selected={nowPlayingTab === tabKey}
+                  className={`flex min-h-[44px] flex-1 cursor-pointer items-center justify-center rounded-full text-[13px] font-semibold transition ${
                     nowPlayingTab === tabKey
-                      ? 'bg-white/15 text-current shadow-sm'
-                      : 'text-current/65'
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : ''
                   }`}
                   onClick={() => {
                     haptic('light');
