@@ -1097,7 +1097,13 @@ not json
         fn places_dash_prefixed_video_id_after_end_of_options_marker() {
             assert_eq!(
                 build_args(&["--dump-json", "--no-warnings"], "-2-tGiD2MpU"),
-                vec!["--dump-json", "--no-warnings", "--", "-2-tGiD2MpU"]
+                vec![
+                    "--geo-bypass",
+                    "--dump-json",
+                    "--no-warnings",
+                    "--",
+                    "-2-tGiD2MpU",
+                ]
             );
         }
     }
