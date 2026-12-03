@@ -45,8 +45,8 @@ Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
   - versionName: 1.0.0-beta.4
-    versionCode: 1000004
-    commit: b2c090a35e64afa6b286ba60812f00b9ef99306b
+    versionCode: 1000005
+    commit: 82f15f9a2d6f986e8ea0a64f0b479d1f8ff5f05d
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
@@ -66,7 +66,7 @@ Builds:
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
 CurrentVersion: 1.0.0-beta.4
-CurrentVersionCode: 1000004
+CurrentVersionCode: 1000005
 ```
 
 why the recipe looks the way it does:
@@ -115,7 +115,7 @@ needs a gitlab.com account. nothing else.
 4. optional but recommended before the MR: install fdroidserver and run
    `fdroid lint com.sonarium.app` and `fdroid readmeta` against a local
    fdroiddata clone. if you have the buildserver tooling set up, a local
-   `fdroid build com.sonarium.app:1000004` is the only real proof the
+   `fdroid build com.sonarium.app:1000005` is the only real proof the
    recipe works — recommended, not required.
 5. open a merge request from your fork branch to `fdroid/fdroiddata` master.
    title: `New App: com.sonarium.app`.
@@ -138,7 +138,7 @@ needs a gitlab.com account. nothing else.
    > kotlin glue), so the checkout is gradle-buildable without
    > `tauri android init`.
    >
-   > current version 1.0.0-beta.4 (versionCode 1000004). future tags are
+   > current version 1.0.0-beta.4 (versionCode 1000005). future tags are
    > picked up automatically via AutoUpdateMode: Version v%v with
    > UpdateCheckMode: Tags.
 
@@ -197,7 +197,8 @@ needs a gitlab.com account. nothing else.
   off versionCode, and the version string is displayed as-is.
   1.0.0-beta.4 / 1000004 follows the repo's monotonic scheme (major *
   1000000 + explicit versionCode in tauri.conf.json; beta.1 and beta.2
-  both shipped 1000000, which is why 1000003/1000004 were set by hand).
+  both shipped 1000000, later codes were set by hand (1000005 rebuilds
+  beta.4 with a fresh webview bundle)).
 - **reproducibility is not proven yet.** the build is not claimed
   reproducible; f-droid signs with its own key either way. if
   reproducible-build verification is wanted later (to ship the github

@@ -25,8 +25,8 @@ Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
   - versionName: 1.0.0-beta.4
-    versionCode: 1000004
-    commit: b2c090a35e64afa6b286ba60812f00b9ef99306b
+    versionCode: 1000005
+    commit: 82f15f9a2d6f986e8ea0a64f0b479d1f8ff5f05d
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
@@ -46,4 +46,4 @@ Builds:
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
 CurrentVersion: 1.0.0-beta.4
-CurrentVersionCode: 1000004
+CurrentVersionCode: 1000005
