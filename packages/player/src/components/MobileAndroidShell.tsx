@@ -1457,8 +1457,17 @@ export const MobileAndroidShell: FC = () => {
                       // The after: pseudo widens the touch field of this 4px
                       // track to ~28px vertically; same hit-area pattern as
                       // the transport buttons, which keeps the thin look while
-                      // meeting a usable touch target (R-03).
-                      className="accent-primary relative h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+                      // meeting a usable touch target (R-03). The track, fill
+                      // and thumb come from .seek-slider in global.css; the
+                      // component feeds the played percentage inline.
+                      className="seek-slider relative min-w-0 flex-1 cursor-pointer after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+                      style={
+                        {
+                          '--seek-progress': `${
+                            duration > 0 ? (position / duration) * 100 : 0
+                          }%`,
+                        } as React.CSSProperties
+                      }
                     />
                     <button
                       className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
@@ -1638,7 +1647,7 @@ export const MobileAndroidShell: FC = () => {
             <div className="mx-auto flex w-full max-w-[560px] flex-1 flex-col overflow-hidden px-[clamp(16px,5vw,24px)] py-2">
               <div className="mb-2 flex items-center justify-between gap-1.5">
                 <button
-                  className="flex min-h-[44px] items-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
+                  className="flex h-11 items-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
                   onClick={() => {
                     haptic('light');
                     shuffleRemainingQueue();
@@ -1647,7 +1656,7 @@ export const MobileAndroidShell: FC = () => {
                   <Shuffle size={13} /> Shuffle
                 </button>
                 <button
-                  className="flex min-h-[44px] items-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
+                  className="flex h-11 items-center gap-1 rounded-lg bg-black/25 px-3 text-xs font-bold active:scale-95"
                   onClick={() =>
                     void downloadTracks(queueItems.map((i) => i.track))
                   }

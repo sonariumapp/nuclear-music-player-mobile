@@ -31,8 +31,7 @@ export const ConnectedTopBar: FC = () => {
   const [isTitleBarEnabled] = useCoreSetting<boolean>(
     'appearance.customTitleBar',
   );
-  const { leftSidebar, rightSidebar, toggleLeftSidebar, toggleRightSidebar } =
-    useLayoutStore();
+  const { toggleLeftSidebar, toggleRightSidebar } = useLayoutStore();
   const queueCount = useQueueStore((state) => state.items.length);
   const isAndroid =
     typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
@@ -51,7 +50,7 @@ export const ConnectedTopBar: FC = () => {
       <div className="flex flex-row items-center gap-1.5 md:gap-4">
         <Button
           size="icon"
-          variant={leftSidebar.isCollapsed ? 'default' : 'tertiary'}
+          variant="text"
           className={isAndroid ? 'size-11' : 'md:hidden'}
           onClick={toggleLeftSidebar}
           aria-label="Menu"
@@ -60,7 +59,7 @@ export const ConnectedTopBar: FC = () => {
         </Button>
         <Button
           size="icon"
-          variant="default"
+          variant="text"
           className={isAndroid ? 'size-11' : 'md:hidden'}
           onClick={handleMobileBack}
           aria-label="Back"
@@ -109,7 +108,7 @@ export const ConnectedTopBar: FC = () => {
         <ConnectedThemeController />
         <Button
           size="icon"
-          variant={rightSidebar.isCollapsed ? 'default' : 'tertiary'}
+          variant="text"
           className={isAndroid ? 'relative size-11' : 'relative md:hidden'}
           onClick={toggleRightSidebar}
           aria-label="Queue"

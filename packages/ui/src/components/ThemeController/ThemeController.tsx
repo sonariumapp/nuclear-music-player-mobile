@@ -1,21 +1,17 @@
 import { Moon, Sun } from 'lucide-react';
 import { FC, useEffect } from 'react';
 
-import { Toggle } from '../Toggle/Toggle';
+import { Button } from '../Button';
 
 type ThemeControllerProps = {
   isDark?: boolean;
-  defaultIsDark?: boolean;
   onThemeChange?: (isDark: boolean) => void;
   disabled?: boolean;
   className?: string;
 };
 
-const ICON_SIZE = 12;
-
 export const ThemeController: FC<ThemeControllerProps> = ({
   isDark,
-  defaultIsDark = false,
   onThemeChange,
   disabled,
   className,
@@ -39,16 +35,23 @@ export const ThemeController: FC<ThemeControllerProps> = ({
     }
   }, [isDark]);
 
+  // A toolbar icon button, consistent with the rest of the top bar: the
+  // old switch-shaped control was the odd one out among bordered squares.
   return (
-    <Toggle
-      checked={isDark}
-      defaultChecked={defaultIsDark}
-      onChange={handleThemeChange}
+    <Button
+      type="button"
+      variant="text"
+      size="icon"
+      onClick={(e) => {
+        e.stopPropagation();
+        handleThemeChange(!isDark);
+      }}
       disabled={disabled}
+      aria-label="Toggle theme"
+      aria-pressed={isDark ?? false}
       className={className}
-      label="Toggle theme"
-      thumbIcon={<Sun size={ICON_SIZE} className="text-foreground" />}
-      checkedThumbIcon={<Moon size={ICON_SIZE} className="text-foreground" />}
-    />
+    >
+      {isDark ? <Moon size={18} /> : <Sun size={18} />}
+    </Button>
   );
 };

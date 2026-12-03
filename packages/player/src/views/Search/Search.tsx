@@ -110,7 +110,6 @@ const SearchContent: FC<{
 };
 
 export const Search: FC = () => {
-  const { t } = useTranslation(['search', 'common']);
   const { q } = useSearch({ from: '/search' });
 
   const provider = useActiveProvider('metadata') as
@@ -131,11 +130,7 @@ export const Search: FC = () => {
   });
 
   return (
-    <ViewShell
-      data-testid="search-view"
-      title={t('search:title')}
-      subtitle={`${t('search:query')}: "${q}"`}
-    >
+    <ViewShell data-testid="search-view">
       <SearchContent
         provider={provider}
         isLoading={isLoading}
