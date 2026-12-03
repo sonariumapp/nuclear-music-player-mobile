@@ -57,7 +57,6 @@ import { useQueueStore } from '../stores/queue/queueStore';
 import { useSoundStore } from '../stores/soundStore';
 import { useUpdaterStore } from '../stores/updaterStore';
 import { AudioDspPanel } from './AudioDspPanel';
-import { ConnectedStreamVerification } from './ConnectedStreamVerification';
 import { LiveLyricTicker } from './LiveLyricTicker';
 
 const formatSeconds = (sec: number): string => {
@@ -1714,10 +1713,12 @@ export const MobileAndroidShell: FC = () => {
                   );
                 })}
               </div>
-
-              <div className="mt-1 shrink-0 rounded-xl bg-black/25">
-                <ConnectedStreamVerification />
-              </div>
+              {/* No stream verification footer here: the desktop queue panel
+                  renders ConnectedStreamVerification, but its loading state is
+                  an indefinite skeleton when the lookup cannot resolve
+                  (offline, no verification service), and its popover help is a
+                  desktop pattern. The player tab chip is the same hook with
+                  the same verify/unverify actions in shell styling. */}
             </div>
           )}
         </div>
@@ -1854,10 +1855,6 @@ export const MobileAndroidShell: FC = () => {
                   );
                 })
               )}
-            </div>
-
-            <div className="shrink-0">
-              <ConnectedStreamVerification />
             </div>
           </div>
         </div>
