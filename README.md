@@ -27,7 +27,7 @@ originally built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclea
   <img src="assets/screenshots/search.png" width="180" alt="search" />
   <img src="assets/screenshots/album.png" width="180" alt="album" />
   <img src="assets/screenshots/now-playing.png" width="180" alt="now playing" />
-  <img src="assets/screenshots/lyrics.png" width="180" alt="lyrics" />
+  <img src="assets/screenshots/lyrics-view.png" width="180" alt="lyrics" />
   <img src="assets/screenshots/queue.png" width="180" alt="queue" />
 </p>
 
