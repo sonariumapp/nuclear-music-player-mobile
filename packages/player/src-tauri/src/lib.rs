@@ -36,6 +36,7 @@ fn maximize_for_gamescope(app: &tauri::App) {
     }
 }
 
+#[cfg(all(debug_assertions, not(any(target_os = "android", target_os = "ios"))))]
 fn typescript_export_config() -> specta_typescript::Typescript {
     specta_typescript::Typescript::default().header("/* eslint-disable */")
 }
@@ -137,6 +138,8 @@ fn seed_initial_user_data(app_handle: &tauri::AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let _ = fix_path_env::fix();
+
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     let is_flatpak = std::env::var("FLATPAK_ID").is_ok();
 
@@ -167,7 +170,7 @@ pub fn run() {
         )
         .expect("failed to export typescript bindings");
 
-    let mut builder = tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
@@ -177,22 +180,23 @@ pub fn run() {
         .plugin(setup::log_plugin());
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    {
-        builder = builder.plugin(
-            tauri_plugin_window_state::Builder::default()
-                .with_state_flags(
-                    tauri_plugin_window_state::StateFlags::all()
-                        .difference(tauri_plugin_window_state::StateFlags::VISIBLE),
-                )
-                .build(),
-        );
+    let builder = builder.plugin(
+        tauri_plugin_window_state::Builder::default()
+            .with_state_flags(
+                tauri_plugin_window_state::StateFlags::all()
+                    .difference(tauri_plugin_window_state::StateFlags::VISIBLE),
+            )
+            .build(),
+    );
 
-        if !is_flatpak {
-            builder = builder
-                .plugin(tauri_plugin_updater::Builder::new().build())
-                .plugin(tauri_plugin_process::init());
-        }
-    }
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let builder = if !is_flatpak {
+        builder
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .plugin(tauri_plugin_process::init())
+    } else {
+        builder
+    };
 
     builder
         .invoke_handler(specta_builder.invoke_handler())

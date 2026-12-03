@@ -13,6 +13,7 @@ use crate::ytdlp_verify::{verify_hash, verify_sums, VerifyError, YTDLP_PUBLIC_KE
 
 const RELEASE_BASE_URL: &str =
     "https://github.com/yt-dlp/yt-dlp-nightly-builds/releases/latest/download";
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 const UPDATE_CHECK_INTERVAL_SECS: u64 = 3600;
 const DOWNLOAD_EVENT: &str = "ytdlp:download";
 
@@ -22,6 +23,7 @@ static DOWNLOAD_LOCK: Mutex<()> = Mutex::const_new(());
 #[serde(rename_all = "camelCase")]
 enum DownloadKind {
     Install,
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     Update,
 }
 
@@ -278,6 +280,7 @@ fn update_check_path(ytdlp_dir: &Path) -> PathBuf {
     ytdlp_dir.join(".update_check")
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn read_update_check(ytdlp_dir: &Path) -> Option<UpdateCheck> {
     let path = update_check_path(ytdlp_dir);
     let contents = fs::read_to_string(&path).ok()?;
@@ -420,6 +423,7 @@ async fn fetch_latest_release_tag() -> Result<String, String> {
     Ok(release.tag_name)
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 async fn check_for_update(app_handle: &AppHandle, ytdlp_dir: &Path, binary_path: &Path) {
     let existing = read_update_check(ytdlp_dir);
 

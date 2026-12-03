@@ -2,10 +2,14 @@ use base64::{
     engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD},
     Engine,
 };
-use log::{debug, error};
+use log::debug;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
+use log::error;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use std::process::{Command, Stdio};
 use tauri::{command, AppHandle};
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 use crate::ytdlp_setup::ensure_binary;
 
 #[derive(serde::Serialize, Debug, PartialEq, specta::Type)]
@@ -53,6 +57,7 @@ pub struct YtdlpPlaylistInfo {
     pub entries: Vec<YtdlpPlaylistEntry>,
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 #[derive(serde::Deserialize)]
 struct YtdlpJson {
     id: Option<String>,
@@ -75,6 +80,7 @@ struct YtdlpJson {
     upload_date: Option<String>,
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn build_args<'a>(options: &[&'a str], target: &'a str) -> Vec<&'a str> {
     let mut args = vec!["--geo-bypass"];
     args.extend_from_slice(options);
@@ -83,6 +89,7 @@ fn build_args<'a>(options: &[&'a str], target: &'a str) -> Vec<&'a str> {
     args
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 async fn run_ytdlp(
     app_handle: &AppHandle,
     options: &[&str],
@@ -115,6 +122,7 @@ async fn run_ytdlp(
     Ok(String::from_utf8_lossy(&output.stdout).into_owned())
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn parse_ndjson_entries(stdout: &str) -> Vec<YtdlpJson> {
     stdout
         .lines()
@@ -123,6 +131,7 @@ fn parse_ndjson_entries(stdout: &str) -> Vec<YtdlpJson> {
         .collect()
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn normalize_artists(info: &YtdlpJson) -> Vec<String> {
     info.artists
         .clone()
@@ -131,6 +140,7 @@ fn normalize_artists(info: &YtdlpJson) -> Vec<String> {
         .unwrap_or_default()
 }
 
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 fn normalize_album_artists(info: &YtdlpJson) -> Vec<String> {
     info.album_artists
         .clone()
