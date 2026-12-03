@@ -1508,10 +1508,10 @@ export const MobileAndroidShell: FC = () => {
                         }}
                         className={`flex min-h-[44px] w-full items-center px-2 text-left transition-all duration-300 ${
                           isActive
-                            ? 'text-[1.65rem] leading-snug font-extrabold text-current opacity-100'
+                            ? 'text-foreground text-[1.65rem] leading-snug font-extrabold opacity-100'
                             : isPast
-                              ? 'text-xl leading-snug font-semibold opacity-35'
-                              : 'text-xl leading-snug font-semibold opacity-55 hover:opacity-80'
+                              ? 'text-muted-foreground text-xl leading-snug font-semibold opacity-40'
+                              : 'text-muted-foreground text-xl leading-snug font-semibold opacity-70 hover:opacity-100'
                         }`}
                       >
                         {line.text}

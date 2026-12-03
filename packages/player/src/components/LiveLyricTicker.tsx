@@ -59,11 +59,13 @@ export const LiveLyricTicker: FC<LiveLyricTickerProps> = ({ variant }) => {
   return (
     <div
       data-testid="live-lyric-ticker"
-      className={`border-border/40 flex items-center justify-between gap-2 border-t px-3 transition-colors ${
+      className={`border-border/40 surface-card flex items-center justify-between gap-2 border-t px-3 transition-colors ${
         variant === 'desktop' ? 'h-7 text-xs' : 'h-6 text-[11px]'
       }`}
       style={{
-        background: `linear-gradient(90deg, ${dominantColor}22, rgba(0,0,0,0.35), ${dominantColor}22)`,
+        // Artwork tint only: the old rgba(0,0,0,0.35) slab went dark-on-dark
+        // under light palettes; surface-card keeps the strip on theme tokens.
+        backgroundImage: `linear-gradient(90deg, ${dominantColor}22, transparent, ${dominantColor}22)`,
       }}
     >
       <button
@@ -90,7 +92,7 @@ export const LiveLyricTicker: FC<LiveLyricTickerProps> = ({ variant }) => {
         onClick={() => setFloatingLyricsEnabled(false)}
         aria-label="Hide live lyric bar"
         title="Hide live lyric bar"
-        className="flex size-5 shrink-0 items-center justify-center rounded opacity-55 transition hover:bg-white/10 hover:opacity-100"
+        className="hover:bg-foreground/10 flex size-5 shrink-0 cursor-pointer items-center justify-center rounded opacity-55 transition hover:opacity-100"
       >
         <X size={11} />
       </button>
