@@ -51,13 +51,21 @@ export class StreamResolution {
             codec: downloaded.codec,
           };
           let nextTrack = item.track;
+          if (!nextTrack.artwork && downloaded.artworkUrl) {
+            nextTrack = {
+              ...nextTrack,
+              artwork: {
+                items: [{ url: downloaded.artworkUrl, purpose: 'cover' }],
+              },
+            };
+          }
           if (
             item.track.streamCandidates &&
             item.track.streamCandidates.length > 0
           ) {
             const [head, ...rest] = item.track.streamCandidates;
             nextTrack = {
-              ...item.track,
+              ...nextTrack,
               streamCandidates: [
                 head.stream
                   ? head
@@ -75,7 +83,7 @@ export class StreamResolution {
               id: downloaded.streamId,
             };
             nextTrack = {
-              ...item.track,
+              ...nextTrack,
               streamCandidates: [
                 {
                   id: downloaded.streamId,

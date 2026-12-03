@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { create } from 'zustand';
 
 import type { StreamCandidate, Track } from '@nuclearplayer/model';
+import { pickArtwork } from '@nuclearplayer/model';
 
 import { hasFreshStream, streamingHost } from '../services/streamingHost';
 import { candidatesForTrack } from '../services/streamResolution/candidateSource';
@@ -93,6 +94,7 @@ export type DownloadedTrackInfo = {
   streamId?: string;
   provider?: string;
   candidateTitle?: string;
+  artworkUrl?: string;
   downloadedAtIso: string;
 };
 
@@ -386,6 +388,10 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
       }
 
       const stream = downloadedFrom.stream;
+      const artworkUrl =
+        pickArtwork(track.artwork, 'thumbnail', 512)?.url ??
+        pickArtwork(track.album?.artwork, 'thumbnail', 512)?.url ??
+        downloadedFrom.thumbnail;
       const info: DownloadedTrackInfo = {
         key,
         fileName,
@@ -397,6 +403,7 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
         streamId: downloadedFrom.id,
         provider: downloadedFrom.source?.provider,
         candidateTitle: downloadedFrom.title,
+        artworkUrl,
         downloadedAtIso: new Date().toISOString(),
       };
 
