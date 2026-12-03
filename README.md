@@ -21,6 +21,16 @@ originally built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclea
 - hardened: no in-app APK sideloading, scoped file access, rate-limited peer sync off by default
 - better sound, better security, works with VPN/proxy
 
+## screenshots
+
+<p align="center">
+  <img src="assets/screenshots/search.png" width="180" alt="search" />
+  <img src="assets/screenshots/album.png" width="180" alt="album" />
+  <img src="assets/screenshots/now-playing.png" width="180" alt="now playing" />
+  <img src="assets/screenshots/lyrics.png" width="180" alt="lyrics" />
+  <img src="assets/screenshots/queue.png" width="180" alt="queue" />
+</p>
+
 ## downloads
 
 get apk from [github releases](https://github.com/sonariumapp/sonarium/releases).
