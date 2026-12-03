@@ -17,6 +17,8 @@ import {
   RefreshCw,
   Repeat,
   Repeat1,
+  RotateCcw,
+  RotateCw,
   Send,
   Shuffle,
   SkipBack,
@@ -290,6 +292,16 @@ export const MobileAndroidShell: FC = () => {
     const modes: RepeatMode[] = ['off', 'all', 'one'];
     const idx = modes.indexOf(repeatMode ?? 'off');
     setRepeatMode(modes[(idx + 1) % modes.length]);
+  };
+
+  // Seek-skip (10s back/forward): position is read from the store at press
+  // time because the hook value can lag one render behind during playback.
+  // seekTo already clamps to [0, duration].
+  const SKIP_SECONDS = 10;
+  const handleSeekSkip = (deltaSeconds: number) => {
+    haptic('light');
+    const { seek: pos } = useSoundStore.getState();
+    useSoundStore.getState().seekTo(pos + deltaSeconds);
   };
 
   const handleCycleSleepTimer = () => {
@@ -1362,32 +1374,65 @@ export const MobileAndroidShell: FC = () => {
                   )}
                 </div>
 
-                {/* Seek Slider */}
+                {/* Seek Slider with 10s skip buttons flanking it. They sit
+                    next to the timeline they act on so their purpose reads
+                    without labels, and the transport row below stays five
+                    buttons: a seventh 44px target cannot fit a 360px phone.
+                    10s is the standard seek-skip step in music apps.
+                    The after: pseudo widens each 36px button to a 48px touch
+                    field, the same hit-area pattern as the transport row
+                    (R-03). */}
                 <div className="space-y-1">
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration > 0 ? duration : 100}
-                    step={0.5}
-                    value={scrubTime ?? position}
-                    onChange={(e) => {
-                      const val = Number(e.target.value);
-                      pendingScrubRef.current = val;
-                      setScrubTime(val);
-                    }}
-                    onPointerUp={commitSeekScrub}
-                    onPointerCancel={commitSeekScrub}
-                    onMouseUp={commitSeekScrub}
-                    onTouchEnd={commitSeekScrub}
-                    onTouchCancel={commitSeekScrub}
-                    onKeyUp={commitSeekScrub}
-                    onBlur={commitSeekScrub}
-                    // The after: pseudo widens the touch field of this 4px
-                    // track to ~28px vertically; same hit-area pattern as the
-                    // transport buttons, which keeps the thin look while
-                    // meeting a usable touch target (R-03).
-                    className="accent-primary relative h-1 w-full cursor-pointer appearance-none rounded-full after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
-                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
+                      onClick={() => handleSeekSkip(-SKIP_SECONDS)}
+                      aria-label={`Skip back ${SKIP_SECONDS} seconds`}
+                    >
+                      <span className="relative">
+                        <RotateCcw size={21} />
+                        <span className="absolute inset-0 flex items-center justify-center text-[8px] leading-none font-bold">
+                          {SKIP_SECONDS}
+                        </span>
+                      </span>
+                    </button>
+                    <input
+                      type="range"
+                      min={0}
+                      max={duration > 0 ? duration : 100}
+                      step={0.5}
+                      value={scrubTime ?? position}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        pendingScrubRef.current = val;
+                        setScrubTime(val);
+                      }}
+                      onPointerUp={commitSeekScrub}
+                      onPointerCancel={commitSeekScrub}
+                      onMouseUp={commitSeekScrub}
+                      onTouchEnd={commitSeekScrub}
+                      onTouchCancel={commitSeekScrub}
+                      onKeyUp={commitSeekScrub}
+                      onBlur={commitSeekScrub}
+                      // The after: pseudo widens the touch field of this 4px
+                      // track to ~28px vertically; same hit-area pattern as
+                      // the transport buttons, which keeps the thin look while
+                      // meeting a usable touch target (R-03).
+                      className="accent-primary relative h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-full after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+                    />
+                    <button
+                      className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
+                      onClick={() => handleSeekSkip(SKIP_SECONDS)}
+                      aria-label={`Skip forward ${SKIP_SECONDS} seconds`}
+                    >
+                      <span className="relative">
+                        <RotateCw size={21} />
+                        <span className="absolute inset-0 flex items-center justify-center text-[8px] leading-none font-bold">
+                          {SKIP_SECONDS}
+                        </span>
+                      </span>
+                    </button>
+                  </div>
                   <div className="mt-1 flex justify-between text-[11px] text-current/60 tabular-nums">
                     <span>{formatSeconds(scrubTime ?? position)}</span>
                     <span>{formatSeconds(duration)}</span>
