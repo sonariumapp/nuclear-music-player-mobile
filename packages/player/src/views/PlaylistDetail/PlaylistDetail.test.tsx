@@ -6,13 +6,13 @@ import { vi, type Mock } from 'vitest';
 
 import type { PlaylistItem } from '@nuclearplayer/model';
 
-import { PlayerBarWrapper } from '../../integration-tests/PlayerBar.test-wrapper';
 import { QueueWrapper } from '../../integration-tests/Queue.test-wrapper';
 import { providersHost } from '../../services/providersHost';
 import { useDownloadStore } from '../../stores/downloadStore';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
+import { useSoundStore } from '../../stores/soundStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import { PlaylistBuilder } from '../../test/builders/PlaylistBuilder';
@@ -44,9 +44,11 @@ vi.mock('sonner', () => ({
   },
 }));
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn().mockResolvedValue(9100),
-}));
+vi.mock('@tauri-apps/api/core', async () => {
+  const { defaultInvokeResult } =
+    await import('../../test/utils/defaultInvokeResult');
+  return { invoke: vi.fn((cmd: string) => defaultInvokeResult(cmd)) };
+});
 
 const defaultPlaylist = () =>
   new PlaylistBuilder()
@@ -150,7 +152,7 @@ describe('PlaylistDetail view', () => {
     expect(queueItems[0]?.title).toBe('Giant Steps');
     expect(queueItems[1]?.title).toBe('So What');
     await waitFor(() => {
-      expect(PlayerBarWrapper.isPlaying).toBe(true);
+      expect(useSoundStore.getState().status).toBe('playing');
     });
   });
 
