@@ -17,6 +17,7 @@ originally built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclea
 - plugins still work
 - uses nuclear related backend/APIs, no random APIs
 - no telemetry, no tracking, no weird pings
+- no accounts, no google play, no microtransactions. free, entirely
 - hardened: no in-app APK sideloading, scoped file access, rate-limited peer sync off by default
 - better sound, better security, works with VPN/proxy
 

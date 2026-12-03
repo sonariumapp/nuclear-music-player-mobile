@@ -17,6 +17,12 @@ downloads once. if you only play local files you can use it offline.
 
 planned, not yet. see [[installation]] and [[roadmap]].
 
+## is it free?
+
+fully. no accounts, no store, no microtransactions, no google play
+anything. the whole app is agpl and every feature is in the build you
+download.
+
 ## how do i verify an apk?
 
 if a sha256 is published with the release, compare it:
