@@ -586,7 +586,12 @@ export const syncAudioElementDsp = () => {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext })
           .webkitAudioContext;
-      const ctx = new AudioCtx();
+      // No sampleRate override: the context must run at the device output
+      // rate so the element's audio is never resampled by the graph.
+      // 'playback' asks for a deeper output buffer, which absorbs the
+      // latency jitter of a Bluetooth link once audio routes through the
+      // graph (the default interactive buffer underruns more easily there).
+      const ctx = new AudioCtx({ latencyHint: 'playback' });
       const source = ctx.createMediaElementSource(audio);
 
       const bassFilter = ctx.createBiquadFilter();

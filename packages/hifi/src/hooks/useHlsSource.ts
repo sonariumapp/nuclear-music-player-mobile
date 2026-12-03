@@ -58,7 +58,12 @@ export const useHlsSource = (
       // hls.js defaults keep every appended segment behind the playhead
       // (backBufferLength: Infinity), so long streams grow without bound.
       // A finite back buffer lets hls.js trim what it already played.
-      const hls = new Hls({ backBufferLength: 90 });
+      // testBandwidth: false skips the "start at the lowest rendition and
+      // ramp up" bitrate test. Audio streams are a few hundred kbps at most,
+      // so ABR's default 500kbps estimate already starts at the top
+      // rendition; without this the first seconds of every track play at
+      // the lowest quality, which is audible on Bluetooth.
+      const hls = new Hls({ backBufferLength: 90, testBandwidth: false });
       // MSE-fed audio never fires the element's own 'error' event, so
       // without this listener a fatal hls.js failure froze the player with
       // no report and no recovery. Fatal failures route the same way the
