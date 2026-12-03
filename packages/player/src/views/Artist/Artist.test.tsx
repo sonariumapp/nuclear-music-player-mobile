@@ -1,9 +1,9 @@
 import { stripResolutionState } from '@nuclearplayer/model';
 
-import { useSoundStore } from '../../stores/soundStore';
 import { providersHost } from '../../services/providersHost';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
+import { useSoundStore } from '../../stores/soundStore';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import {
   createMockCandidate,
