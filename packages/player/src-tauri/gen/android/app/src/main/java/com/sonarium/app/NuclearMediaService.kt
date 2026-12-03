@@ -28,6 +28,7 @@ import androidx.media3.session.MediaSessionService
 import androidx.media3.session.MediaStyleNotificationHelper
 import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
@@ -58,6 +59,10 @@ class NuclearMediaService : MediaSessionService() {
     private const val CHANNEL_ID = "nuclear_playback"
     private const val NOTIFICATION_ID = 4242
     private const val POSITION_TICK_MS = 250L
+    private const val ARTWORK_MAX_DIMENSION = 512
+    // Refuse anything above this: real covers compress far smaller, so hitting
+    // the cap means the body is not a cover we should spend memory on.
+    private const val ARTWORK_MAX_BYTES = 20 * 1024 * 1024
     const val ACTION_PLAY = "com.sonarium.app.media.PLAY"
     const val ACTION_PAUSE = "com.sonarium.app.media.PAUSE"
     const val ACTION_NEXT = "com.sonarium.app.media.NEXT"
@@ -539,8 +544,10 @@ class NuclearMediaService : MediaSessionService() {
         conn.connectTimeout = 8000
         conn.readTimeout = 8000
         conn.setRequestProperty("User-Agent", "Mozilla/5.0 NuclearPlayer")
-        conn.inputStream.use { BitmapFactory.decodeStream(it) }?.let { scale(it) }
-      } catch (_: Exception) {
+        conn.inputStream.use { decodeBounded(it) }
+      } catch (_: Throwable) {
+        // Throwable, not Exception: OutOfMemoryError is an Error, and one
+        // escaping this thread kills the whole process.
         null
       }
       if (bmp != null) {
@@ -556,11 +563,55 @@ class NuclearMediaService : MediaSessionService() {
     }
   }
 
+  /**
+   * Artwork URLs are untrusted sizes: a 3000x3000 cover decodes to ~36MB and
+   * an 8000x8000 one to ~250MB, enough to OOM the process under memory
+   * pressure. Read a capped buffer, decode bounds first, then sample down so
+   * the full bitmap never materializes.
+   */
+  private fun decodeBounded(input: InputStream): Bitmap? {
+    var bytes = ByteArray(1 shl 20)
+    var read = 0
+    while (read < ARTWORK_MAX_BYTES) {
+      if (read == bytes.size) {
+        bytes = bytes.copyOf(minOf(bytes.size * 2, ARTWORK_MAX_BYTES))
+      }
+      val n = input.read(bytes, read, bytes.size - read)
+      if (n < 0) break
+      read += n
+    }
+    // Hit the cap (or beyond): not a cover, refuse.
+    if (read == ARTWORK_MAX_BYTES) return null
+
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeByteArray(bytes, 0, read, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+
+    val opts = BitmapFactory.Options().apply {
+      inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, ARTWORK_MAX_DIMENSION)
+    }
+    val decoded = BitmapFactory.decodeByteArray(bytes, 0, read, opts) ?: return null
+    val scaled = scale(decoded)
+    if (scaled !== decoded) decoded.recycle()
+    return scaled
+  }
+
+  /** Largest power of two keeping the shorter side at or above [target]. */
+  private fun sampleSizeFor(width: Int, height: Int, target: Int): Int {
+    var sample = 1
+    while (minOf(width, height) / (sample * 2) >= target) {
+      sample *= 2
+    }
+    return sample
+  }
+
   private fun scale(src: Bitmap): Bitmap {
-    val max = 512
+    val max = ARTWORK_MAX_DIMENSION
     if (src.width <= max && src.height <= max) return src
     val ratio = minOf(max.toFloat() / src.width, max.toFloat() / src.height)
-    return Bitmap.createScaledBitmap(src, (src.width * ratio).toInt(), (src.height * ratio).toInt(), true)
+    val scaled = Bitmap.createScaledBitmap(src, (src.width * ratio).toInt(), (src.height * ratio).toInt(), true)
+    if (scaled !== src) src.recycle()
+    return scaled
   }
 
   private fun notificationManager() =
