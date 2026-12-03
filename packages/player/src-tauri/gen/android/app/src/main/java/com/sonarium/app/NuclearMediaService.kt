@@ -31,6 +31,7 @@ import com.google.common.collect.ImmutableList
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.UUID
 import kotlin.concurrent.thread
 
 /**
@@ -307,6 +308,9 @@ class NuclearMediaService : MediaSessionService() {
     player.addListener(playerListener)
 
     session = MediaSession.Builder(this, player)
+      // media3 1.8 requires unique session ids; a per-instance uuid keeps
+      // restarts from colliding with a session that was not yet released.
+      .setId(UUID.randomUUID().toString())
       .setSessionActivity(contentIntent())
       .setCallback(sessionCallback)
       .build()
@@ -358,6 +362,10 @@ class NuclearMediaService : MediaSessionService() {
     stopTicking()
     unregisterNoisy()
     player.removeListener(playerListener)
+    // release the session so media3's unique-id registry frees it; without
+    // this the next onCreate throws "Session ID must be unique" and kills
+    // the whole app.
+    session.release()
     player.release()
     super.onDestroy()
   }

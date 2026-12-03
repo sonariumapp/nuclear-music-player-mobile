@@ -33,7 +33,7 @@
     "createUpdaterArtifacts": false,
     "targets": [],
     "android": {
-      "versionCode": 1000005,
+      "versionCode": 1000006,
       "debugApplicationIdSuffix": ".debug"
     },
     "icon": [
