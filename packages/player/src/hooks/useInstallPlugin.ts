@@ -35,6 +35,13 @@ export const useInstallPlugin = () => {
       });
 
       try {
+        // Reinstalling over a loaded plugin: unload it first, so
+        // loadPluginFromPath does not early-return and leave the registry
+        // pointing at the temp download path that cleanup removes below.
+        if (usePluginStore.getState().plugins[plugin.id]) {
+          await usePluginStore.getState().unloadPlugin(plugin.id);
+        }
+
         const now = new Date().toISOString();
         await upsertRegistryEntry({
           id: plugin.id,
