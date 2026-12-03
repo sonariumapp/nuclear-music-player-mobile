@@ -37,7 +37,7 @@ const CardBase: FC<CardProps> = ({
 }) => (
   <div
     data-testid="card-container"
-    className={cn('group relative w-42', className)}
+    className={cn('group relative w-42 max-w-full', className)}
   >
     <Button
       data-testid="card"

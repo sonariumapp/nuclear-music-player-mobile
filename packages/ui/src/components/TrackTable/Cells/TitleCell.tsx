@@ -24,7 +24,9 @@ const AddToQueueButton: FC<AddToQueueButtonProps> = ({ label, onClick }) => (
     data-testid="add-to-queue-button"
     size="icon-sm"
     variant="text"
-    className="opacity-0 transition-none group-hover:opacity-100"
+    // Visible on touch like the context-menu button: hover-only reveal leaves
+    // an invisible control on phones (R-26).
+    className="opacity-0 transition-none group-hover:opacity-100 max-md:opacity-100"
     onClick={(e) => {
       e.stopPropagation();
       onClick();

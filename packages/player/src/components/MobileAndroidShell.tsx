@@ -654,7 +654,9 @@ export const MobileAndroidShell: FC = () => {
               />
             </div>
 
-            <div className="bg-background/60 relative size-11 shrink-0 overflow-hidden rounded-[6px] shadow-sm">
+            {/* No shadow on the mini cover: invisible at 44px, pure
+                decoration, one less composited layer. */}
+            <div className="bg-background/60 relative size-11 shrink-0 overflow-hidden rounded-[6px]">
               {miniCoverUrl ? (
                 <img
                   src={miniCoverUrl}
@@ -1054,7 +1056,10 @@ export const MobileAndroidShell: FC = () => {
               <ChevronDown size={24} />
             </button>
 
-            <div className="flex items-center rounded-full bg-black/20 p-0.5 text-[12px] font-medium backdrop-blur-sm">
+            {/* No backdrop blur here: a persistent blur on the always-visible
+                header pill is pure decoration (R-10 dose) and a constant GPU
+                cost in Android WebView; the darker tint keeps contrast. */}
+            <div className="flex items-center rounded-full bg-black/30 p-0.5 text-[12px] font-medium">
               {(
                 [
                   ['player', 'Player'],
@@ -1369,7 +1374,11 @@ export const MobileAndroidShell: FC = () => {
                     onTouchCancel={commitSeekScrub}
                     onKeyUp={commitSeekScrub}
                     onBlur={commitSeekScrub}
-                    className="accent-primary h-1 w-full cursor-pointer appearance-none rounded-full"
+                    // The after: pseudo widens the touch field of this 4px
+                    // track to ~28px vertically; same hit-area pattern as the
+                    // transport buttons, which keeps the thin look while
+                    // meeting a usable touch target (R-03).
+                    className="accent-primary relative h-1 w-full cursor-pointer appearance-none rounded-full after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
                   />
                   <div className="mt-1 flex justify-between text-[11px] text-current/60 tabular-nums">
                     <span>{formatSeconds(scrubTime ?? position)}</span>
@@ -1624,7 +1633,10 @@ export const MobileAndroidShell: FC = () => {
       {/* Multi-Source Stream Switcher Sheet */}
       {streamPickerOpen && track && currentItem && (
         <div
-          className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/60 backdrop-blur-xs"
+          // Dim only, no backdrop blur: the blur re-renders every frame
+          // while the sheet animates over it and adds nothing the 60% black
+          // dim does not already do.
+          className="fixed inset-0 z-[60] flex flex-col justify-end bg-black/60"
           onClick={() => setStreamPickerOpen(false)}
         >
           <div
@@ -1641,7 +1653,7 @@ export const MobileAndroidShell: FC = () => {
                   🔀 Switch Audio Stream
                 </div>
                 <div className="truncate text-[11px] opacity-70">
-                  {track.title} — {artistName}
+                  {track.title} • {artistName}
                 </div>
               </div>
               <button
@@ -1704,6 +1716,8 @@ export const MobileAndroidShell: FC = () => {
                   const providerLabel =
                     cand.source?.provider?.replace(/^nuclear:/, '') || 'stream';
                   return (
+                    // min-h-11 keeps single-line candidate rows at the 44px
+                    // tap minimum (R-03).
                     <button
                       key={`${cand.source?.provider ?? 'p'}-${cand.id}-${idx}`}
                       onClick={() => {
@@ -1717,7 +1731,7 @@ export const MobileAndroidShell: FC = () => {
                           `🔀 Switched stream: ${cand.title || cand.id}`,
                         );
                       }}
-                      className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${
+                      className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98] ${
                         isActive
                           ? 'bg-primary text-primary-foreground border-transparent font-bold shadow'
                           : 'border-border bg-black/15'

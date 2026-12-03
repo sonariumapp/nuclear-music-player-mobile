@@ -47,14 +47,18 @@ export const SearchBox: FC = () => {
         onBlur={closePopover}
         placeholder={t('placeholder')}
         tone="secondary"
-        className="h-8 px-8"
+        // 44px tall on phones (R-03): the top-bar search is a primary touch
+        // control and h-8 is a 32px target. Desktop keeps h-8.
+        className="h-8 px-8 max-md:h-11"
       />
       {query.length > 0 && (
         <Button
           data-testid="search-box-clear"
           variant="text"
           onClick={clear}
-          className="absolute top-1/2 right-1 size-6 -translate-y-1/2 justify-center p-0"
+          // after: extends the 24px icon to a 44px touch field (R-03) without
+          // moving the visible hit box away from the icon.
+          className="absolute top-1/2 right-1 size-6 -translate-y-1/2 justify-center p-0 after:absolute after:-inset-2.5 after:content-['']"
         >
           <X className="size-4" />
         </Button>

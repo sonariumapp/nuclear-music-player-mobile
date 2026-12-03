@@ -74,9 +74,12 @@ export const PlayerWorkspaceSidebar: FC<PlayerWorkspaceSidebarProps> = ({
           'surface-sidebar-right border-l-(length:--border-width)':
             side === 'right',
           'w-0 border-0': isMobile && isCollapsed,
-          'absolute inset-y-0 left-0 z-40 shadow-2xl':
+          // No soft shadow on the mobile drawers: the 2px hard border plus the
+          // dim overlay already separate them, and a full-height blurred
+          // shadow re-rasterizes while the drawer animates (Android WebView).
+          'absolute inset-y-0 left-0 z-40':
             isMobile && side === 'left' && !isCollapsed,
-          'absolute inset-y-0 right-0 z-40 shadow-2xl':
+          'absolute inset-y-0 right-0 z-40':
             isMobile && side === 'right' && !isCollapsed,
         },
         className,

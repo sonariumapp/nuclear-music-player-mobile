@@ -126,7 +126,7 @@ export const TrackContextMenuSubmenuContent: FC<
     <DropdownMenu.Portal>
       <DropdownMenu.SubContent
         collisionPadding={8}
-        className="surface-background border-border data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-48 max-w-[calc(100vw-16px)] overflow-x-hidden overflow-y-auto rounded-sm border-(length:--border-width) shadow-lg backdrop-blur-xl outline-none"
+        className="surface-background border-border data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] w-48 max-w-[calc(100vw-16px)] overflow-x-hidden overflow-y-auto rounded-sm border-(length:--border-width) shadow-lg outline-none"
         sideOffset={4}
         data-testid="submenu-content"
       >
