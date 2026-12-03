@@ -1,5 +1,10 @@
-import { QueryClient } from '@tanstack/react-query';
-import { createMemoryHistory, createRouter } from '@tanstack/react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRouter,
+  RouterContextProvider,
+} from '@tanstack/react-router';
+import { platform } from '@tauri-apps/plugin-os';
 import {
   fireEvent,
   render,
@@ -8,14 +13,17 @@ import {
   within,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { I18nextProvider } from 'react-i18next';
 
+import { i18n } from '@nuclearplayer/i18n';
 import type { QueueItem, Track } from '@nuclearplayer/model';
+import { Platform, PlatformProvider } from '@nuclearplayer/ui';
 
-import App from '../../App';
 import { routeTree } from '../../routeTree.gen';
 import { useQueueStore } from '../../stores/queue/queueStore';
 import { useSettingsStore } from '../../stores/settingsStore';
 import { useSoundStore } from '../../stores/soundStore';
+import { ConnectedPlayerBar } from './ConnectedPlayerBar';
 
 const user = userEvent.setup();
 
@@ -111,15 +119,27 @@ export const ConnectedPlayerBarWrapper = {
 
   // Explicit return type is required here to avoid the "The inferred type of 'ConnectedPlayerBarWrapper' cannot be named without a reference to" error
   async mount(): Promise<MountResult> {
+    // The mobile-only strip (70ffa493) unmounted the desktop bar from the app
+    // shell, so the suite mounts it directly with the providers it needs.
+    // RouterContextProvider gives ConnectedNowPlaying's useNavigate a real
+    // router without rendering the route tree around it.
     const history = createMemoryHistory({ initialEntries: ['/dashboard'] });
     const router = createRouter({ routeTree, history });
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } },
     });
     const component = render(
-      <App routerProp={router} queryClientProp={queryClient} />,
+      <PlatformProvider platform={platform() as Platform}>
+        <I18nextProvider i18n={i18n}>
+          <QueryClientProvider client={queryClient}>
+            <RouterContextProvider router={router}>
+              <ConnectedPlayerBar />
+            </RouterContextProvider>
+          </QueryClientProvider>
+        </I18nextProvider>
+      </PlatformProvider>,
     );
-    await screen.findByTestId('dashboard-view');
+    await screen.findByTestId('player-shuffle-button');
     return { ...component, router };
   },
 
