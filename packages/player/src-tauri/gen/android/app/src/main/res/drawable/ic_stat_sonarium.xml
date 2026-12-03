@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome sonarium mark for the status bar / media notification.
+     Source creature bbox in the 512 viewBox: x 76..436 (360 wide), y 128..392 (264 tall).
+     scale = 20 / 360 = 0.0555556, so the mark renders 20 x 14.67dp.
+     scaled bbox starts at 76*s = 4.2222, 128*s = 7.1111, so the translates compensate:
+     translateX = (24 - 20)/2 - 76*s = -2.2222, translateY = (24 - 14.67)/2 - 128*s = -2.4444,
+     mapping the bbox to exactly x 2..22, y 4.67..19.33.
+     Even-odd fill punches the two eye circles out of the silhouette. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.0555556"
+        android:scaleY="0.0555556"
+        android:translateX="-2.2222"
+        android:translateY="-2.4444">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M256,168 L224,128 Q214,148 208,172 Q152,162 96,200 Q72,220 76,236 Q118,242 122,306 Q142,296 166,306 Q182,318 190,350 Q224,340 246,368 Q252,382 256,392 Q262,380 268,366 Q288,340 322,350 Q330,316 346,306 Q370,296 390,306 Q394,242 436,236 Q440,220 416,200 Q360,162 304,172 Q298,148 288,128 Z M209,222 A17,17 0 1 0 243,222 A17,17 0 1 0 209,222 Z M269,222 A17,17 0 1 0 303,222 A17,17 0 1 0 269,222 Z" />
+    </group>
+</vector>

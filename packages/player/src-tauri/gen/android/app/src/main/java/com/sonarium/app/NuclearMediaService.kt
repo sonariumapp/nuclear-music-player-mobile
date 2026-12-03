@@ -433,7 +433,7 @@ class NuclearMediaService : MediaSessionService() {
     val current = current
     val p = player
     return NowPlaying(
-      title = current?.title ?: "Nuclear",
+      title = current?.title ?: "Sonarium",
       artist = current?.artist ?: "",
       album = current?.album ?: "",
       artworkUrl = current?.artworkUrl ?: "",
@@ -446,7 +446,7 @@ class NuclearMediaService : MediaSessionService() {
   }
 
   private fun defaultNowPlaying() =
-    NowPlaying("Nuclear", "", "", "", true, 0, 0, false, false)
+    NowPlaying("Sonarium", "", "", "", true, 0, 0, false, false)
 
   private fun durationMsSafe(): Long =
     player.duration.takeIf { it != C.TIME_UNSET } ?: (current?.durationMs ?: 0L)
@@ -672,7 +672,7 @@ class NuclearMediaService : MediaSessionService() {
     } ?: Notification.MediaStyle()
 
     return builder
-      .setSmallIcon(R.drawable.ic_stat_nuclear)
+      .setSmallIcon(R.drawable.ic_stat_sonarium)
       .setContentTitle(state.title)
       .setContentText(state.artist)
       .setSubText(state.album.ifBlank { null })

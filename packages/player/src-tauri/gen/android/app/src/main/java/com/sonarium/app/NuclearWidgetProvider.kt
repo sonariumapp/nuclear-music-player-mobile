@@ -37,7 +37,7 @@ class NuclearWidgetProvider : AppWidgetProvider() {
       art: Bitmap?,
     ) {
       lastTitle = title.ifBlank { "Sonarium" }
-      lastArtist = artist.ifBlank { "Nuclear Player" }
+      lastArtist = artist.ifBlank { "Sonarium" }
       lastIsPlaying = isPlaying
       lastArt = art
 
