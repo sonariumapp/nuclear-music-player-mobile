@@ -24,6 +24,13 @@
     "errors": {
       "network": "Errore di rete. Controlla la tua connessione.",
       "notFound": "Non trovato"
+    },
+    "errorRoute": {
+      "title": "Qualcosa è andato storto",
+      "description": "Un errore imprevisto ha fermato questa schermata. Libreria e impostazioni sono intatte.",
+      "retry": "Riprova",
+      "home": "Vai alla home",
+      "details": "Dettagli tecnici"
     }
   },
   "navigation": {

@@ -24,6 +24,13 @@
     "errors": {
       "network": "Error de red. Por favor, verifica tu conexión.",
       "notFound": "No encontrado"
+    },
+    "errorRoute": {
+      "title": "Algo salió mal",
+      "description": "Un error inesperado detuvo esta pantalla. Tu biblioteca y ajustes no se han tocado.",
+      "retry": "Reintentar",
+      "home": "Ir al inicio",
+      "details": "Detalles técnicos"
     }
   },
   "navigation": {

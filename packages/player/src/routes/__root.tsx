@@ -1,4 +1,8 @@
-import { createRootRoute, useRouter } from '@tanstack/react-router';
+import {
+  createRootRoute,
+  ErrorComponentProps,
+  useRouter,
+} from '@tanstack/react-router';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   CableIcon,
@@ -15,6 +19,7 @@ import { useEffect } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import {
+  Button,
   PlayerShell,
   PlayerWorkspace,
   RouteTransition,
@@ -249,6 +254,41 @@ const RootComponent = () => {
   );
 };
 
+// Route errors used to take the whole tree down with tanstack's unstyled
+// default screen, whose Show Error button sat under the status bar where
+// it could not be tapped. This one is self-contained, token styled, and
+// tappable on phones: safe-area top padding, the message visible, and
+// two real ways out (retry the route, or go home).
+const RouteErrorScreen = ({ error, reset }: ErrorComponentProps) => {
+  const { t } = useTranslation('common');
+  const router = useRouter();
+  const message = error instanceof Error ? error.message : String(error);
+
+  return (
+    <div className="surface-background text-foreground flex h-dvh flex-col items-center justify-center gap-4 px-[clamp(16px,5vw,24px)] pt-[max(1.75rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center">
+      <h1 className="font-heading text-2xl font-extrabold">
+        {t('errorRoute.title')}
+      </h1>
+      <p className="max-w-[420px] text-sm opacity-70">
+        {t('errorRoute.description')}
+      </p>
+      <pre className="border-border surface-input max-h-40 w-full max-w-[560px] overflow-auto rounded-md border-(length:--border-width) p-3 text-left font-mono text-xs [overflow-wrap:anywhere]">
+        {error instanceof Error ? error.message : message}
+      </pre>
+      <div className="flex gap-3">
+        <Button onClick={() => reset()}>{t('errorRoute.retry')}</Button>
+        <Button
+          variant="secondary"
+          onClick={() => router.navigate({ to: '/' })}
+        >
+          {t('errorRoute.home')}
+        </Button>
+      </div>
+    </div>
+  );
+};
+
 export const Route = createRootRoute({
   component: RootComponent,
+  errorComponent: RouteErrorScreen,
 });

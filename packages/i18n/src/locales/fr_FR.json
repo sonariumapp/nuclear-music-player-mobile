@@ -24,6 +24,13 @@
     "errors": {
       "network": "Erreur réseau. Veuillez vérifier votre connexion.",
       "notFound": "Introuvable"
+    },
+    "errorRoute": {
+      "title": "Quelque chose a mal tourné",
+      "description": "Une erreur inattendue a arrêté cet écran. Votre bibliothèque et vos réglages sont intacts.",
+      "retry": "Réessayer",
+      "home": "Aller à l'accueil",
+      "details": "Détails techniques"
     }
   },
   "navigation": {

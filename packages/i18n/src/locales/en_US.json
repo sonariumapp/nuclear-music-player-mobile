@@ -24,6 +24,13 @@
     "errors": {
       "network": "Network error. Please check your connection.",
       "notFound": "Not found"
+    },
+    "errorRoute": {
+      "title": "Something went wrong",
+      "description": "An unexpected error stopped this screen. Your library and settings are untouched.",
+      "retry": "Try again",
+      "home": "Go home",
+      "details": "Technical details"
     }
   },
   "navigation": {

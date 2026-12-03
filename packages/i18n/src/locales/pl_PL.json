@@ -24,6 +24,13 @@
     "errors": {
       "network": "Błąd sieci. Sprawdź swoje połączenie.",
       "notFound": "Nie znaleziono"
+    },
+    "errorRoute": {
+      "title": "Coś poszło nie tak",
+      "description": "Nieoczekiwany błąd zatrzymał ten ekran. Biblioteka i ustawienia zostały nienaruszone.",
+      "retry": "Spróbuj ponownie",
+      "home": "Wróć na start",
+      "details": "Szczegóły techniczne"
     }
   },
   "navigation": {

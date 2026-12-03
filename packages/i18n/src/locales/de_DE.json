@@ -24,6 +24,13 @@
     "errors": {
       "network": "Netzwerkfehler. Bitte überprüfe deine Verbindung.",
       "notFound": "Nicht gefunden"
+    },
+    "errorRoute": {
+      "title": "Etwas ist schiefgelaufen",
+      "description": "Ein unerwarteter Fehler hat diese Ansicht gestoppt. Bibliothek und Einstellungen sind unberührt.",
+      "retry": "Erneut versuchen",
+      "home": "Zur Startseite",
+      "details": "Technische Details"
     }
   },
   "navigation": {

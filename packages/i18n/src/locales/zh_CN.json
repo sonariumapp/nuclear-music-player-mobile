@@ -24,6 +24,13 @@
     "errors": {
       "network": "网络错误。请检查你的连接。",
       "notFound": "未找到"
+    },
+    "errorRoute": {
+      "title": "出了点问题",
+      "description": "意外错误中断了此页面。你的资料库和设置不受影响。",
+      "retry": "重试",
+      "home": "回到首页",
+      "details": "技术详情"
     }
   },
   "navigation": {

@@ -24,6 +24,13 @@
     "errors": {
       "network": "Erro de rede. Verifique sua conexão.",
       "notFound": "Não encontrado"
+    },
+    "errorRoute": {
+      "title": "Algo deu errado",
+      "description": "Um erro inesperado interrompeu esta tela. Sua biblioteca e configurações estão intactas.",
+      "retry": "Tentar novamente",
+      "home": "Ir para o início",
+      "details": "Detalhes técnicos"
     }
   },
   "navigation": {
