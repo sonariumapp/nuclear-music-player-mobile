@@ -1,5 +1,3 @@
-import { invoke } from '@tauri-apps/api/core';
-import { listen } from '@tauri-apps/api/event';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { check, type Update } from '@tauri-apps/plugin-updater';
@@ -140,9 +138,7 @@ export const checkGitHubReleaseFallback = async (): Promise<Update | null> => {
   const isAndroid =
     typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
   const assets = release.assets ?? [];
-  const platform = (await invoke<RuntimePlatformInfo>(
-    'get_runtime_platform',
-  ).catch(() => null)) ?? {
+  const platform: RuntimePlatformInfo = {
     os: isAndroid
       ? 'android'
       : typeof navigator !== 'undefined' && /Win/i.test(navigator.userAgent)
@@ -309,62 +305,13 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
         );
       }
 
-      let unlisten: (() => void) | undefined;
       try {
-        if (!isAndroid && url) {
-          const lowerUrl = url.toLowerCase();
-          if (lowerUrl.endsWith('.exe')) {
-            unlisten = await listen<number>('appimage-update-progress', (e) => {
-              set({ downloadProgress: e.payload });
-            }).catch(() => undefined);
-            const launched = await invoke<boolean>('self_update_windows', {
-              url,
-            }).catch(() => false);
-            if (launched === true) {
-              return;
-            }
-          } else if (lowerUrl.endsWith('.dmg')) {
-            unlisten = await listen<number>('appimage-update-progress', (e) => {
-              set({ downloadProgress: e.payload });
-            }).catch(() => undefined);
-            const opened = await invoke<boolean>('self_update_macos', {
-              url,
-            }).catch(() => false);
-            if (opened === true) {
-              toast.success(
-                `Downloaded Sonarium v${updateInfo.version}. Drag Sonarium to Applications in the opened installer`,
-              );
-              return;
-            }
-          } else if (lowerUrl.endsWith('.appimage')) {
-            unlisten = await listen<number>('appimage-update-progress', (e) => {
-              set({ downloadProgress: e.payload });
-            }).catch(() => undefined);
-            const updatedInPlace = await invoke<boolean>(
-              'self_update_appimage',
-              { url },
-            ).catch(() => false);
-            if (updatedInPlace === true) {
-              toast.success(
-                `Updated AppImage to v${updateInfo.version}, click Restart to apply`,
-              );
-              set({
-                isDownloading: false,
-                isInstalling: false,
-                isReadyToRestart: true,
-                downloadProgress: 100,
-              });
-              return;
-            }
-          }
-        }
         await updateInfo.downloadAndInstall();
       } catch (error) {
         const message = errorMessage(error);
         Logger.updates.error(`Failed to open update download: ${message}`);
         set({ error: message });
       } finally {
-        unlisten?.();
         set({ isDownloading: false, isInstalling: false });
       }
       return;
@@ -404,12 +351,6 @@ export const useUpdaterStore = create<UpdaterState>((set, get) => ({
 
   restartToUpdate: async () => {
     try {
-      const relaunched = await invoke<boolean>('relaunch_appimage').catch(
-        () => false,
-      );
-      if (relaunched === true) {
-        return;
-      }
       await relaunch();
     } catch (error) {
       await reportError('updates', {
