@@ -100,14 +100,10 @@ class ThemeStoreItemWrapper {
 
 export const ThemesWrapper = {
   async mount(opts?: {
-    advancedThemes?: AdvancedThemeFile[];
     marketplaceThemes?: AdvancedThemeFile[];
     activeTheme?: ActiveTheme;
   }): Promise<RenderResult> {
     useThemeStore.setState({
-      ...(opts?.advancedThemes !== undefined && {
-        advancedThemes: opts.advancedThemes,
-      }),
       marketplaceThemes: opts?.marketplaceThemes ?? [],
       activeTheme: opts?.activeTheme ?? { type: 'basic', id: DEFAULT_THEME_ID },
     });
@@ -130,10 +126,6 @@ export const ThemesWrapper = {
     const active = within(section).queryByRole('button', { pressed: true });
     return active?.textContent?.trim() ?? null;
   },
-
-  advancedThemeSelect: createSelectWrapper(() =>
-    screen.getByTestId('advanced-themes'),
-  ),
 
   get marketplaceThemeSelect() {
     const section = screen.queryByTestId('marketplace-themes');
@@ -186,13 +178,10 @@ export const ThemesWrapper = {
     return screen.findByTestId('theme-store-error');
   },
 
-  async mountWithMarketplaceTheme(opts?: {
-    advancedThemes?: AdvancedThemeFile[];
-  }) {
+  async mountWithMarketplaceTheme() {
     this.setupStoreIndex();
     PluginFsMock.setReadTextFile(JSON.stringify(SAKURA_THEME_FILE));
     return this.mount({
-      ...opts,
       marketplaceThemes: [
         { id: 'sakura', name: 'Sakura', path: 'themes/store/sakura.json' },
       ],

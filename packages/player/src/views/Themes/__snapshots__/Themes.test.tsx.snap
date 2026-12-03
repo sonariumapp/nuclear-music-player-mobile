@@ -23,7 +23,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
   >
     <div
       animate="[object Object]"
-      class="border-border surface-background shadow-shadow rounded-md border-(length:--border-width) wrap-anywhere backdrop-blur-xl narrow:inset-0 narrow:rounded-none narrow:border-0 fixed inset-8 flex w-auto max-w-none flex-col p-0 md:flex-row [html[data-android='true']_&]:top-[max(1.75rem,env(safe-area-inset-top))] [html[data-android='true']_&]:bottom-[max(3.25rem,env(safe-area-inset-bottom))]"
+      class="border-border surface-background shadow-shadow rounded-md border-(length:--border-width) wrap-anywhere narrow:inset-0 narrow:rounded-none narrow:border-0 fixed inset-8 flex w-auto max-w-none flex-col p-0 md:flex-row [html[data-android='true']_&]:top-[max(1.75rem,env(safe-area-inset-top))] [html[data-android='true']_&]:bottom-[max(3.25rem,env(safe-area-inset-bottom))]"
       exit="[object Object]"
       initial="[object Object]"
       transition="[object Object]"
@@ -36,7 +36,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
       >
         <button
           aria-label="Close"
-          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center absolute top-3 right-3 z-20"
+          class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center max-md:size-11 absolute top-3 right-3 z-20"
           data-headlessui-state=""
           data-testid="dialog-x-close"
           type="button"
@@ -82,7 +82,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   Settings
                 </div>
                 <div
-                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row flex-wrap gap-2 pb-2 md:flex-col md:gap-1 md:pb-0"
                 />
               </div>
               <div
@@ -95,10 +95,10 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   App
                 </div>
                 <div
-                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row flex-wrap gap-2 pb-2 md:flex-col md:gap-1 md:pb-0"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-shortcuts"
                     type="button"
@@ -155,7 +155,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Key Shortcuts
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-app-plugins"
                     type="button"
@@ -191,7 +191,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Plugins
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state="hover"
                     data-hover=""
                     data-testid="settings-navigation-item-themes"
@@ -245,7 +245,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Themes
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-logs"
                     type="button"
@@ -283,7 +283,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Logs
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-spotify-sync"
                     type="button"
@@ -321,7 +321,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Spotify Sync
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-p2p-sync"
                     type="button"
@@ -359,7 +359,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     P2P Sync
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-library-health"
                     type="button"
@@ -388,7 +388,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     Library health
                   </button>
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-whats-new"
                     type="button"
@@ -440,7 +440,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                   >
                     <div>
                       <button
-                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center"
+                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center max-md:size-11"
                         data-headlessui-state=""
                         type="button"
                       >
@@ -462,7 +462,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     </div>
                     <div>
                       <button
-                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center"
+                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center max-md:size-11"
                         data-headlessui-state=""
                         type="button"
                       >
@@ -484,7 +484,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     </div>
                     <div>
                       <button
-                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center"
+                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center max-md:size-11"
                         data-headlessui-state=""
                         type="button"
                       >
@@ -506,7 +506,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     </div>
                     <div>
                       <button
-                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center"
+                        class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-8 justify-center max-md:size-11"
                         data-headlessui-state=""
                         type="button"
                       >
@@ -572,7 +572,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     <button
                       aria-controls="headlessui-tabs-panel-:rf:"
                       aria-selected="true"
-                      class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-10 px-4 py-2"
+                      class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none h-10 px-4 py-2 max-md:h-11"
                       data-headlessui-state=""
                       data-selected=""
                       id="headlessui-tabs-tab-:rb:"
@@ -583,9 +583,9 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                       My themes
                     </button>
                     <button
-                      aria-controls="headlessui-tabs-panel-:ro:"
+                      aria-controls="headlessui-tabs-panel-:rh:"
                       aria-selected="false"
-                      class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 px-4 py-2"
+                      class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 h-10 px-4 py-2 max-md:h-11"
                       data-headlessui-state=""
                       id="headlessui-tabs-tab-:rd:"
                       role="tab"
@@ -639,7 +639,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                   >
                                     <button
                                       aria-pressed="true"
-                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
+                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
                                       data-headlessui-state=""
                                       type="button"
                                     >
@@ -675,7 +675,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                     </button>
                                     <button
                                       aria-pressed="false"
-                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
+                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
                                       data-headlessui-state=""
                                       type="button"
                                     >
@@ -711,7 +711,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                     </button>
                                     <button
                                       aria-pressed="false"
-                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
+                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
                                       data-headlessui-state=""
                                       type="button"
                                     >
@@ -747,7 +747,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                     </button>
                                     <button
                                       aria-pressed="false"
-                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
+                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
                                       data-headlessui-state=""
                                       type="button"
                                     >
@@ -783,7 +783,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                     </button>
                                     <button
                                       aria-pressed="false"
-                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow hover:translate-x-shadow-x hover:translate-y-shadow-y border-(length:--border-width) hover:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
+                                      class="cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none h-auto flex flex-col justify-between gap-2 px-4 py-2"
                                       data-headlessui-state=""
                                       type="button"
                                     >
@@ -820,77 +820,6 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                                   </div>
                                 </div>
                               </section>
-                              <div
-                                class="flex flex-col gap-4 md:flex-row"
-                              >
-                                <section
-                                  class="mb-6 flex w-full flex-col items-start justify-start"
-                                  data-testid="advanced-themes"
-                                >
-                                  <h2
-                                    class="mb-3 flex w-full flex-0 flex-row text-left text-2xl font-bold"
-                                  >
-                                    Advanced themes
-                                  </h2>
-                                  <div
-                                    class="flex w-full flex-1 flex-col"
-                                  >
-                                    <div
-                                      class="max-w-80 p-1"
-                                    >
-                                      <div
-                                        class="relative flex w-full flex-col gap-2"
-                                      >
-                                        <button
-                                          aria-expanded="false"
-                                          aria-haspopup="listbox"
-                                          class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
-                                          data-headlessui-state=""
-                                          id="select-:rh:"
-                                          type="button"
-                                        >
-                                          <span
-                                            class="flex min-w-0 items-center gap-2"
-                                          >
-                                            <span
-                                              class="truncate"
-                                            >
-                                              Select a theme
-                                            </span>
-                                          </span>
-                                          <span
-                                            class="flex items-center"
-                                          >
-                                            <svg
-                                              aria-hidden="true"
-                                              class="lucide lucide-chevron-down text-foreground transition-transform"
-                                              fill="none"
-                                              height="16"
-                                              stroke="currentColor"
-                                              stroke-linecap="round"
-                                              stroke-linejoin="round"
-                                              stroke-width="2"
-                                              viewBox="0 0 24 24"
-                                              width="16"
-                                              xmlns="http://www.w3.org/2000/svg"
-                                            >
-                                              <path
-                                                d="m6 9 6 6 6-6"
-                                              />
-                                            </svg>
-                                          </span>
-                                        </button>
-                                        <p
-                                          class="text-foreground/60 text-sm select-none"
-                                          id="select-:rh:-description"
-                                        >
-                                          Themes found in your app data themes directory
-                                        </p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </section>
-                              </div>
                             </div>
                           </div>
                         </div>
@@ -899,7 +828,7 @@ exports[`Themes view > (Snapshot) renders the themes view 1`] = `
                     <span
                       aria-hidden="true"
                       aria-labelledby="headlessui-tabs-tab-:rd:"
-                      id="headlessui-tabs-panel-:ro:"
+                      id="headlessui-tabs-panel-:rh:"
                       role="tabpanel"
                       style="position: fixed; top: 1px; left: 1px; width: 1px; height: 0px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border-width: 0px;"
                       tabindex="-1"

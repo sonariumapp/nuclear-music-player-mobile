@@ -1,20 +1,12 @@
 import '../../test/mocks/plugin-fs';
 
 import * as fs from '@tauri-apps/plugin-fs';
-import { LazyStore } from '@tauri-apps/plugin-store';
 import { screen, waitFor } from '@testing-library/react';
 
-import * as themes from '@nuclearplayer/themes';
-
 import { applyThemeFromSettingsIfAny } from '../../services/advancedThemeService';
-import {
-  startAdvancedThemeWatcher,
-  stopAdvancedThemeWatcher,
-  WATCH_DEBOUNCE_MS,
-} from '../../services/advancedThemeWatcher';
 import { useThemeStore } from '../../stores/themeStore';
 import { SAKURA_THEME_FILE } from '../../test/fixtures/themeRegistry';
-import { PluginFsMock, watchImmediateCb } from '../../test/mocks/plugin-fs';
+import { PluginFsMock } from '../../test/mocks/plugin-fs';
 import { ThemesWrapper } from './Themes.test-wrapper';
 
 const logError = vi.fn();
@@ -30,20 +22,9 @@ vi.mock('sonner', () => ({
   toast: { error: (...args: unknown[]) => toastError(...args) },
 }));
 
-const advancedThemes = [
-  { name: 'My Theme', path: '/themes/my.json' },
-  { name: 'Another', path: '/themes/another.json' },
-];
-
 describe('Themes view', async () => {
   beforeEach(() => {
     vi.restoreAllMocks();
-    vi.spyOn(themes, 'setThemeId');
-    vi.spyOn(themes, 'applyAdvancedTheme');
-  });
-  afterEach(() => {
-    stopAdvancedThemeWatcher();
-    vi.useRealTimers();
   });
 
   it('(Snapshot) renders the themes view', async () => {
@@ -54,172 +35,6 @@ describe('Themes view', async () => {
   it('renders the Themes view sections', async () => {
     await ThemesWrapper.mount();
     expect(await screen.findByTestId('basic-themes')).toBeInTheDocument();
-    expect(await screen.findByTestId('advanced-themes')).toBeInTheDocument();
-  });
-
-  it('populates advanced themes from the app data themes directory on watcher start and shows them in the UI', async () => {
-    PluginFsMock.setExists(false);
-    PluginFsMock.setMkdir(undefined);
-    PluginFsMock.setReadDir([
-      { name: 'another.json', isDirectory: false },
-      { name: 'my.json', isDirectory: false },
-      { name: 'ignore.txt', isDirectory: false },
-      { name: 'nested', isDirectory: true },
-    ]);
-    PluginFsMock.setReadTextFileByMap({
-      '/my.json': JSON.stringify({ version: 2, name: 'My Theme', vars: {} }),
-      '/another.json': JSON.stringify({
-        version: 2,
-        name: 'Another',
-        vars: {},
-      }),
-    });
-
-    await startAdvancedThemeWatcher();
-
-    await ThemesWrapper.mount();
-    const options = await ThemesWrapper.advancedThemeSelect.availableOptions();
-    expect(options).toContain('Another');
-    expect(options).toContain('My Theme');
-
-    expect(fs.mkdir).toHaveBeenCalledWith('themes', {
-      baseDir: '/home/user/.local/share/com.nuclearplayer',
-      recursive: true,
-    });
-  });
-
-  describe('Live reload', () => {
-    const fireWatchEvent = (paths: string[]) => {
-      watchImmediateCb?.({ paths, type: 'any', attrs: {} });
-    };
-
-    const emitWatchEventsAndFlush = async (events: string[][]) => {
-      vi.useFakeTimers();
-      events.forEach(fireWatchEvent);
-      await vi.advanceTimersByTimeAsync(WATCH_DEBOUNCE_MS);
-      vi.useRealTimers();
-    };
-
-    const mountWithActiveAdvancedTheme = async () => {
-      PluginFsMock.setExists(true);
-      PluginFsMock.setReadDir([
-        { name: 'my.json', isDirectory: false },
-        { name: 'other.json', isDirectory: false },
-      ]);
-      PluginFsMock.setReadTextFileByMap({
-        'themes/my.json': JSON.stringify({
-          version: 2,
-          name: 'My Theme',
-          vars: { p: '#111' },
-        }),
-        'themes/other.json': JSON.stringify({
-          version: 2,
-          name: 'Other',
-          vars: { p: '#222' },
-        }),
-      });
-
-      await startAdvancedThemeWatcher();
-      await ThemesWrapper.mount();
-      await ThemesWrapper.advancedThemeSelect.select('My Theme');
-    };
-
-    it('reloads the active advanced theme once when its file changes several times in quick succession', async () => {
-      await mountWithActiveAdvancedTheme();
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(1);
-
-      await emitWatchEventsAndFlush([
-        ['/appdata/themes/my.json'],
-        ['/appdata/themes/my.json'],
-        ['/appdata/themes/my.json'],
-      ]);
-
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(2);
-      expect(fs.readTextFile).toHaveBeenCalledWith('themes/my.json', {
-        baseDir: '/home/user/.local/share/com.nuclearplayer',
-      });
-    });
-
-    it('refreshes the theme list once for a burst of changes', async () => {
-      await mountWithActiveAdvancedTheme();
-      vi.mocked(fs.readDir).mockClear();
-
-      await emitWatchEventsAndFlush([
-        ['/appdata/themes/a.json'],
-        ['/appdata/themes/b.json'],
-        ['/appdata/themes/c.json'],
-      ]);
-
-      expect(fs.readDir).toHaveBeenCalledTimes(1);
-    });
-
-    it("doesn't rewrite settings when the active theme file changes on disk", async () => {
-      await mountWithActiveAdvancedTheme();
-      const saveSettings = vi.spyOn(LazyStore.prototype, 'save');
-
-      await emitWatchEventsAndFlush([['/appdata/themes/my.json']]);
-
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(2);
-      expect(saveSettings).not.toHaveBeenCalled();
-    });
-
-    it("doesn't reload when a different file changes", async () => {
-      await mountWithActiveAdvancedTheme();
-
-      await emitWatchEventsAndFlush([['/appdata/themes/other.json']]);
-
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(1);
-    });
-
-    it("doesn't reload when a basic theme is active", async () => {
-      await mountWithActiveAdvancedTheme();
-      await ThemesWrapper.selectBasicTheme('Default');
-
-      await emitWatchEventsAndFlush([['/appdata/themes/my.json']]);
-
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(1);
-    });
-
-    it("doesn't reload after the watcher is stopped", async () => {
-      await mountWithActiveAdvancedTheme();
-
-      vi.useFakeTimers();
-      fireWatchEvent(['/appdata/themes/my.json']);
-      stopAdvancedThemeWatcher();
-      await vi.advanceTimersByTimeAsync(WATCH_DEBOUNCE_MS);
-      vi.useRealTimers();
-
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(1);
-    });
-
-    it('starts a single filesystem watcher when initialized concurrently', async () => {
-      PluginFsMock.setExists(true);
-      PluginFsMock.setReadDir([]);
-
-      await Promise.all([
-        startAdvancedThemeWatcher(),
-        startAdvancedThemeWatcher(),
-      ]);
-
-      expect(fs.watchImmediate).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  it('gracefully reports errors when reading the themes directory fails', async () => {
-    PluginFsMock.setExists(true);
-    PluginFsMock.setReadDirError(new Error('boom'));
-
-    await startAdvancedThemeWatcher();
-
-    await ThemesWrapper.mount();
-    expect(toastError).toHaveBeenCalledWith('Failed to read themes directory', {
-      description: 'boom',
-    });
-    expect(logError).toHaveBeenCalledWith(
-      expect.stringMatching(
-        /^\[themes\] Failed to read themes directory: Error: boom/,
-      ),
-    );
   });
 
   describe('Theme selection', () => {
@@ -233,33 +48,8 @@ describe('Themes view', async () => {
       ).toBe(true);
     });
 
-    it('loads and applies selected advanced theme file', async () => {
-      PluginFsMock.setReadTextFile(
-        JSON.stringify({
-          version: 2,
-          name: 'My Theme',
-          vars: { primary: '#123' },
-        }),
-      );
-
-      await ThemesWrapper.mount({ advancedThemes });
-
-      await ThemesWrapper.advancedThemeSelect.select('My Theme');
-
-      expect(fs.readTextFile).toHaveBeenCalledWith('/themes/my.json', {
-        baseDir: '/home/user/.local/share/com.nuclearplayer',
-      });
-      expect(themes.setThemeId).toHaveBeenCalledWith('');
-      expect(themes.applyAdvancedTheme).toHaveBeenCalledTimes(1);
-      expect(useThemeStore.getState().isAdvancedThemeSelected()).toBe(true);
-      expect(
-        useThemeStore
-          .getState()
-          .isSelected({ type: 'advanced', path: '/themes/my.json' }),
-      ).toBe(true);
-    });
-
     it('loads a version 1 theme with its colors mapped to the version 2 tokens', async () => {
+      await ThemesWrapper.mountWithMarketplaceTheme();
       PluginFsMock.setReadTextFile(
         JSON.stringify({
           version: 1,
@@ -283,9 +73,7 @@ describe('Themes view', async () => {
         }),
       );
 
-      await ThemesWrapper.mount({ advancedThemes });
-
-      await ThemesWrapper.advancedThemeSelect.select('My Theme');
+      await ThemesWrapper.marketplaceThemeSelect!.select('Sakura');
 
       expect(document.getElementById('advanced-theme')!.textContent).toBe(
         [
@@ -295,67 +83,13 @@ describe('Themes view', async () => {
       );
     });
 
-    it('skips a theme with an unknown version and still lists the others', async () => {
-      PluginFsMock.setExists(true);
-      PluginFsMock.setReadDir([
-        { name: 'future.json', isDirectory: false },
-        { name: 'current.json', isDirectory: false },
-      ]);
-      PluginFsMock.setReadTextFileByMap({
-        '/future.json': JSON.stringify({
-          version: 3,
-          name: 'Future',
-          vars: { background: '#111' },
-        }),
-        '/current.json': JSON.stringify({
-          version: 2,
-          name: 'Current',
-          vars: { background: '#222' },
-        }),
-      });
-
-      await startAdvancedThemeWatcher();
-      await ThemesWrapper.mount();
-
-      expect(
-        await ThemesWrapper.advancedThemeSelect.availableOptions(),
-      ).toEqual(['Current']);
-    });
-
     it('resets to default when the Default basic theme is clicked', async () => {
-      PluginFsMock.setReadTextFile(
-        JSON.stringify({
-          version: 2,
-          name: 'My Theme',
-          vars: { primary: '#123' },
-        }),
-      );
+      await ThemesWrapper.mountWithMarketplaceTheme();
 
-      await ThemesWrapper.mount({
-        advancedThemes: [{ name: 'My Theme', path: '/themes/my.json' }],
-      });
-
-      await ThemesWrapper.advancedThemeSelect.select('My Theme');
+      await ThemesWrapper.marketplaceThemeSelect!.select('Sakura');
       await ThemesWrapper.selectBasicTheme('Default');
 
       expect(useThemeStore.getState().isBasicThemeSelected()).toBe(true);
-    });
-
-    it('unhighlights basic themes when an advanced theme is selected', async () => {
-      PluginFsMock.setReadTextFile(
-        JSON.stringify({
-          version: 2,
-          name: 'My Theme',
-          vars: { primary: '#123' },
-        }),
-      );
-
-      await ThemesWrapper.mount({ advancedThemes });
-      await ThemesWrapper.selectBasicTheme('Ember');
-      expect(ThemesWrapper.activeBasicTheme).toBe('Ember');
-
-      await ThemesWrapper.advancedThemeSelect.select('My Theme');
-      expect(ThemesWrapper.activeBasicTheme).toBeNull();
     });
 
     it('hides the marketplace dropdown when no marketplace themes are installed', async () => {
@@ -372,9 +106,6 @@ describe('Themes view', async () => {
       await ThemesWrapper.mountWithMarketplaceTheme();
       await ThemesWrapper.marketplaceThemeSelect!.select('Sakura');
       expect(ThemesWrapper.activeBasicTheme).toBeNull();
-      expect(ThemesWrapper.advancedThemeSelect.selected()).toBe(
-        'Select a theme',
-      );
     });
 
     it('unhighlights basic themes when a marketplace theme is selected', async () => {
@@ -393,25 +124,6 @@ describe('Themes view', async () => {
 
       await ThemesWrapper.selectBasicTheme('Ember');
       expect(ThemesWrapper.activeBasicTheme).toBe('Ember');
-      expect(ThemesWrapper.marketplaceThemeSelect!.selected()).toBe(
-        'Select a theme',
-      );
-    });
-
-    it('deselects the marketplace theme when an advanced theme is selected', async () => {
-      PluginFsMock.setReadTextFile(
-        JSON.stringify({
-          version: 2,
-          name: 'My Theme',
-          vars: { primary: '#123' },
-        }),
-      );
-
-      await ThemesWrapper.mountWithMarketplaceTheme({ advancedThemes });
-      await ThemesWrapper.marketplaceThemeSelect!.select('Sakura');
-      expect(ThemesWrapper.marketplaceThemeSelect!.selected()).toBe('Sakura');
-
-      await ThemesWrapper.advancedThemeSelect.select('My Theme');
       expect(ThemesWrapper.marketplaceThemeSelect!.selected()).toBe(
         'Select a theme',
       );
@@ -662,25 +374,6 @@ describe('Themes view', async () => {
 
       expect(ThemesWrapper.activeBasicTheme).toBeNull();
       expect(ThemesWrapper.marketplaceThemeSelect!.selected()).toBe('Sakura');
-    });
-
-    it('restores and applies an advanced theme on startup', async () => {
-      const advancedThemeFile = {
-        version: 2,
-        name: 'Custom',
-        vars: { background: 'oklch(0.2 0.05 280)' },
-      };
-      PluginFsMock.setReadTextFile(JSON.stringify(advancedThemeFile));
-
-      await ThemesWrapper.mount({
-        advancedThemes: [{ name: 'Custom', path: '/themes/custom.json' }],
-        activeTheme: { type: 'advanced', path: '/themes/custom.json' },
-      });
-      await applyThemeFromSettingsIfAny();
-
-      const styleElement = document.getElementById('advanced-theme');
-      expect(styleElement).toBeInTheDocument();
-      expect(styleElement!.textContent).toContain('oklch(0.2 0.05 280)');
     });
 
     it('does not inject a style element when a basic theme is active', async () => {
