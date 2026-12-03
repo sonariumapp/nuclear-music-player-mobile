@@ -8,6 +8,14 @@ import { createTrack } from '../../test/fixtures/queue';
 import { httpHost } from '../httpHost';
 import { lyricsHost } from '../lyricsHost';
 import {
+
+const urlHost = (url: string): string => {
+  try {
+    return new URL(url).host;
+  } catch {
+    return '';
+  }
+};
   clearMobileLyricsCache,
   fetchMobileLyrics,
   fetchNuclearLyrics,
@@ -66,7 +74,7 @@ describe('mobileLyrics engine', () => {
   it('tries the nuclear plugin lyrics first and falls back to lrclib', async () => {
     getLyricsMock.mockResolvedValue([]);
     fetchMock.mockImplementation(async (url) => {
-      if (url.includes('lrclib.net')) {
+      if (urlHost(url) === 'lrclib.net') {
         return lrclibHit('[00:01.00] First line\n[00:05.00] Second line');
       }
       throw new Error(`unexpected url: ${url}`);
@@ -86,13 +94,13 @@ describe('mobileLyrics engine', () => {
   it('falls through to netease when nuclear and lrclib have nothing', async () => {
     getLyricsMock.mockResolvedValue([]);
     fetchMock.mockImplementation(async (url) => {
-      if (url.includes('lrclib.net')) {
+      if (urlHost(url) === 'lrclib.net') {
         return json([]);
       }
-      if (url.includes('music.163.com/api/cloudsearch')) {
+      if (urlHost(url) === 'music.163.com' && url.includes('/api/cloudsearch')) {
         return neteaseRoutes('Fallback Song').search;
       }
-      if (url.includes('music.163.com/api/song/lyric')) {
+      if (urlHost(url) === 'music.163.com' && url.includes('/api/song/lyric')) {
         return neteaseRoutes('Fallback Song').lyric;
       }
       throw new Error(`unexpected url: ${url}`);
@@ -177,14 +185,14 @@ describe('mobileLyrics engine', () => {
     getLyricsMock.mockResolvedValue([]);
     let lrclibCalls = 0;
     fetchMock.mockImplementation(async (url) => {
-      if (url.includes('lrclib.net')) {
+      if (urlHost(url) === 'lrclib.net') {
         lrclibCalls++;
         return { status: 429, headers: {}, body: '' };
       }
-      if (url.includes('music.163.com/api/cloudsearch')) {
+      if (urlHost(url) === 'music.163.com' && url.includes('/api/cloudsearch')) {
         return neteaseRoutes('Cooldown Song').search;
       }
-      if (url.includes('music.163.com/api/song/lyric')) {
+      if (urlHost(url) === 'music.163.com' && url.includes('/api/song/lyric')) {
         return neteaseRoutes('Cooldown Song').lyric;
       }
       throw new Error(`unexpected url: ${url}`);
