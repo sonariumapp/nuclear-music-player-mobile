@@ -397,3 +397,43 @@ html[data-custom-wallpaper='true'][data-android='true'] .surface-popover {
     will-change: auto;
   }
 }
+
+/* Seek slider: webkit range inputs render no track or thumb with
+   appearance-none, so the player's seek bar styles both explicitly and
+   fills the played portion through the --seek-progress variable the
+   component sets inline. */
+.seek-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--primary) 0%,
+    var(--primary) var(--seek-progress, 0%),
+    color-mix(in oklab, var(--muted-foreground) 35%, transparent)
+      var(--seek-progress, 0%),
+    color-mix(in oklab, var(--muted-foreground) 35%, transparent) 100%
+  );
+  outline-offset: 4px;
+}
+
+.seek-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: none;
+  box-shadow: 0 0 0 3px
+    color-mix(in oklab, var(--background) 80%, transparent);
+}
+
+.seek-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: none;
+}
