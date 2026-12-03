@@ -5,6 +5,10 @@ const safe = (value: unknown): string => String(value ?? '').trim();
 export const stripLrcTimestamps = (lyric: unknown): string =>
   safe(lyric)
     .replace(/^\s*(?:\[[^\]]*\])+/gm, '')
+    // Timestamps are followed by a space; plain text should not keep it.
+    .split('\n')
+    .map((line) => line.trim())
+    .join('\n')
     .trim();
 
 export const cleanLyricsText = (

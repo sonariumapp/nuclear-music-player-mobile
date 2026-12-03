@@ -39,6 +39,7 @@ import { useStreamVerification } from '../hooks/useStreamVerification';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { haptic } from '../services/androidMediaBridge';
 import {
+  getActiveLyricLine,
   shuffleRemainingQueue,
   useMobileEnhancementsStore,
 } from '../services/mobileEnhancements';
@@ -422,15 +423,10 @@ export const MobileAndroidShell: FC = () => {
     }
   };
 
-  // Find active synced lyric line index
-  let activeLyricIndex = -1;
-  for (let i = 0; i < syncedLyrics.length; i++) {
-    if (position >= syncedLyrics[i].timeSec) {
-      activeLyricIndex = i;
-    } else {
-      break;
-    }
-  }
+  // Active synced line: shared engine helper (binary search with the same
+  // 0.25s lead-in the floating ticker uses), so the sheet and the ticker
+  // always agree on which line the listener hears.
+  const activeLyricIndex = getActiveLyricLine(syncedLyrics, position).index;
 
   useEffect(() => {
     if (nowPlayingOpen && nowPlayingTab === 'lyrics' && activeLyricIndex >= 0) {
@@ -1530,8 +1526,7 @@ export const MobileAndroidShell: FC = () => {
                     No synced lyrics found for this track
                   </p>
                   <p className="text-xs opacity-75">
-                    Play a song to automatically pull synced LRC lyrics from
-                    LRCLIB.
+                    Play a song to pull synced lyrics automatically.
                   </p>
                 </div>
               )}

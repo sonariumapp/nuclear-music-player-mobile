@@ -10,32 +10,25 @@ import { useSettingsStore } from '../stores/settingsStore';
 import { useSoundStore } from '../stores/soundStore';
 import { haptic, initAndroidMediaBridge } from './androidMediaBridge';
 import { httpHost } from './httpHost';
+import {
+  fetchMobileLyrics,
+  findCurrentLyricIndex,
+  type MobileLrcLine,
+} from './mobileLyrics';
 import { initP2pSync } from './p2pSync';
 import { playbackManager } from './playback';
 import { playbackSettings } from './playbackSettings';
 import { useSpotifyAccountSyncStore } from './spotifyAccountSync';
 import { useWrappedStatsStore } from './wrappedStats';
 
-export type LrcLine = {
-  timeSec: number;
-  text: string;
-};
+export type LrcLine = MobileLrcLine;
 
 export const getActiveLyricLine = (
   syncedLyrics: LrcLine[],
   positionSec: number,
 ): { current: LrcLine | null; next: LrcLine | null; index: number } => {
-  if (!syncedLyrics.length) {
-    return { current: null, next: null, index: -1 };
-  }
-  const target = positionSec + 0.25;
-  let index = -1;
-  for (let i = syncedLyrics.length - 1; i >= 0; i--) {
-    if (syncedLyrics[i].timeSec <= target) {
-      index = i;
-      break;
-    }
-  }
+  // 250ms lead-in so the highlight lands when the ear hears the line.
+  const index = findCurrentLyricIndex(syncedLyrics, positionSec, 250);
   if (index === -1) {
     return { current: null, next: syncedLyrics[0] ?? null, index: -1 };
   }
@@ -280,25 +273,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
   ),
 );
 
-const parseLrc = (lrc: string): LrcLine[] => {
-  const lines: LrcLine[] = [];
-  const regex = /\[(\d{1,3}):(\d{2})(?:\.(\d{1,3}))?\](.*)/;
-  for (const rawLine of lrc.split(/\r?\n/)) {
-    const match = regex.exec(rawLine);
-    if (!match) {
-      continue;
-    }
-    const mins = parseInt(match[1], 10);
-    const secs = parseInt(match[2], 10);
-    const frac = match[3] ? parseInt(match[3].padEnd(3, '0'), 10) / 1000 : 0;
-    const text = match[4].trim();
-    if (text) {
-      lines.push({ timeSec: mins * 60 + secs + frac, text });
-    }
-  }
-  return lines.sort((a, b) => a.timeSec - b.timeSec);
-};
-
 const rgbToHex = (r: number, g: number, b: number): string => {
   const clamp = (value: number) =>
     Math.max(0, Math.min(255, Math.round(value)))
@@ -385,201 +359,15 @@ const extractColorFromTrack = (track: Track): Promise<string> => {
   });
 };
 
-type LrcLibResult = {
-  trackName?: string;
-  artistName?: string;
-  duration?: number;
-  syncedLyrics?: string;
-  plainLyrics?: string;
-};
-
-const normalizeMatchText = (raw: string): string =>
-  raw
-    .toLowerCase()
-    .replace(/[([{].*?[)\]}]/g, ' ')
-    .replace(/feat\.?|ft\.?|featuring/gi, ' ')
-    .replace(
-      /[^a-z0-9\u0400-\u04ff\u0590-\u05ff\u3040-\u30ff\u4e00-\u9fff]+/g,
-      ' ',
-    )
-    .replace(/\s+/g, ' ')
-    .trim();
-
-const cleanSearchTitle = (raw: string): string =>
-  raw
-    .replace(
-      /\s*[([]\s*(?:feat\.?|ft\.?|featuring|official.*|lyrics.*|audio.*|video.*|sped\s*up|slowed.*|nightcore.*|radio\s*edit|club\s*mix|airplay\s*mix|remaster.*)\s*[)\]]/gi,
-      '',
-    )
-    .replace(
-      /\s*-\s*(?:sped\s*up|slowed.*|nightcore.*|radio\s*edit|club\s*mix|airplay\s*mix|original\s*mix|instrumental.*)$/gi,
-      '',
-    )
-    .trim();
-
-export const pickBestLrcCandidate = (
-  results: LrcLibResult[],
-  track: Pick<Track, 'title' | 'artists' | 'durationMs'>,
-  requireSynced: boolean,
-): LrcLibResult | undefined => {
-  const normTitle = normalizeMatchText(track.title ?? '');
-  const titleWords = normTitle.split(' ').filter((w) => w.length > 1);
-  const normArtists = (track.artists ?? [])
-    .map((a) => normalizeMatchText(a.name ?? ''))
-    .filter(Boolean);
-  const targetSec =
-    track.durationMs && track.durationMs > 0 ? track.durationMs / 1000 : null;
-
-  let best: LrcLibResult | undefined;
-  let bestScore = -Infinity;
-
-  for (const candidate of results) {
-    if (requireSynced && !candidate.syncedLyrics) {
-      continue;
-    }
-    if (!requireSynced && !candidate.plainLyrics) {
-      continue;
-    }
-
-    const candTitle = normalizeMatchText(candidate.trackName ?? '');
-    const candArtist = normalizeMatchText(candidate.artistName ?? '');
-
-    // Reject completely unrelated songs
-    const exactTitle = Boolean(normTitle && candTitle === normTitle);
-    const containsTitle = Boolean(
-      normTitle &&
-      candTitle &&
-      (candTitle.includes(normTitle) || normTitle.includes(candTitle)),
-    );
-    const matchingWords = titleWords.filter((w) =>
-      candTitle.includes(w),
-    ).length;
-    const wordRatio =
-      titleWords.length > 0 ? matchingWords / titleWords.length : 0;
-
-    if (!exactTitle && !containsTitle && wordRatio < 0.5) {
-      continue;
-    }
-
-    let score = 0;
-    if (exactTitle) {
-      score += 50;
-    } else if (containsTitle) {
-      score += 30;
-    } else {
-      score += Math.round(wordRatio * 25);
-    }
-
-    const artistMatched = normArtists.some(
-      (a) => candArtist.includes(a) || a.includes(candArtist),
-    );
-    if (artistMatched) {
-      score += 40;
-    } else if (normArtists.length > 0 && candArtist) {
-      score -= 15;
-    }
-
-    if (
-      targetSec !== null &&
-      typeof candidate.duration === 'number' &&
-      candidate.duration > 0
-    ) {
-      const diff = Math.abs(candidate.duration - targetSec);
-      score += Math.max(-25, 25 - diff * 0.5);
-    }
-
-    if (score > bestScore) {
-      bestScore = score;
-      best = candidate;
-    }
-  }
-
-  return best;
-};
-
 let lyricsRequestSeq = 0;
-let lastLrcBatch: {
-  itemId: string;
-  track: Track;
-  results: LrcLibResult[];
-  matchedDurationSec: number | null;
-} | null = null;
+let staleLyricsAbort: AbortController | null = null;
 
-const applyBestLyricsFromBatch = (
-  itemId: string,
-  track: Track,
-  results: LrcLibResult[],
-  overrideDurationSec?: number | null,
-) => {
-  const effectiveTrack =
-    overrideDurationSec && overrideDurationSec > 10
-      ? { ...track, durationMs: overrideDurationSec * 1000 }
-      : track;
-  const withSynced = pickBestLrcCandidate(results, effectiveTrack, true);
-  if (withSynced?.syncedLyrics) {
-    lastLrcBatch = {
-      itemId,
-      track,
-      results,
-      matchedDurationSec: withSynced.duration ?? null,
-    };
-    useMobileEnhancementsStore.setState({
-      lyricsTrackItemId: itemId,
-      syncedLyrics: parseLrc(withSynced.syncedLyrics),
-      plainLyrics: withSynced.plainLyrics ?? null,
-      lyricsLoading: false,
-    });
-    return true;
-  }
-
-  const withPlain = pickBestLrcCandidate(results, effectiveTrack, false);
-  if (withPlain?.plainLyrics) {
-    lastLrcBatch = {
-      itemId,
-      track,
-      results,
-      matchedDurationSec: withPlain.duration ?? null,
-    };
-    useMobileEnhancementsStore.setState({
-      lyricsTrackItemId: itemId,
-      syncedLyrics: [],
-      plainLyrics: withPlain.plainLyrics,
-      lyricsLoading: false,
-    });
-    return true;
-  }
-  return false;
-};
-
-let lrcLibCooldownUntil = 0;
-
-const queryLrcLib = async (url: string): Promise<LrcLibResult[] | null> => {
-  if (Date.now() < lrcLibCooldownUntil) {
-    return null;
-  }
-  const resp = await httpHost.fetch(url, {
-    headers: { 'User-Agent': 'NuclearPlayer/1.1.4' },
-  });
-  if (resp.status === 429 || resp.status >= 500) {
-    const retryRaw =
-      resp.headers?.['retry-after'] ?? resp.headers?.['Retry-After'];
-    const retrySec = retryRaw ? Number.parseInt(retryRaw, 10) : NaN;
-    const cooldownMs = Number.isFinite(retrySec)
-      ? Math.min(120_000, Math.max(5_000, retrySec * 1000))
-      : 30_000;
-    lrcLibCooldownUntil = Date.now() + cooldownMs;
-    return null;
-  }
-  if (resp.status !== 200 || !resp.body) {
-    return [];
-  }
-  const parsed = JSON.parse(resp.body) as unknown;
-  return Array.isArray(parsed) ? (parsed as LrcLibResult[]) : [];
-};
-
-const fetchLyricsForTrack = async (itemId: string, track: Track) => {
+// Exported for the stale-track race test. The lookup itself goes through the
+// mobileLyrics engine: nuclear plugin lyrics first, then LRCLIB, NetEase,
+// Kugou, Genius and OVH, with the engine's bounded cache and LRCLIB
+// cooldown/backoff reused for every caller.
+export const fetchLyricsForTrack = async (itemId: string, track: Track) => {
   const reqSeq = ++lyricsRequestSeq;
-  lastLrcBatch = null;
   useMobileEnhancementsStore.setState({
     lyricsLoading: true,
     lyricsTrackItemId: itemId,
@@ -591,66 +379,34 @@ const fetchLyricsForTrack = async (itemId: string, track: Track) => {
     reqSeq === lyricsRequestSeq &&
     useQueueStore.getState().getCurrentItem()?.id === itemId;
 
-  const artist = track.artists?.[0]?.name ?? '';
-  const rawTitle = track.title ?? '';
-  const cleanedTitle = cleanSearchTitle(rawTitle) || rawTitle;
-
-  const urls: string[] = [];
-  if (artist && cleanedTitle) {
-    urls.push(
-      `https://lrclib.net/api/search?artist_name=${encodeURIComponent(artist)}&track_name=${encodeURIComponent(cleanedTitle)}`,
-    );
-  }
-  const fullQ = `${artist} ${rawTitle}`.trim();
-  if (fullQ) {
-    urls.push(`https://lrclib.net/api/search?q=${encodeURIComponent(fullQ)}`);
-  }
+  // Never let a slow lookup for a previous track land after a new one.
+  staleLyricsAbort?.abort();
+  const abort = new AbortController();
+  staleLyricsAbort = abort;
 
   try {
-    const allResults: LrcLibResult[] = [];
-    for (const url of urls) {
-      if (!isStillCurrent()) {
-        return;
-      }
-      const batch = await queryLrcLib(url);
-      if (batch === null) {
-        break;
-      }
-      allResults.push(...batch);
-      if (pickBestLrcCandidate(allResults, track, true)) {
-        break;
-      }
-    }
-
+    const result = await fetchMobileLyrics({ track, signal: abort.signal });
     if (!isStillCurrent()) {
       return;
     }
-
-    const liveDur = useSoundStore.getState().duration;
-    if (
-      applyBestLyricsFromBatch(
-        itemId,
-        track,
-        allResults,
-        liveDur > 10 ? liveDur : null,
-      )
-    ) {
+    useMobileEnhancementsStore.setState({
+      lyricsTrackItemId: itemId,
+      syncedLyrics: result?.synced ? result.lines : [],
+      plainLyrics: result?.plainText || null,
+      lyricsLoading: false,
+    });
+  } catch {
+    // Aborted or every provider failed; only touch state for the current track.
+    if (!isStillCurrent()) {
       return;
     }
-  } catch {
-    // Ignore lyrics lookup errors
+    useMobileEnhancementsStore.setState({
+      lyricsTrackItemId: itemId,
+      syncedLyrics: [],
+      plainLyrics: null,
+      lyricsLoading: false,
+    });
   }
-
-  if (!isStillCurrent()) {
-    return;
-  }
-
-  useMobileEnhancementsStore.setState({
-    lyricsTrackItemId: itemId,
-    syncedLyrics: [],
-    plainLyrics: null,
-    lyricsLoading: false,
-  });
 };
 
 let sponsorBlockRequestSeq = 0;
@@ -1150,34 +906,6 @@ export const initMobileEnhancements = () => {
       lastDspStatus = soundState.status;
       if (soundState.src?.url) {
         syncAudioElementDsp();
-      }
-    }
-
-    // If the resolved audio stream duration differs from metadata (e.g. album/video cut vs radio edit),
-    // re-pick the closest-duration synced lyrics from the cached LRCLIB batch with zero network calls.
-    if (
-      lastLrcBatch &&
-      soundState.duration > 10 &&
-      useQueueStore.getState().getCurrentItem()?.id === lastLrcBatch.itemId &&
-      (lastLrcBatch.matchedDurationSec === null ||
-        Math.abs(lastLrcBatch.matchedDurationSec - soundState.duration) > 8)
-    ) {
-      const batch = lastLrcBatch;
-      const better = pickBestLrcCandidate(
-        batch.results,
-        { ...batch.track, durationMs: soundState.duration * 1000 },
-        true,
-      );
-      if (
-        better?.syncedLyrics &&
-        better.duration !== batch.matchedDurationSec
-      ) {
-        applyBestLyricsFromBatch(
-          batch.itemId,
-          batch.track,
-          batch.results,
-          soundState.duration,
-        );
       }
     }
 
