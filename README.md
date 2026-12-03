@@ -6,20 +6,17 @@
 
 originally built from [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by ivan and [nuclear](https://github.com/nukeop/nuclear) by nukeop.
 
-## what it is?
+## what it is
 
-- android only, rebranded fork of Nuclear
-- flat native UI with a real Android media service (Media3)
-- faster and lighter
-- works on old and new android phones
-- should be fine on Waydroid too (hopefully, i swear i'll do it someday)
-- local files, downloads, playlists, lyrics
-- plugins still work
-- uses nuclear related backend/APIs, no random APIs
-- no telemetry, no tracking, no weird pings
-- no accounts, no google play, no microtransactions. free, entirely
-- hardened: no in-app APK sideloading, scoped file access, rate-limited peer sync off by default
-- better sound, better security, works with VPN/proxy
+Sonarium is an Android-only, rebranded fork of Nuclear. It keeps the Nuclear backend/API ecosystem, but the app itself is rebuilt to be mobile-first, fast, and plain.
+
+- **Android-native playback:** flat UI on top of a real Android media service (Media3) — lock screen, notifications, Bluetooth/headset buttons, and audio focus behave like a normal Android player.
+- **Runs light:** works on older and newer Android phones, and should be fine on Waydroid too (hopefully, i swear i'll do it someday).
+- **Your music:** local files, downloads for offline listening, playlists, lyrics, and plugins still work.
+- **Nuclear ecosystem, no random APIs:** uses Nuclear-related backends/APIs; no unrelated third-party services bolted on.
+- **Private by default:** no telemetry, no tracking, no weird pings, no accounts, no Google Play, no microtransactions. free, entirely.
+- **Hardened:** no in-app APK sideloading, scoped file access, and rate-limited peer sync off by default.
+- **Better sound, better security:** works well with VPN/proxy and keeps the playback path solid.
 
 ## screenshots
 
