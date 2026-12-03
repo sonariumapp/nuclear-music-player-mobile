@@ -201,8 +201,11 @@ async fn handle_pull_handoff(
 pub fn init_p2p_sync(app: AppHandle) {
     let device_name = default_device_name();
     let inner = Arc::new(RwLock::new(InnerPeerState {
-        enabled: true,
-        pin: "424242".to_string(),
+        // Off until the webview configures it: the product default is disabled,
+        // and an enabled default with the well-known fallback pin would expose
+        // handoff/control to anyone on the lan during the startup window.
+        enabled: false,
+        pin: String::new(),
         device_name,
         snapshot_json: "{}".to_string(),
         playback_json: "{}".to_string(),
