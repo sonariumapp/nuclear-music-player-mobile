@@ -1,6 +1,7 @@
 import { usePluginStore } from '../../stores/pluginStore';
 import { useStartupStore } from '../../stores/startupStore';
 import { errorMessage } from '../../utils/errorMessage';
+import { isAndroidRuntime } from '../../utils/runtime';
 import { providersHost } from '../providersHost';
 import { createPluginAPI } from './createPluginAPI';
 import { checkAndUpdatePlugins } from './pluginAutoUpdate';
@@ -20,14 +21,10 @@ export const hydratePluginsFromRegistry = async (): Promise<void> => {
       new Date(a.installedAt).getTime() - new Date(b.installedAt).getTime(),
   );
 
-  const isMobile =
-    typeof window !== 'undefined' &&
-    (window.innerWidth < 768 ||
-      (typeof navigator !== 'undefined' &&
-        /Android/i.test(navigator.userAgent)));
+  const isAndroid = isAndroidRuntime();
 
   for (const entry of entries) {
-    if (isMobile && entry.id === 'nuclear-mini-player') {
+    if (isAndroid && entry.id === 'nuclear-mini-player') {
       continue;
     }
     // TODO: Support non-managed paths (dev plugins)
@@ -60,6 +57,9 @@ export const hydratePluginsFromRegistry = async (): Promise<void> => {
       if (entry.enabled) {
         await usePluginStore.getState().enablePlugin(entry.id);
       }
+      // The plugin loaded cleanly this pass, so warnings persisted by an
+      // earlier failed attempt are stale; clear them.
+      await setRegistryEntryWarnings(entry.id, []);
     } catch (error) {
       const message = errorMessage(error);
       const current = await getRegistryEntry(entry.id);

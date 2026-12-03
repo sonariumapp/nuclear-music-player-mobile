@@ -81,7 +81,12 @@ pub fn extract_zip(zip_path: PathBuf, dest_path: PathBuf) -> Result<(), String> 
                 #[cfg(unix)]
                 if let Some(mode) = entry.unix_mode() {
                     use std::os::unix::fs::PermissionsExt;
-                    fs::set_permissions(&out_path, fs::Permissions::from_mode(mode & 0o777)).ok();
+                    // Entries with no usable permission bits (mode 0) would
+                    // become unreadable; keep the default file mode instead.
+                    if mode & 0o777 != 0 {
+                        fs::set_permissions(&out_path, fs::Permissions::from_mode(mode & 0o777))
+                            .ok();
+                    }
                 }
             }
         }

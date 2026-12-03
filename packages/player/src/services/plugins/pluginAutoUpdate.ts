@@ -4,6 +4,7 @@ import { pluginMarketplaceApi } from '../../apis/pluginMarketplaceApi';
 import { usePluginStore } from '../../stores/pluginStore';
 import { getSetting } from '../../stores/settingsStore';
 import { errorMessage } from '../../utils/errorMessage';
+import { isAndroidRuntime } from '../../utils/runtime';
 import { Logger } from '../logger';
 import { downloadAndExtractPlugin } from './pluginDownloader';
 import {
@@ -28,14 +29,10 @@ export const checkAndUpdatePlugins = async (): Promise<void> => {
   );
 
   const marketplacePlugins = await pluginMarketplaceApi.getPlugins();
-  const isMobile =
-    typeof window !== 'undefined' &&
-    (window.innerWidth < 768 ||
-      (typeof navigator !== 'undefined' &&
-        /Android/i.test(navigator.userAgent)));
+  const isAndroid = isAndroidRuntime();
 
   for (const entry of storeEntries) {
-    if (isMobile && entry.id === 'nuclear-mini-player') {
+    if (isAndroid && entry.id === 'nuclear-mini-player') {
       continue;
     }
 
