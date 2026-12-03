@@ -97,7 +97,10 @@ describe('mobileLyrics engine', () => {
       if (urlHost(url) === 'lrclib.net') {
         return json([]);
       }
-      if (urlHost(url) === 'music.163.com' && url.includes('/api/cloudsearch')) {
+      if (
+        urlHost(url) === 'music.163.com' &&
+        url.includes('/api/cloudsearch')
+      ) {
         return neteaseRoutes('Fallback Song').search;
       }
       if (urlHost(url) === 'music.163.com' && url.includes('/api/song/lyric')) {
@@ -189,7 +192,10 @@ describe('mobileLyrics engine', () => {
         lrclibCalls++;
         return { status: 429, headers: {}, body: '' };
       }
-      if (urlHost(url) === 'music.163.com' && url.includes('/api/cloudsearch')) {
+      if (
+        urlHost(url) === 'music.163.com' &&
+        url.includes('/api/cloudsearch')
+      ) {
         return neteaseRoutes('Cooldown Song').search;
       }
       if (urlHost(url) === 'music.163.com' && url.includes('/api/song/lyric')) {
