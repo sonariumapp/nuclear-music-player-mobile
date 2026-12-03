@@ -605,6 +605,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "Preamplificazione",
+    "clipLight": "Indicatore di clipping",
+    "clipLightTitle": "Si illumina quando l'uscita ha raggiunto il livello massimo nell'ultimo secondo. Se resta acceso, riduci la preamplificazione."
+  },
   "playerBar": {
     "noTrackPlaying": "Nessun brano in riproduzione",
     "shuffleOn": "Casuale: attivo",

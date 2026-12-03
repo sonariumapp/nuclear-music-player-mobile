@@ -602,6 +602,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "Vorverstärker",
+    "clipLight": "Übersteuerungsanzeige",
+    "clipLightTitle": "Leuchtet, wenn der Ausgang in der letzten Sekunde Vollaussteuerung erreichte. Bei Dauerleuchten Vorverstärkung senken."
+  },
   "playerBar": {
     "noTrackPlaying": "Kein Titel wird abgespielt",
     "shuffleOn": "Zufallswiedergabe: an",

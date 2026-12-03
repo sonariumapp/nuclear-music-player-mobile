@@ -605,6 +605,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "Pré-amplificação",
+    "clipLight": "Indicador de clipping",
+    "clipLightTitle": "Acende quando a saída atingiu a escala máxima no último segundo. Se ficar aceso, reduza o pré-ganho."
+  },
   "playerBar": {
     "noTrackPlaying": "Nenhuma faixa em reprodução",
     "shuffleOn": "Aleatório: ativado",

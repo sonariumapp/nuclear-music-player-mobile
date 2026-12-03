@@ -602,6 +602,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "前置放大",
+    "clipLight": "削波指示灯",
+    "clipLightTitle": "最近一秒内输出达到满刻度时点亮。若持续点亮，请降低前置增益。"
+  },
   "playerBar": {
     "noTrackPlaying": "没有正在播放的曲目",
     "shuffleOn": "随机播放：开",

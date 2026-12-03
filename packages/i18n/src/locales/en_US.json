@@ -630,6 +630,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "Preamp",
+    "clipLight": "Clip indicator",
+    "clipLightTitle": "Lights up when the output hit full scale in the last second. Lower the preamp if it stays lit."
+  },
   "playerBar": {
     "noTrackPlaying": "No track playing",
     "shuffleOn": "Shuffle: on",

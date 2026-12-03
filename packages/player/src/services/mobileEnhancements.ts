@@ -222,14 +222,16 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
           set({ eqBands: [...preset] });
         }
       },
-      resetDsp: () =>
+      resetDsp: () => {
         set({
           playbackSpeed: 1.0,
           preservePitch: true,
           bassBoostDb: 0,
           loudnessBoostDb: 0,
           eqBands: [0, 0, 0, 0, 0],
-        }),
+        });
+        void setPreampDb(0);
+      },
       setShakeToSkipEnabled: (shakeToSkipEnabled) =>
         set({ shakeToSkipEnabled }),
       setShakeSensitivity: (shakeSensitivity) => set({ shakeSensitivity }),
@@ -488,10 +490,12 @@ const fetchSponsorBlockForVideo = async (videoId: string) => {
 type DspGraph = {
   ctx: AudioContext;
   source: MediaElementAudioSourceNode;
+  preampGain: GainNode;
   bassFilter: BiquadFilterNode;
   eqFilters: BiquadFilterNode[];
   loudnessGain: GainNode;
   masterVolumeGain: GainNode;
+  limiter: DynamicsCompressorNode;
   analyser: AnalyserNode;
   cleanupListeners: () => void;
 };
@@ -500,11 +504,31 @@ const dspGraphs = new WeakMap<HTMLAudioElement, DspGraph>();
 let activeDspAudio: HTMLAudioElement | null = null;
 let activeDspGraph: DspGraph | null = null;
 let activeAnalyser: AnalyserNode | null = null;
+let lastClipAt = 0;
+let clipPollTimer: number | null = null;
+
+export const PREAMP_MIN_DB = -12;
+export const PREAMP_MAX_DB = 12;
+export const PREAMP_SETTING_KEY = 'core.dsp.preampDb';
+
+export const getPreampDb = (): number => {
+  const value = useSettingsStore.getState().getValue(PREAMP_SETTING_KEY);
+  return typeof value === 'number' ? value : 0;
+};
+
+// True when the output tap saw a full-scale sample in the last second.
+export const wasOutputClipping = (withinMs = 1000): boolean =>
+  lastClipAt > 0 && Date.now() - lastClipAt < withinMs;
 
 const isAndroidDevice = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
 
 export const disposeActiveDspGraph = () => {
+  if (clipPollTimer !== null && typeof window !== 'undefined') {
+    window.clearInterval(clipPollTimer);
+    clipPollTimer = null;
+  }
+  lastClipAt = 0;
   if (!activeDspGraph) {
     activeDspAudio = null;
     activeAnalyser = null;
@@ -577,6 +601,7 @@ export const syncAudioElementDsp = () => {
     bassBoostDb > 0 ||
     loudnessBoostDb > 0 ||
     silenceTrimEnabled ||
+    getPreampDb() !== 0 ||
     eqBands.some((gain) => Math.abs(gain) > 0.1);
 
   let graph = dspGraphs.get(audio);
@@ -593,6 +618,8 @@ export const syncAudioElementDsp = () => {
       // graph (the default interactive buffer underruns more easily there).
       const ctx = new AudioCtx({ latencyHint: 'playback' });
       const source = ctx.createMediaElementSource(audio);
+
+      const preampGain = ctx.createGain();
 
       const bassFilter = ctx.createBiquadFilter();
       bassFilter.type = 'lowshelf';
@@ -613,6 +640,19 @@ export const syncAudioElementDsp = () => {
 
       const loudnessGain = ctx.createGain();
       const masterVolumeGain = ctx.createGain();
+
+      // Safety limiter at the tail: it is what makes pushing preamp/EQ safe.
+      // threshold -1 dBFS: ceiling just under full scale; knee 0: hard
+      // brickwall behaviour; ratio 20: the node's maximum, near-hard
+      // limiting; attack 3 ms: fast enough to catch drum transients;
+      // release 250 ms: recovers without audible pumping.
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -1;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.25;
+
       // On Android Chromium, HTMLAudioElement.volume already scales pre-WebAudio output;
       // mirroring it again would square volume (v^2) and halve max loudness!
       // Only mirror audio.volume into masterVolumeGain on Desktop (WebKitGTK).
@@ -637,6 +677,8 @@ export const syncAudioElementDsp = () => {
       audio.addEventListener('playing', onAudioPlay);
 
       let prevNode: AudioNode = source;
+      prevNode.connect(preampGain);
+      prevNode = preampGain;
       prevNode.connect(bassFilter);
       prevNode = bassFilter;
       for (const f of eqFilters) {
@@ -651,16 +693,33 @@ export const syncAudioElementDsp = () => {
       analyser.smoothingTimeConstant = 0.78;
 
       prevNode.connect(masterVolumeGain);
-      masterVolumeGain.connect(analyser);
+      masterVolumeGain.connect(limiter);
+      limiter.connect(analyser);
       analyser.connect(ctx.destination);
+
+      // Clip light: poll the post-limiter tap for full-scale samples
+      // (>= 0.995). The limiter holds them under 0 dBFS, so a hit means the
+      // chain is still being pushed past what it can restore.
+      const clipBuf = new Float32Array(analyser.fftSize);
+      clipPollTimer = window.setInterval(() => {
+        analyser.getFloatTimeDomainData(clipBuf);
+        for (let i = 0; i < clipBuf.length; i++) {
+          if (Math.abs(clipBuf[i] ?? 0) >= 0.995) {
+            lastClipAt = Date.now();
+            break;
+          }
+        }
+      }, 250);
 
       graph = {
         ctx,
         source,
+        preampGain,
         bassFilter,
         eqFilters,
         loudnessGain,
         masterVolumeGain,
+        limiter,
         analyser,
         cleanupListeners: () => {
           audio.removeEventListener('volumechange', syncVol);
@@ -689,6 +748,7 @@ export const syncAudioElementDsp = () => {
     graph.eqFilters.forEach((filter, idx) => {
       filter.gain.value = eqBands[idx] ?? 0;
     });
+    graph.preampGain.gain.value = Math.pow(10, getPreampDb() / 20);
     // Convert dB to linear gain
     graph.loudnessGain.gain.value = Math.pow(10, loudnessBoostDb / 20);
     if (isAndroidDevice()) {
@@ -704,6 +764,12 @@ export const syncAudioElementDsp = () => {
       );
     }
   }
+};
+
+export const setPreampDb = async (db: number): Promise<void> => {
+  const clamped = Math.min(PREAMP_MAX_DB, Math.max(PREAMP_MIN_DB, db));
+  await useSettingsStore.getState().setValue(PREAMP_SETTING_KEY, clamped);
+  syncAudioElementDsp();
 };
 
 const syncMediaSessionMetadata = (track: Track) => {

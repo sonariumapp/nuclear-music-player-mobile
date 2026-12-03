@@ -605,6 +605,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "Préamplification",
+    "clipLight": "Témoin d'écrêtage",
+    "clipLightTitle": "S'allume quand la sortie a atteint le niveau maximal dans la dernière seconde. Si le témoin reste allumé, réduisez la préamplification."
+  },
   "playerBar": {
     "noTrackPlaying": "Aucun morceau en cours de lecture",
     "shuffleOn": "Lecture aléatoire: activée",

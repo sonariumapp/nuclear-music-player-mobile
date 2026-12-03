@@ -608,6 +608,11 @@
       }
     }
   },
+  "dsp": {
+    "preamp": "Wzmocnienie wstępne",
+    "clipLight": "Wskaźnik przesterowania",
+    "clipLightTitle": "Zapala się, gdy wyjście osiągnęło pełną skalę w ciągu ostatniej sekundy. Jeśli świeci ciągle, zmniejsz wzmocnienie wstępne."
+  },
   "playerBar": {
     "noTrackPlaying": "Nic nie jest odtwarzane",
     "shuffleOn": "Losowo: włączone",
