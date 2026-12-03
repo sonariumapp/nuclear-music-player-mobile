@@ -2,6 +2,50 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.4] - 2026-12-03
+
+the robustness pass, tested on a real phone (oneplus nord n10 5g).
+
+bug fixes:
+
+- pressing play no longer crashes: notification artwork is decoded with
+  bounds and sample size instead of loading full-size covers into memory
+- playing offline music no longer crashes: the local stream server
+  streams files in bounded chunks instead of loading whole downloads
+  into ram, with correct http range handling
+- store-installed plugins activate immediately instead of staying inert
+  until the next app restart
+- hls streams start at full quality instead of the lowest rendition
+  before ramping up, which was audible on bluetooth
+- the active lyric line and the player tab strip stay legible under
+  light themes; both used hard-coded dark surfaces before
+
+ui:
+
+- decorative blur removed everywhere; wallpaper frost stays on desktop
+  and is dropped on android for performance
+- 44px touch targets on phones, buttons press in on touch, and the
+  settings navigation wraps instead of clipping off screen
+- the album view on phones is rebuilt: full-width artwork, a roomy
+  action row, and a clean track list without the heart column
+- lyrics get a real segmented control in the player and a new engine:
+  nuclear plugin lyrics first, then lrclib, netease and kugou, with
+  cooldowns, stale-race guards and attributed-lyrics conversion
+- 10 second skip back and forward buttons around the seek bar
+- the offline downloads drawer is reworked with proper states, artwork
+  and per-item actions, and downloads now carry cover art
+- log messages use the full width on phones instead of ~90px
+- user-supplied plugin installs are refused on android; the plugin
+  store is the only install path
+
+under the hood:
+
+- peer sync boots disabled until the webview configures it
+- the dead desktop self-updater is removed from the android build
+- advanced (file import) themes are removed; basic and marketplace
+  themes from sonarium-themes remain
+- android build warnings cleaned up and fix-path-env wired
+
 ## [1.0.0-beta.3] - 2026-12-02
 
 third beta build, with proper release signing.
