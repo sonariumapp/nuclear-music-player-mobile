@@ -176,12 +176,65 @@ fn audio_content_type(filename: &str) -> &'static str {
     }
 }
 
+// Serve local files through bounded read buffers instead of loading whole
+// files (or whole ranges) into memory; a 100MB+ download would otherwise
+// spike RSS by file size and can get the process killed on low-RAM phones.
+const LOCAL_STREAM_BUFFER_BYTES: usize = 512 * 1024;
+
+#[derive(Debug, PartialEq)]
+enum ByteRange {
+    All,
+    Partial(u64, u64),
+    Unsatisfiable,
+}
+
+fn parse_byte_range(header: &str, total_len: u64) -> ByteRange {
+    let Some(spec) = header.strip_prefix("bytes=") else {
+        return ByteRange::All;
+    };
+    if spec.contains(',') {
+        // Multiple ranges are not supported; a full 200 response is a valid reply.
+        return ByteRange::All;
+    }
+    let (start_str, end_str) = match spec.split_once('-') {
+        Some(parts) => parts,
+        None => return ByteRange::All,
+    };
+
+    if start_str.is_empty() {
+        // Suffix form: last N bytes.
+        let Ok(suffix) = end_str.parse::<u64>() else {
+            return ByteRange::All;
+        };
+        if suffix == 0 || total_len == 0 {
+            return ByteRange::Unsatisfiable;
+        }
+        return ByteRange::Partial(total_len.saturating_sub(suffix), total_len - 1);
+    }
+
+    let Ok(start) = start_str.parse::<u64>() else {
+        return ByteRange::All;
+    };
+    if start >= total_len {
+        return ByteRange::Unsatisfiable;
+    }
+    let end = match end_str.parse::<u64>() {
+        Ok(end) => end.min(total_len - 1),
+        Err(_) => total_len - 1,
+    };
+    if start > end {
+        return ByteRange::Unsatisfiable;
+    }
+    ByteRange::Partial(start, end)
+}
+
 async fn serve_dir_file(
     base_dir: &std::path::Path,
     filename: &str,
     headers: &HeaderMap,
 ) -> Response<Body> {
     use tokio::io::{AsyncReadExt, AsyncSeekExt};
+    use tokio_util::io::ReaderStream;
 
     let safe_name = std::path::Path::new(filename)
         .file_name()
@@ -213,61 +266,43 @@ async fn serve_dir_file(
 
     let content_type = audio_content_type(safe_name);
 
-    if let Some(range_hdr) = headers.get(header::RANGE).and_then(|h| h.to_str().ok()) {
-        if let Some(range_spec) = range_hdr.strip_prefix("bytes=") {
-            let mut parts = range_spec.splitn(2, '-');
-            let start = parts
-                .next()
-                .and_then(|s| s.parse::<u64>().ok())
-                .unwrap_or(0)
-                .min(total_len.saturating_sub(1));
-            let end = parts
-                .next()
-                .and_then(|s| {
-                    if s.is_empty() {
-                        None
-                    } else {
-                        s.parse::<u64>().ok()
-                    }
-                })
-                .unwrap_or(total_len - 1)
-                .min(total_len - 1);
-
-            if start <= end {
-                let chunk_len = end - start + 1;
-                let _ = file.seek(std::io::SeekFrom::Start(start)).await;
-                let mut buf = vec![0u8; chunk_len as usize];
-                if file.read_exact(&mut buf).await.is_ok() {
-                    let mut resp = Response::builder()
-                        .status(StatusCode::PARTIAL_CONTENT)
-                        .header(header::CONTENT_TYPE, content_type)
-                        .header(header::ACCEPT_RANGES, "bytes")
-                        .header(header::CONTENT_LENGTH, chunk_len.to_string())
-                        .header(
-                            header::CONTENT_RANGE,
-                            format!("bytes {start}-{end}/{total_len}"),
-                        )
-                        .body(Body::from(buf))
-                        .unwrap();
-                    cors_headers(resp.headers_mut());
-                    return resp;
-                }
-            }
+    let (status, start, end) = match headers
+        .get(header::RANGE)
+        .and_then(|h| h.to_str().ok())
+        .map(|h| parse_byte_range(h, total_len))
+    {
+        Some(ByteRange::Unsatisfiable) => {
+            let mut resp = Response::builder()
+                .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                .header(header::CONTENT_RANGE, format!("bytes */{total_len}"))
+                .body(Body::empty())
+                .unwrap();
+            cors_headers(resp.headers_mut());
+            return resp;
         }
+        Some(ByteRange::Partial(start, end)) => (StatusCode::PARTIAL_CONTENT, start, end),
+        _ => (StatusCode::OK, 0, total_len - 1),
+    };
+
+    if start > 0 && file.seek(std::io::SeekFrom::Start(start)).await.is_err() {
+        return error_response(StatusCode::INTERNAL_SERVER_ERROR, "Seek error".to_string());
     }
 
-    let mut buf = Vec::with_capacity(total_len as usize);
-    if file.read_to_end(&mut buf).await.is_err() {
-        return error_response(StatusCode::INTERNAL_SERVER_ERROR, "Read error".to_string());
-    }
+    let length = end - start + 1;
+    let stream = ReaderStream::with_capacity(file.take(length), LOCAL_STREAM_BUFFER_BYTES);
 
-    let mut resp = Response::builder()
-        .status(StatusCode::OK)
+    let mut builder = Response::builder()
+        .status(status)
         .header(header::CONTENT_TYPE, content_type)
         .header(header::ACCEPT_RANGES, "bytes")
-        .header(header::CONTENT_LENGTH, total_len.to_string())
-        .body(Body::from(buf))
-        .unwrap();
+        .header(header::CONTENT_LENGTH, length.to_string());
+    if status == StatusCode::PARTIAL_CONTENT {
+        builder = builder.header(
+            header::CONTENT_RANGE,
+            format!("bytes {start}-{end}/{total_len}"),
+        );
+    }
+    let mut resp = builder.body(Body::from_stream(stream)).unwrap();
     cors_headers(resp.headers_mut());
     resp
 }
@@ -398,4 +433,160 @@ mod tests {
         );
     }
 
+    #[test]
+    fn parses_full_range_requests() {
+        assert_eq!(parse_byte_range("bytes=0-0", 100), ByteRange::Partial(0, 0));
+        assert_eq!(parse_byte_range("bytes=0-", 100), ByteRange::Partial(0, 99));
+        // "bytes=-" is malformed (neither first-byte-pos nor suffix-length);
+        // a full 200 response is a valid reply to a malformed range.
+        assert_eq!(parse_byte_range("bytes=-", 100), ByteRange::All);
+        // End past EOF is clamped to the last byte.
+        assert_eq!(
+            parse_byte_range("bytes=50-500", 100),
+            ByteRange::Partial(50, 99)
+        );
+        assert_eq!(
+            parse_byte_range("bytes=10-20", 100),
+            ByteRange::Partial(10, 20)
+        );
+    }
+
+    #[test]
+    fn parses_suffix_range_requests() {
+        assert_eq!(
+            parse_byte_range("bytes=-500", 1000),
+            ByteRange::Partial(500, 999)
+        );
+        // Suffix longer than the file covers the whole file.
+        assert_eq!(
+            parse_byte_range("bytes=-5000", 1000),
+            ByteRange::Partial(0, 999)
+        );
+        assert_eq!(parse_byte_range("bytes=-0", 1000), ByteRange::Unsatisfiable);
+    }
+
+    #[test]
+    fn rejects_unsatisfiable_ranges() {
+        assert_eq!(
+            parse_byte_range("bytes=100-", 100),
+            ByteRange::Unsatisfiable
+        );
+        assert_eq!(
+            parse_byte_range("bytes=100-200", 100),
+            ByteRange::Unsatisfiable
+        );
+        assert_eq!(
+            parse_byte_range("bytes=50-10", 100),
+            ByteRange::Unsatisfiable
+        );
+    }
+
+    #[test]
+    fn ignores_unsupported_or_malformed_ranges() {
+        assert_eq!(parse_byte_range("bytes=0-1,3-4", 100), ByteRange::All);
+        assert_eq!(parse_byte_range("items=0-5", 100), ByteRange::All);
+        assert_eq!(parse_byte_range("bytes=abc", 100), ByteRange::All);
+        assert_eq!(parse_byte_range("bytes=abc-def", 100), ByteRange::All);
+    }
+
+    mod serve_dir_file {
+        use super::*;
+        use tempfile::tempdir;
+
+        async fn body_bytes(resp: Response<Body>) -> Vec<u8> {
+            axum::body::to_bytes(resp.into_body(), usize::MAX)
+                .await
+                .unwrap()
+                .to_vec()
+        }
+
+        #[tokio::test]
+        async fn serves_partial_ranges_without_loading_whole_file() {
+            let temp = tempdir().unwrap();
+            let path = temp.path().join("test.mp3");
+            let contents: Vec<u8> = (0..1_048_576u32).map(|i| (i % 251) as u8).collect();
+            std::fs::write(&path, &contents).unwrap();
+
+            let mut headers = HeaderMap::new();
+            headers.insert(header::RANGE, "bytes=0-".parse().unwrap());
+            let resp = serve_dir_file(temp.path(), "test.mp3", &headers).await;
+
+            assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok()),
+                Some("bytes 0-1048575/1048576")
+            );
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_LENGTH)
+                    .and_then(|v| v.to_str().ok()),
+                Some("1048576")
+            );
+            assert_eq!(body_bytes(resp).await, contents);
+        }
+
+        #[tokio::test]
+        async fn serves_small_range_and_suffix_range() {
+            let temp = tempdir().unwrap();
+            let path = temp.path().join("test.mp3");
+            let contents: Vec<u8> = (0..100_000u32).map(|i| (i % 251) as u8).collect();
+            std::fs::write(&path, &contents).unwrap();
+
+            let mut headers = HeaderMap::new();
+            headers.insert(header::RANGE, "bytes=10-14".parse().unwrap());
+            let resp = serve_dir_file(temp.path(), "test.mp3", &headers).await;
+            assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok()),
+                Some("bytes 10-14/100000")
+            );
+            assert_eq!(body_bytes(resp).await, contents[10..15]);
+
+            let mut headers = HeaderMap::new();
+            headers.insert(header::RANGE, "bytes=-5".parse().unwrap());
+            let resp = serve_dir_file(temp.path(), "test.mp3", &headers).await;
+            assert_eq!(resp.status(), StatusCode::PARTIAL_CONTENT);
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok()),
+                Some("bytes 99995-99999/100000")
+            );
+            assert_eq!(body_bytes(resp).await, contents[99_995..]);
+        }
+
+        #[tokio::test]
+        async fn serves_full_file_and_rejects_bad_ranges() {
+            let temp = tempdir().unwrap();
+            let path = temp.path().join("test.mp3");
+            let contents = vec![7u8; 4096];
+            std::fs::write(&path, &contents).unwrap();
+
+            let headers = HeaderMap::new();
+            let resp = serve_dir_file(temp.path(), "test.mp3", &headers).await;
+            assert_eq!(resp.status(), StatusCode::OK);
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_LENGTH)
+                    .and_then(|v| v.to_str().ok()),
+                Some("4096")
+            );
+            assert_eq!(body_bytes(resp).await, contents);
+
+            let mut headers = HeaderMap::new();
+            headers.insert(header::RANGE, "bytes=5000-".parse().unwrap());
+            let resp = serve_dir_file(temp.path(), "test.mp3", &headers).await;
+            assert_eq!(resp.status(), StatusCode::RANGE_NOT_SATISFIABLE);
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_RANGE)
+                    .and_then(|v| v.to_str().ok()),
+                Some("bytes */4096")
+            );
+        }
+    }
 }
