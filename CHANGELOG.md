@@ -2,6 +2,21 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.5] - 2026-12-03
+
+ui polish pass on top of beta.4.
+
+- top bar actions are bare icons now (menu, back, theme, queue) instead
+  of filled button backgrounds; the theme toggle matches the rest of the
+  bar
+- the seek slider draws a visible track, played fill and thumb; before
+  this it rendered as an invisible line with a floating dot on android
+  webview
+- queue action buttons (shuffle, save, clear) share the same height and
+  alignment
+- the search view no longer repeats the "Search" heading and query
+  subtitle above the results
+
 ## [1.0.0-beta.4] - 2026-12-03
 
 the robustness pass, tested on a real phone (oneplus nord n10 5g).
@@ -162,7 +177,9 @@ first beta. the rebrand release.
 - telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
-[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.3...HEAD
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.5...HEAD
+[1.0.0-beta.5]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.5
+[1.0.0-beta.4]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.4
 [1.0.0-beta.3]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.3
 [1.0.0-beta.2]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.2
 [1.0.0-beta.1]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.1

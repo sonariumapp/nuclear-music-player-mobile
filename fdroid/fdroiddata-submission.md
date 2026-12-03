@@ -5,7 +5,7 @@ metadata file to add to gitlab.com/fdroid/fdroiddata, the MR steps, and
 the known review risks, so the submission is a copy-paste job.
 
 the app lists on f-droid as **Sonarium** (AutoName). versionName
-1.0.0-beta.4 shows as a normal version on the listing — the prerelease
+1.0.0-beta.5 shows as a normal version on the listing — the prerelease
 suffix is part of the version string, nothing more. after the initial
 inclusion, every new tag (v1.0.0-beta.5 and up) is picked up
 automatically by `AutoUpdateMode: Version v%v` + `UpdateCheckMode: Tags`
@@ -44,9 +44,9 @@ RepoType: git
 Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
-  - versionName: 1.0.0-beta.4
-    versionCode: 1000005
-    commit: 82f15f9a2d6f986e8ea0a64f0b479d1f8ff5f05d
+  - versionName: 1.0.0-beta.5
+    versionCode: 1000009
+    commit: a357e875484b02ba8f6ac3e3a4cdd81ed75aea71
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
@@ -65,13 +65,13 @@ Builds:
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0-beta.4
-CurrentVersionCode: 1000005
+CurrentVersion: 1.0.0-beta.5
+CurrentVersionCode: 1000009
 ```
 
 why the recipe looks the way it does:
 
-- `commit` is the exact `v1.0.0-beta.4` tag sha (`git rev-parse v1.0.0-beta.4`).
+- `commit` is the exact `v1.0.0-beta.5` tag sha (`git rev-parse v1.0.0-beta.5`).
   f-droid rejects placeholder pins like `<pin-at-...>`, and there is no v1.0.0
   tag, so the old 1.0.0 build entry was dropped instead of pinned.
 - node 24 + corepack/pnpm comes from the repo (`packageManager: pnpm@12.0.0`,
@@ -115,7 +115,7 @@ needs a gitlab.com account. nothing else.
 4. optional but recommended before the MR: install fdroidserver and run
    `fdroid lint com.sonarium.app` and `fdroid readmeta` against a local
    fdroiddata clone. if you have the buildserver tooling set up, a local
-   `fdroid build com.sonarium.app:1000005` is the only real proof the
+   `fdroid build com.sonarium.app:1000009` is the only real proof the
    recipe works — recommended, not required.
 5. open a merge request from your fork branch to `fdroid/fdroiddata` master.
    title: `New App: com.sonarium.app`.
@@ -138,7 +138,7 @@ needs a gitlab.com account. nothing else.
    > kotlin glue), so the checkout is gradle-buildable without
    > `tauri android init`.
    >
-   > current version 1.0.0-beta.4 (versionCode 1000005). future tags are
+   > current version 1.0.0-beta.5 (versionCode 1000009). future tags are
    > picked up automatically via AutoUpdateMode: Version v%v with
    > UpdateCheckMode: Tags.
 
@@ -195,9 +195,9 @@ needs a gitlab.com account. nothing else.
   in the sudo block.
 - **versionName with a prerelease is acceptable.** f-droid keys builds
   off versionCode, and the version string is displayed as-is.
-  1.0.0-beta.4 / 1000004 follows the repo's monotonic scheme (major *
+  1.0.0-beta.5 / 1000004 follows the repo's monotonic scheme (major *
   1000000 + explicit versionCode in tauri.conf.json; beta.1 and beta.2
-  both shipped 1000000, later codes were set by hand (1000005 rebuilds
+  both shipped 1000000, later codes were set by hand (1000009 rebuilds
   beta.4 with a fresh webview bundle)).
 - **reproducibility is not proven yet.** the build is not claimed
   reproducible; f-droid signs with its own key either way. if
