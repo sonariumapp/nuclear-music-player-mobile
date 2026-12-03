@@ -8,6 +8,10 @@ import { createTrack } from '../../test/fixtures/queue';
 import { httpHost } from '../httpHost';
 import { lyricsHost } from '../lyricsHost';
 import {
+  clearMobileLyricsCache,
+  fetchMobileLyrics,
+  fetchNuclearLyrics,
+} from './index';
 
 const urlHost = (url: string): string => {
   try {
@@ -16,10 +20,6 @@ const urlHost = (url: string): string => {
     return '';
   }
 };
-  clearMobileLyricsCache,
-  fetchMobileLyrics,
-  fetchNuclearLyrics,
-} from './index';
 
 vi.mock('../httpHost', () => ({
   httpHost: { fetch: vi.fn() },
