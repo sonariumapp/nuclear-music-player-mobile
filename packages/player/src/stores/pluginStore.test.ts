@@ -4,7 +4,8 @@ import { getRegistryEntry } from '../services/plugins/pluginRegistry';
 import { NuclearPluginBuilder } from '../test/builders/NuclearPluginBuilder';
 import { PluginStateBuilder } from '../test/builders/PluginStateBuilder';
 import { PluginFsMock } from '../test/mocks/plugin-fs';
-import { createPluginFolder } from '../test/utils/testPluginFolder';
+import { seedRegistryEntry } from '../test/utils/seedPlugins';
+import { AppData, createPluginFolder } from '../test/utils/testPluginFolder';
 import { usePluginStore } from './pluginStore';
 
 describe('usePluginStore', () => {
@@ -345,6 +346,60 @@ describe('usePluginStore', () => {
         'disable failed',
       );
       expect(usePluginStore.getState().getPlugin(id)).toBeUndefined();
+    });
+  });
+
+  describe('android install gating', () => {
+    const ANDROID_USER_AGENT =
+      'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/138.0.0.0 Mobile Safari/537.36';
+
+    const withAndroidUserAgent = async (run: () => Promise<void>) => {
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value: ANDROID_USER_AGENT,
+        configurable: true,
+      });
+      try {
+        await run();
+      } finally {
+        delete (window.navigator as { userAgent?: string }).userAgent;
+      }
+    };
+
+    it('refuses to load a local plugin path on android', async () => {
+      await withAndroidUserAgent(async () => {
+        createPluginFolder('/plugins/sideloaded', { id: 'sideloaded' });
+
+        await usePluginStore
+          .getState()
+          .loadPluginFromPath('/plugins/sideloaded');
+
+        expect(
+          usePluginStore.getState().getPlugin('sideloaded'),
+        ).toBeUndefined();
+        expect(await getRegistryEntry('sideloaded')).toBeUndefined();
+      });
+    });
+
+    it('still loads a store-installed plugin from the managed downloads dir on android', async () => {
+      await withAndroidUserAgent(async () => {
+        const downloadsPath = `${AppData}/plugins/.downloads/from-store`;
+        createPluginFolder(downloadsPath, { id: 'from-store' });
+        await seedRegistryEntry({
+          id: 'from-store',
+          path: downloadsPath,
+          installationMethod: 'store',
+        });
+
+        await usePluginStore.getState().loadPluginFromPath(downloadsPath);
+
+        const plugin = usePluginStore.getState().getPlugin('from-store');
+        expect(plugin?.metadata.version).toBe('1.0.0');
+        expect(plugin?.installationMethod).toBe('store');
+
+        const entry = await getRegistryEntry('from-store');
+        expect(entry?.installationMethod).toBe('store');
+        expect(entry?.path).toContain('/plugins/from-store/1.0.0');
+      });
     });
   });
 });
