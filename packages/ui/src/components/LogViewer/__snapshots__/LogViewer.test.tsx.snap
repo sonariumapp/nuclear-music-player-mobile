@@ -524,35 +524,39 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(0px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-red"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-red"
         >
           <div
-            class="flex w-4 items-center justify-center pt-0.5"
+            class="flex items-center gap-2 md:contents"
           >
+            <div
+              class="flex w-4 items-center justify-center pt-0.5"
+            >
+              <span
+                class="size-4"
+              />
+            </div>
             <span
-              class="size-4"
-            />
+              class="text-foreground/60 whitespace-nowrap"
+              data-testid="log-timestamp"
+            >
+              10:00:00.000
+            </span>
+            <button
+              class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-red cursor-pointer hover:opacity-80"
+              data-testid="log-level"
+              type="button"
+            >
+              ERROR
+            </button>
+            <button
+              class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
+              data-testid="log-scope"
+              type="button"
+            >
+              plugins
+            </button>
           </div>
-          <span
-            class="text-foreground/60 whitespace-nowrap"
-            data-testid="log-timestamp"
-          >
-            10:00:00.000
-          </span>
-          <button
-            class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-red cursor-pointer hover:opacity-80"
-            data-testid="log-level"
-            type="button"
-          >
-            ERROR
-          </button>
-          <button
-            class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
-            data-testid="log-scope"
-            type="button"
-          >
-            plugins
-          </button>
           <span
             class="text-foreground break-all whitespace-pre-wrap"
             data-testid="log-message"
@@ -604,35 +608,39 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(32px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-yellow bg-foreground/[0.03]"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-yellow bg-foreground/[0.03]"
         >
           <div
-            class="flex w-4 items-center justify-center pt-0.5"
+            class="flex items-center gap-2 md:contents"
           >
+            <div
+              class="flex w-4 items-center justify-center pt-0.5"
+            >
+              <span
+                class="size-4"
+              />
+            </div>
             <span
-              class="size-4"
-            />
+              class="text-foreground/60 whitespace-nowrap"
+              data-testid="log-timestamp"
+            >
+              10:00:01.000
+            </span>
+            <button
+              class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-yellow cursor-pointer hover:opacity-80"
+              data-testid="log-level"
+              type="button"
+            >
+              WARN
+            </button>
+            <button
+              class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
+              data-testid="log-scope"
+              type="button"
+            >
+              http
+            </button>
           </div>
-          <span
-            class="text-foreground/60 whitespace-nowrap"
-            data-testid="log-timestamp"
-          >
-            10:00:01.000
-          </span>
-          <button
-            class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-yellow cursor-pointer hover:opacity-80"
-            data-testid="log-level"
-            type="button"
-          >
-            WARN
-          </button>
-          <button
-            class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
-            data-testid="log-scope"
-            type="button"
-          >
-            http
-          </button>
           <span
             class="text-foreground break-all whitespace-pre-wrap"
             data-testid="log-message"
@@ -684,35 +692,39 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(64px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-cyan"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-cyan"
         >
           <div
-            class="flex w-4 items-center justify-center pt-0.5"
+            class="flex items-center gap-2 md:contents"
           >
+            <div
+              class="flex w-4 items-center justify-center pt-0.5"
+            >
+              <span
+                class="size-4"
+              />
+            </div>
             <span
-              class="size-4"
-            />
+              class="text-foreground/60 whitespace-nowrap"
+              data-testid="log-timestamp"
+            >
+              10:00:02.000
+            </span>
+            <button
+              class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-cyan cursor-pointer hover:opacity-80"
+              data-testid="log-level"
+              type="button"
+            >
+              INFO
+            </button>
+            <button
+              class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
+              data-testid="log-scope"
+              type="button"
+            >
+              app
+            </button>
           </div>
-          <span
-            class="text-foreground/60 whitespace-nowrap"
-            data-testid="log-timestamp"
-          >
-            10:00:02.000
-          </span>
-          <button
-            class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-cyan cursor-pointer hover:opacity-80"
-            data-testid="log-level"
-            type="button"
-          >
-            INFO
-          </button>
-          <button
-            class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
-            data-testid="log-scope"
-            type="button"
-          >
-            app
-          </button>
           <span
             class="text-foreground break-all whitespace-pre-wrap"
             data-testid="log-message"
@@ -764,35 +776,39 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(96px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-purple bg-foreground/[0.03]"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-purple bg-foreground/[0.03]"
         >
           <div
-            class="flex w-4 items-center justify-center pt-0.5"
+            class="flex items-center gap-2 md:contents"
           >
+            <div
+              class="flex w-4 items-center justify-center pt-0.5"
+            >
+              <span
+                class="size-4"
+              />
+            </div>
             <span
-              class="size-4"
-            />
+              class="text-foreground/60 whitespace-nowrap"
+              data-testid="log-timestamp"
+            >
+              10:00:03.000
+            </span>
+            <button
+              class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-purple cursor-pointer hover:opacity-80"
+              data-testid="log-level"
+              type="button"
+            >
+              DEBUG
+            </button>
+            <button
+              class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
+              data-testid="log-scope"
+              type="button"
+            >
+              streaming
+            </button>
           </div>
-          <span
-            class="text-foreground/60 whitespace-nowrap"
-            data-testid="log-timestamp"
-          >
-            10:00:03.000
-          </span>
-          <button
-            class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-purple cursor-pointer hover:opacity-80"
-            data-testid="log-level"
-            type="button"
-          >
-            DEBUG
-          </button>
-          <button
-            class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
-            data-testid="log-scope"
-            type="button"
-          >
-            streaming
-          </button>
           <span
             class="text-foreground break-all whitespace-pre-wrap"
             data-testid="log-message"
@@ -844,35 +860,39 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(128px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-foreground/30"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-foreground/30"
         >
           <div
-            class="flex w-4 items-center justify-center pt-0.5"
+            class="flex items-center gap-2 md:contents"
           >
+            <div
+              class="flex w-4 items-center justify-center pt-0.5"
+            >
+              <span
+                class="size-4"
+              />
+            </div>
             <span
-              class="size-4"
-            />
+              class="text-foreground/60 whitespace-nowrap"
+              data-testid="log-timestamp"
+            >
+              10:00:04.000
+            </span>
+            <button
+              class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase bg-foreground/50 text-background cursor-pointer hover:opacity-80"
+              data-testid="log-level"
+              type="button"
+            >
+              TRACE
+            </button>
+            <button
+              class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
+              data-testid="log-scope"
+              type="button"
+            >
+              playback
+            </button>
           </div>
-          <span
-            class="text-foreground/60 whitespace-nowrap"
-            data-testid="log-timestamp"
-          >
-            10:00:04.000
-          </span>
-          <button
-            class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase bg-foreground/50 text-background cursor-pointer hover:opacity-80"
-            data-testid="log-level"
-            type="button"
-          >
-            TRACE
-          </button>
-          <button
-            class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-foreground/10 text-foreground cursor-pointer hover:opacity-80"
-            data-testid="log-scope"
-            type="button"
-          >
-            playback
-          </button>
           <span
             class="text-foreground break-all whitespace-pre-wrap"
             data-testid="log-message"
@@ -924,35 +944,39 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(160px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-cyan bg-foreground/[0.03]"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-cyan bg-foreground/[0.03]"
         >
           <div
-            class="flex w-4 items-center justify-center pt-0.5"
+            class="flex items-center gap-2 md:contents"
           >
+            <div
+              class="flex w-4 items-center justify-center pt-0.5"
+            >
+              <span
+                class="size-4"
+              />
+            </div>
             <span
-              class="size-4"
-            />
+              class="text-foreground/60 whitespace-nowrap"
+              data-testid="log-timestamp"
+            >
+              10:00:05.000
+            </span>
+            <button
+              class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-cyan cursor-pointer hover:opacity-80"
+              data-testid="log-level"
+              type="button"
+            >
+              INFO
+            </button>
+            <button
+              class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-accent-orange/50 text-foreground cursor-pointer hover:opacity-80"
+              data-testid="log-scope"
+              type="button"
+            >
+              youtube-music
+            </button>
           </div>
-          <span
-            class="text-foreground/60 whitespace-nowrap"
-            data-testid="log-timestamp"
-          >
-            10:00:05.000
-          </span>
-          <button
-            class="inline-flex w-14 items-center justify-center rounded px-1.5 py-0.5 text-xs font-bold uppercase surface-accent-cyan cursor-pointer hover:opacity-80"
-            data-testid="log-level"
-            type="button"
-          >
-            INFO
-          </button>
-          <button
-            class="inline-flex items-center justify-center rounded-full px-2 py-0.5 text-xs font-medium bg-accent-orange/50 text-foreground cursor-pointer hover:opacity-80"
-            data-testid="log-scope"
-            type="button"
-          >
-            youtube-music
-          </button>
           <span
             class="text-foreground break-all whitespace-pre-wrap"
             data-testid="log-message"

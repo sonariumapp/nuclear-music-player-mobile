@@ -92,13 +92,17 @@ const LogEntryImpl: FC<LogEntryProps> = ({
   return (
     <div
       className={cn(
-        'group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm',
+        'group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm',
         levelBorderVariants({ level: entry.level }),
         index !== undefined && index % 2 === 1 ? 'bg-foreground/[0.03]' : '',
         className,
       )}
       {...props}
     >
+      {/* Desktop: display contents keeps these four cells in the parent grid
+          exactly as before. Mobile: they collapse into one metadata row and
+          the message takes the full width instead of ~90px. */}
+      <div className="flex items-center gap-2 md:contents">
       <div className="flex w-4 items-center justify-center pt-0.5">
         {isCollapsible ? (
           <button
@@ -154,6 +158,7 @@ const LogEntryImpl: FC<LogEntryProps> = ({
             {displayLabel}
           </span>
         ))}
+      </div>
       <span
         data-testid="log-message"
         className="text-foreground break-all whitespace-pre-wrap"

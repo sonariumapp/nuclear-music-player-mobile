@@ -17,7 +17,7 @@ export const SettingsPanelNavigationSection: FC<
     <div className="font-heading text-foreground px-1 pt-1 text-xs font-extrabold tracking-tight uppercase md:px-2 md:pt-3 md:pb-1 md:text-sm">
       {section.label}
     </div>
-    <div className="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0">
+    <div className="flex flex-row flex-wrap gap-2 pb-2 md:flex-col md:gap-1 md:pb-0">
       {section.items.map((item) => (
         <SettingsPanelNavigationItem
           key={item.id}
