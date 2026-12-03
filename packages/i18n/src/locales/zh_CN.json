@@ -249,11 +249,9 @@
   "themes": {
     "title": "主题",
     "basic": "基础主题",
-    "advanced": "高级主题",
     "marketplace": "商店主题",
     "default": "默认",
     "selectPlaceholder": "选择主题",
-    "description": "在应用数据的主题目录中找到的主题。",
     "tabs": {
       "myThemes": "我的主题",
       "store": "商店"

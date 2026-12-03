@@ -3,7 +3,6 @@ import React from 'react';
 import App from './App';
 import { initLogStream } from './hooks/useLogStream';
 import { applyThemeFromSettingsIfAny } from './services/advancedThemeService';
-import { startAdvancedThemeWatcher } from './services/advancedThemeWatcher';
 import { initBridgeHandler } from './services/bridge/bridgeHandler';
 import { registerBuiltInCoreSettings } from './services/coreSettings';
 import { initDiscordHandler } from './services/discordHandler';
@@ -103,9 +102,8 @@ const initLanguage = () =>
   applyLanguageFromSettings().then(() => initLanguageWatcher());
 
 const initThemes = () =>
-  startAdvancedThemeWatcher()
+  loadMarketplaceThemes()
     .catch(() => {})
-    .then(() => loadMarketplaceThemes().catch(() => {}))
     .then(() => {
       try {
         hydrateThemeStore();

@@ -255,11 +255,9 @@
   "themes": {
     "title": "Motywy",
     "basic": "Podstawowe motywy",
-    "advanced": "Zaawansowane motywy",
     "marketplace": "Motywy ze sklepu",
     "default": "Domyślny",
     "selectPlaceholder": "Wybierz motyw",
-    "description": "Motywy znalezione w katalogu motywów w danych aplikacji",
     "tabs": {
       "myThemes": "Moje motywy",
       "store": "Sklep"

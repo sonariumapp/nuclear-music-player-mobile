@@ -252,11 +252,9 @@
   "themes": {
     "title": "Thèmes",
     "basic": "Thèmes basiques",
-    "advanced": "Thèmes avancés",
     "marketplace": "Thèmes du store",
     "default": "Par défaut",
     "selectPlaceholder": "Sélectionnez un thème",
-    "description": "Thèmes trouvés dans le répertoire de données de l'application",
     "tabs": {
       "myThemes": "Mes thèmes",
       "store": "Store"

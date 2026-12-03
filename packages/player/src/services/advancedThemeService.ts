@@ -20,13 +20,6 @@ export const loadAndApplyThemeFile = async (path: string): Promise<void> => {
   applyAdvancedTheme(theme);
 };
 
-export const loadAndApplyAdvancedThemeFromFile = async (
-  path: string,
-): Promise<void> => {
-  await loadAndApplyThemeFile(path);
-  await useThemeStore.getState().selectAdvancedTheme(path);
-};
-
 export const loadAndApplyMarketplaceTheme = async (
   id: string,
 ): Promise<void> => {
@@ -40,8 +33,6 @@ export const loadAndApplyMarketplaceTheme = async (
 
 const resolveThemePath = (activeTheme: ActiveTheme): string | undefined => {
   switch (activeTheme.type) {
-    case 'advanced':
-      return activeTheme.path;
     case 'marketplace':
       return useThemeStore.getState().getMarketplaceThemePath(activeTheme.id);
     default:

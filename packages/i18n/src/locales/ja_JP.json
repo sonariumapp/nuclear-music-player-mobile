@@ -249,11 +249,9 @@
   "themes": {
     "title": "テーマ",
     "basic": "基本テーマ",
-    "advanced": "高度なテーマ",
     "marketplace": "テーマストア",
     "default": "デフォルト",
     "selectPlaceholder": "テーマを選択",
-    "description": "アプリデータのテーマディレクトリにあるテーマ",
     "tabs": {
       "myThemes": "マイテーマ",
       "store": "ストア"

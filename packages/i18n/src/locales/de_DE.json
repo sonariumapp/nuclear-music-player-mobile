@@ -249,11 +249,9 @@
   "themes": {
     "title": "Themes",
     "basic": "Basis-Themes",
-    "advanced": "Erweiterte Themes",
     "marketplace": "Store-Themes",
     "default": "Standard",
     "selectPlaceholder": "Theme auswählen",
-    "description": "Themes aus deinem App-Daten-Verzeichnis",
     "tabs": {
       "myThemes": "Meine Themes",
       "store": "Store"

@@ -274,11 +274,9 @@
   "themes": {
     "title": "Темы",
     "basic": "Базовые темы",
-    "advanced": "Продвинутые темы",
     "marketplace": "Темы из магазина",
     "default": "По умолчанию",
     "selectPlaceholder": "Выберите тему",
-    "description": "Темы из директории данных приложения",
     "tabs": {
       "myThemes": "Мои темы",
       "store": "Магазин"
