@@ -109,6 +109,7 @@ export const MobileAndroidShell: FC = () => {
   const trackActions = useTrackActions();
   const downloadedItems = useDownloadStore((s) => s.items);
   const downloadingKeys = useDownloadStore((s) => s.downloadingKeys);
+  const batchProgress = useDownloadStore((s) => s.batchProgress);
   const downloadTrack = useDownloadStore((s) => s.downloadTrack);
   const downloadTracks = useDownloadStore((s) => s.downloadTracks);
   const removeDownload = useDownloadStore((s) => s.removeDownload);
@@ -957,20 +958,46 @@ export const MobileAndroidShell: FC = () => {
                   </button>
                 )}
               </div>
+
+              {/* In-progress strip. downloadStore exposes per-track download
+                  state as a boolean key map with no percent field, so progress
+                  shows as a count; batchProgress gives completed/total while a
+                  batch runs. Failures surface as toasts from the store, which
+                  is why there is no failed state here to render. */}
+              {Object.keys(downloadingKeys).length > 0 && (
+                <div className="border-border/60 mb-2 flex items-center gap-2 rounded-lg border px-3 py-2.5 text-[11px] font-semibold">
+                  <Loader2 size={13} className="animate-spin" />
+                  <span>
+                    {batchProgress
+                      ? `Downloading ${batchProgress.completed}/${batchProgress.total}...`
+                      : `Downloading ${Object.keys(downloadingKeys).length} song${Object.keys(downloadingKeys).length === 1 ? '' : 's'}...`}
+                  </span>
+                </div>
+              )}
+
               {Object.values(downloadedItems).length === 0 ? (
-                <div className="border-border rounded-lg border p-6 text-center text-xs opacity-70">
-                  No offline songs downloaded yet. Tap the{' '}
-                  <strong>Download</strong> button on any song, playlist, or the
-                  Mini-Player to save songs for 100% offline playback!
+                <div className="border-border flex flex-col items-center gap-2 rounded-xl border border-dashed p-6 text-center">
+                  <FolderDown size={28} className="opacity-40" />
+                  <div className="text-xs font-bold">Nothing offline yet</div>
+                  <p className="text-[11px] opacity-70">
+                    Tap the download button on any song, playlist, or the
+                    Mini-Player to save songs for 100% offline playback.
+                  </p>
                 </div>
               ) : (
                 <div className="space-y-1.5">
                   {Object.values(downloadedItems).map((item) => {
+                    // The store keys downloads by first artist only, so the
+                    // synthetic track must reproduce that (item.artist is the
+                    // joined display string) or removeDownload computes a
+                    // different key and silently does nothing.
+                    const firstArtist =
+                      item.artist.split(',')[0]?.trim() || item.artist;
                     const synthTrack: Track = {
                       title: item.title,
                       artists: [
                         {
-                          name: item.artist,
+                          name: firstArtist,
                           roles: [],
                           source: { provider: 'offline', id: item.key },
                         },
@@ -981,11 +1008,18 @@ export const MobileAndroidShell: FC = () => {
                     return (
                       <div
                         key={item.key}
-                        className="border-border flex items-center justify-between rounded-lg border px-3 py-2"
+                        className="border-border flex min-h-[52px] items-center gap-3 rounded-xl border px-3 py-2"
                       >
+                        {/* Artwork placeholder: DownloadedTrackInfo has no
+                            artwork field, so the store would need a schema
+                            change to show real covers here. */}
+                        <div className="bg-muted flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[6px]">
+                          <Music2 size={18} className="opacity-60" />
+                        </div>
                         <button
                           className="min-w-0 flex-1 text-left"
                           onClick={() => {
+                            haptic('light');
                             useQueueStore.getState().clearQueue();
                             useQueueStore.getState().addToQueue([synthTrack]);
                             playbackManager.play();
@@ -995,12 +1029,19 @@ export const MobileAndroidShell: FC = () => {
                           <div className="truncate text-xs font-bold">
                             {item.title}
                           </div>
-                          <div className="truncate text-[11px] opacity-70">
-                            {item.artist} • {item.container?.toUpperCase()}
+                          <div className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] opacity-70">
+                            <span className="truncate">
+                              {item.artist} • {item.container?.toUpperCase()}
+                            </span>
+                            {item.durationMs ? (
+                              <span className="shrink-0 tabular-nums">
+                                {formatSeconds(item.durationMs / 1000)}
+                              </span>
+                            ) : null}
                           </div>
                         </button>
                         <button
-                          className="relative p-1.5 opacity-70 after:absolute after:-inset-2.5 after:rounded-full after:content-[''] hover:opacity-100"
+                          className="relative flex size-9 shrink-0 items-center justify-center rounded-full opacity-70 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] hover:opacity-100 active:scale-90 active:opacity-100"
                           onClick={() => void removeDownload(synthTrack)}
                           aria-label="Remove download"
                         >
