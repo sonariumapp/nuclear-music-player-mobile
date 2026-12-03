@@ -37,6 +37,10 @@ ui:
 - log messages use the full width on phones instead of ~90px
 - user-supplied plugin installs are refused on android; the plugin
   store is the only install path
+- the notification icon is the sonarium mark, and the last nuclear
+  strings in the widget and media notification are gone
+- the eq gets a preamp, an output limiter and a clip light, so eq users
+  can push volume before clipping and see when they touch the ceiling
 
 under the hood:
 
