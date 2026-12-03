@@ -82,7 +82,7 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                   Settings
                 </div>
                 <div
-                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row flex-wrap gap-2 pb-2 md:flex-col md:gap-1 md:pb-0"
                 />
               </div>
               <div
@@ -95,7 +95,7 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                   App
                 </div>
                 <div
-                  class="flex flex-row gap-2 overflow-x-auto pb-2 md:flex-col md:gap-1 md:overflow-visible md:pb-0"
+                  class="flex flex-row flex-wrap gap-2 pb-2 md:flex-col md:gap-1 md:pb-0"
                 >
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
