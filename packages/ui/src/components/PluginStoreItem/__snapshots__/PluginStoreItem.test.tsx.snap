@@ -12,15 +12,16 @@ exports[`PluginStoreItem > (Snapshot) renders default state 1`] = `
       class="flex flex-wrap items-center gap-2"
     >
       <h3
-        class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+        class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
       >
         <span
+          class="min-w-0 break-words"
           data-testid="plugin-store-item-name"
         >
           YouTube Music
         </span>
         <p
-          class="text-muted-foreground text-sm font-normal select-none"
+          class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
         >
           <span
             class="mr-1 opacity-60"
@@ -105,15 +106,16 @@ exports[`PluginStoreItem > (Snapshot) renders installed state 1`] = `
       class="flex flex-wrap items-center gap-2"
     >
       <h3
-        class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+        class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
       >
         <span
+          class="min-w-0 break-words"
           data-testid="plugin-store-item-name"
         >
           YouTube Music
         </span>
         <p
-          class="text-muted-foreground text-sm font-normal select-none"
+          class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
         >
           <span
             class="mr-1 opacity-60"
@@ -194,15 +196,16 @@ exports[`PluginStoreItem > (Snapshot) renders installing state 1`] = `
       class="flex flex-wrap items-center gap-2"
     >
       <h3
-        class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+        class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
       >
         <span
+          class="min-w-0 break-words"
           data-testid="plugin-store-item-name"
         >
           YouTube Music
         </span>
         <p
-          class="text-muted-foreground text-sm font-normal select-none"
+          class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
         >
           <span
             class="mr-1 opacity-60"
@@ -270,15 +273,16 @@ exports[`PluginStoreItem > (Snapshot) renders with custom labels 1`] = `
       class="flex flex-wrap items-center gap-2"
     >
       <h3
-        class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+        class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
       >
         <span
+          class="min-w-0 break-words"
           data-testid="plugin-store-item-name"
         >
           YouTube Music
         </span>
         <p
-          class="text-muted-foreground text-sm font-normal select-none"
+          class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
         >
           <span
             class="mr-1 opacity-60"
@@ -363,15 +367,16 @@ exports[`PluginStoreItem > (Snapshot) renders with long description 1`] = `
       class="flex flex-wrap items-center gap-2"
     >
       <h3
-        class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+        class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
       >
         <span
+          class="min-w-0 break-words"
           data-testid="plugin-store-item-name"
         >
           YouTube Music
         </span>
         <p
-          class="text-muted-foreground text-sm font-normal select-none"
+          class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
         >
           <span
             class="mr-1 opacity-60"

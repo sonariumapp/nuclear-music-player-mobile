@@ -12,7 +12,6 @@ import App from '../App';
 import { playbackManager } from '../services/playback';
 import { providersHost } from '../services/providersHost';
 import { useQueueStore } from '../stores/queue/queueStore';
-import { setSetting } from '../stores/settingsStore';
 import { useSoundStore } from '../stores/soundStore';
 import { useStartupStore } from '../stores/startupStore';
 import {
@@ -58,7 +57,6 @@ export const StreamResolutionWrapper = {
     searches: new DeferredSearches(),
 
     async register() {
-      await setSetting('core.playback.streamVerification', false);
       const searches = new DeferredSearches();
       this.searches = searches;
       providersHost.register(

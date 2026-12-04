@@ -6,7 +6,6 @@ import {
   Maximize2,
   MicVocal,
   Moon,
-  Send,
   Share2,
 } from 'lucide-react';
 import { FC, useEffect, useState } from 'react';
@@ -15,7 +14,6 @@ import { PlayerBar } from '@nuclearplayer/ui';
 
 import { useCurrentQueueItem } from '../../hooks/useCurrentQueueItem';
 import { useMobileEnhancementsStore } from '../../services/mobileEnhancements';
-import { useP2pSyncStore } from '../../services/p2pSync';
 import { shareTrack } from '../../services/shareService';
 import {
   getTrackDownloadKey,
@@ -53,8 +51,6 @@ export const ConnectedPlayerBar: FC = () => {
     (s) => s.setNowPlayingOpen,
   );
 
-  const p2pPeerAddress = useP2pSyncStore((s) => s.peerAddress);
-  const sendHandoffToPeer = useP2pSyncStore((s) => s.sendHandoffToPeer);
   const [sleepMin, setSleepMin] = useState<number | null>(null);
 
   useEffect(() => {
@@ -167,17 +163,6 @@ export const ConnectedPlayerBar: FC = () => {
               <Moon size={15} />
               {sleepMin ? <span>{sleepMin}m</span> : null}
             </button>
-            {p2pPeerAddress.trim() && track && (
-              <button
-                type="button"
-                onClick={() => void sendHandoffToPeer()}
-                title="Handoff Playback to Paired Device"
-                aria-label="Handoff to Paired Device"
-                className="hover:bg-muted flex size-8 items-center justify-center rounded-md opacity-80 transition hover:opacity-100"
-              >
-                <Send size={15} />
-              </button>
-            )}
             <button
               type="button"
               onClick={() => setNowPlayingOpen(true)}

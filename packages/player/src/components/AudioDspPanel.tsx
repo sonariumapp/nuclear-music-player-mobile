@@ -4,16 +4,39 @@ import { useEffect, useState, type FC } from 'react';
 import { useTranslation } from '@nuclearplayer/i18n';
 
 import {
+  BIT_PERFECT_SETTING_KEY,
   EQ_LABELS,
   EQ_PRESETS,
   PREAMP_MAX_DB,
   PREAMP_MIN_DB,
   PREAMP_SETTING_KEY,
+  REPLAY_GAIN_SETTING_KEY,
   setPreampDb,
+  syncAudioElementDsp,
   useMobileEnhancementsStore,
   wasOutputClipping,
 } from '../services/mobileEnhancements';
+import { useQueueStore } from '../stores/queue/queueStore';
 import { useSettingsStore } from '../stores/settingsStore';
+
+type AudioOutputInfo = {
+  deviceName?: string;
+  deviceType?: string;
+  isUsbDac?: boolean;
+  sampleRate?: number;
+  framesPerBuffer?: number;
+  supportedSampleRates?: string;
+  error?: string;
+};
+
+const readAudioOutputInfo = (): AudioOutputInfo | null => {
+  try {
+    const raw = window.SonariumAndroid?.getAudioOutputInfo?.();
+    return raw ? (JSON.parse(raw) as AudioOutputInfo) : null;
+  } catch {
+    return null;
+  }
+};
 
 // Post-limiter clip light. Lights for a second whenever the output tap saw
 // a full-scale sample; polled, so it costs nothing when the tab is closed.
@@ -63,9 +86,138 @@ export const AudioDspPanel: FC<AudioDspPanelProps> = () => {
     (state) => state.values[PREAMP_SETTING_KEY],
   );
   const preampDb = typeof storedPreampDb === 'number' ? storedPreampDb : 0;
+  const replayGainMode = useSettingsStore(
+    (state) => state.values[REPLAY_GAIN_SETTING_KEY],
+  );
+  const bitPerfect = useSettingsStore(
+    (state) => state.values[BIT_PERFECT_SETTING_KEY] === true,
+  );
+  const setValue = useSettingsStore((state) => state.setValue);
+  const [outputInfo, setOutputInfo] = useState<AudioOutputInfo | null>(null);
+  const currentItem = useQueueStore((state) => state.getCurrentItem());
+  const stream = currentItem?.track.streamCandidates?.[0]?.stream;
+  const gain = currentItem?.track.replayGain;
+  const gainMode = typeof replayGainMode === 'string' ? replayGainMode : 'off';
+  const gainDb =
+    gainMode === 'album'
+      ? (gain?.albumGainDb ?? gain?.trackGainDb)
+      : gain?.trackGainDb;
+
+  useEffect(() => {
+    setOutputInfo(readAudioOutputInfo());
+  }, []);
 
   return (
     <div className="space-y-4">
+      {outputInfo && !outputInfo.error && (
+        <div className="rounded-xl bg-black/25 p-3">
+          <div className="flex items-center justify-between text-xs font-bold">
+            <span>Output</span>
+            <span className="font-mono text-[11px] opacity-75">
+              {typeof outputInfo.sampleRate === 'number' &&
+              outputInfo.sampleRate > 0
+                ? `${Math.round(outputInfo.sampleRate / 1000)} kHz`
+                : 'device rate'}
+            </span>
+          </div>
+          <div className="mt-1 truncate text-[11px] opacity-75">
+            {outputInfo.deviceName ?? 'System output'}
+            {outputInfo.isUsbDac ? ' (USB DAC)' : ''}
+          </div>
+        </div>
+      )}
+
+      <div className="grid gap-2.5 rounded-xl bg-black/25 p-3 text-xs">
+        <label className="flex min-h-[44px] items-center justify-between gap-3 font-bold">
+          <span>ReplayGain</span>
+          <select
+            className="min-h-[44px] rounded-md border border-white/20 bg-black/30 px-2 font-mono text-[11px]"
+            value={typeof replayGainMode === 'string' ? replayGainMode : 'off'}
+            onChange={(e) => {
+              void setValue(REPLAY_GAIN_SETTING_KEY, e.target.value);
+              syncAudioElementDsp();
+            }}
+          >
+            <option value="off">Off</option>
+            <option value="track">Track gain</option>
+            <option value="album">Album gain</option>
+          </select>
+        </label>
+        <label className="flex min-h-[44px] items-center justify-between gap-3 font-bold">
+          <span>DSP bypass / external EQ</span>
+          <input
+            type="checkbox"
+            checked={bitPerfect}
+            onChange={(e) => {
+              void setValue(BIT_PERFECT_SETTING_KEY, e.target.checked);
+              syncAudioElementDsp();
+            }}
+          />
+        </label>
+        {bitPerfect && (
+          <p className="text-[11px] leading-snug opacity-70">
+            Sonarium DSP is bypassed so the DAC or a system equalizer such as
+            Wavelet handles the stream. WebView audio is still decoded and mixed
+            by Android.
+          </p>
+        )}
+      </div>
+
+      <details className="rounded-xl bg-black/25 p-3 text-xs">
+        <summary className="flex min-h-[44px] cursor-pointer items-center font-bold">
+          Playback diagnostics
+        </summary>
+        <dl className="mt-2 space-y-1.5 font-mono text-[11px]">
+          <div className="flex justify-between gap-3">
+            <dt className="opacity-60">Source</dt>
+            <dd className="truncate text-right">
+              {stream
+                ? [stream.codec, stream.container]
+                    .filter(Boolean)
+                    .join(' / ') || stream.protocol
+                : 'not resolved'}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="opacity-60">Bitrate</dt>
+            <dd>
+              {stream?.bitrateKbps ? `${stream.bitrateKbps} kbps` : 'unknown'}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="opacity-60">Output</dt>
+            <dd className="truncate text-right">
+              {outputInfo?.deviceName ?? 'system'}
+              {outputInfo?.isUsbDac ? ' (USB DAC)' : ''}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="opacity-60">Device rate</dt>
+            <dd>
+              {outputInfo?.sampleRate
+                ? `${Math.round(outputInfo.sampleRate / 1000)} kHz`
+                : 'unknown'}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="opacity-60">ReplayGain</dt>
+            <dd>
+              {gainDb != null && gainMode !== 'off'
+                ? `${gainMode} ${gainDb > 0 ? '+' : ''}${gainDb.toFixed(1)} dB`
+                : 'no tag'}
+            </dd>
+          </div>
+          <div className="flex justify-between gap-3">
+            <dt className="opacity-60">DSP</dt>
+            <dd>{bitPerfect ? 'bypassed' : 'active when effects are on'}</dd>
+          </div>
+        </dl>
+        <p className="mt-2 text-[10px] leading-snug opacity-60">
+          Streamed ReplayGain only appears when the provider supplies a reliable
+          tag. Local files and finished downloads read their tags directly.
+        </p>
+      </details>
+
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-sm font-extrabold">
           <Sliders size={16} /> EQ &amp; Sound

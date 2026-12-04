@@ -25,6 +25,9 @@ function entryAccessor(entryElement: HTMLElement) {
     get typeBadge() {
       return within(entryElement).getByTestId('changelog-type-badge');
     },
+    get authorBadge() {
+      return within(entryElement).getByTestId('changelog-author-badge');
+    },
     get contributors() {
       return within(entryElement).queryAllByTestId('changelog-contributor');
     },
@@ -51,6 +54,17 @@ export const WhatsNewWrapper = {
 
   entry(index: number) {
     return entryAccessor(this.entries[index]);
+  },
+
+  filterButton(author: 'sonarium' | 'nukeop') {
+    return {
+      get element() {
+        return screen.getByTestId(`changelog-filter-${author}`);
+      },
+      async click() {
+        await user.click(this.element);
+      },
+    };
   },
 
   seeMoreButton: {

@@ -8,7 +8,7 @@ IssueTracker: https://github.com/sonariumapp/sonarium/issues
 Changelog: https://github.com/sonariumapp/sonarium/blob/master/CHANGELOG.md
 
 AutoName: Sonarium
-Summary: Nuclear music player, rebuilt for mobile.
+Summary: Sonarium music player, rebuilt for mobile.
 Description: |-
     Sonarium is a music player for Android, forked from Nuclear and rebuilt mobile-first.
 
@@ -24,15 +24,15 @@ RepoType: git
 Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
-  - versionName: 1.0.0-beta.5
-    versionCode: 1000009
+  - versionName: 1.0.0-beta.6
+    versionCode: 1000011
     commit: a798015cf5d96c06bfe13ac59da85a133ab7d50a
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
       - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
       - apt-get install -y nodejs
-    output: gen/android/app/build/outputs/apk/universalFoss/release/app-universal-foss-release-unsigned.apk
+    output: gen/android/app/build/outputs/apk/universalFoss/release/Sonarium-1.0.0-beta.6-universalFoss-release.apk
     build:
       - cd ../..
       - corepack pnpm install --frozen-lockfile
@@ -45,5 +45,5 @@ Builds:
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0-beta.5
-CurrentVersionCode: 1000009
+CurrentVersion: 1.0.0-beta.6
+CurrentVersionCode: 1000011

@@ -1,12 +1,12 @@
 import range from 'lodash-es/range';
 import { FC } from 'react';
 
-import { NuclearJam } from '@nuclearplayer/ui';
+import { SonariumJam } from '@nuclearplayer/ui';
 
 export const SearchDrawerSkeleton: FC = () => (
-  <NuclearJam.SearchDrawer.Results>
+  <SonariumJam.SearchDrawer.Results>
     {range(6).map((index) => (
-      <NuclearJam.SearchResultTrack.Skeleton key={index} />
+      <SonariumJam.SearchResultTrack.Skeleton key={index} />
     ))}
-  </NuclearJam.SearchDrawer.Results>
+  </SonariumJam.SearchDrawer.Results>
 );

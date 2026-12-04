@@ -17,7 +17,13 @@ import {
   playSimilarArtistMix,
   usePersonalizedFeedStore,
 } from './personalizedFeed';
-import { useWrappedStatsStore } from './wrappedStats';
+
+const commandMocks = await vi.hoisted(async () => {
+  const { TauriCommandMocks } = await import('../test/utils/commandMocks');
+  return new TauriCommandMocks();
+});
+
+vi.mock('./tauri/bindings', () => commandMocks.moduleFactory());
 
 const makeTrack = (title: string, artist: string, id: string): Track => ({
   title,
@@ -35,10 +41,14 @@ describe('personalizedFeed & auto-download defaults', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
     resetInMemoryTauriStore();
+    commandMocks.reset();
+    commandMocks
+      .command('historyFetch')
+      .mockResolvedValue({ items: [], total: 0 });
+    commandMocks.command('historyTopArtists').mockResolvedValue([]);
     useSettingsStore.setState({ definitions: {}, values: {}, loaded: true });
     registerBuiltInCoreSettings();
 
-    useWrappedStatsStore.getState().resetStats();
     useFavoritesStore.setState({
       tracks: [],
       albums: [],
@@ -54,27 +64,42 @@ describe('personalizedFeed & auto-download defaults', () => {
     useDownloadStore.setState({ items: {}, downloadingKeys: {} });
   });
 
-  it('collects seed artists weighted by wrapped stats and favorites and filters invalid names', async () => {
-    useWrappedStatsStore.setState({
-      artistStats: {
-        'unknown artist': { name: 'Unknown Artist', plays: 99, seconds: 9000 },
-        'molchat doma': { name: 'Molchat Doma', plays: 10, seconds: 1200 },
-        kino: { name: 'Kino', plays: 4, seconds: 400 },
-      },
-      trackStats: {
-        [normTrackKey('Sudno', 'Molchat Doma')]: {
-          key: normTrackKey('Sudno', 'Molchat Doma'),
+  it('collects seed artists from listening history and favorites and filters invalid names', async () => {
+    commandMocks.command('historyFetch').mockResolvedValue({
+      items: [
+        {
+          playId: 'p1',
           title: 'Sudno',
-          artist: 'Molchat Doma',
-          plays: 5,
-          seconds: 600,
+          artists: ['Molchat Doma'],
+          startedAt: 1700000000000,
+          msPlayed: 141000,
         },
-      },
+        {
+          playId: 'p2',
+          title: 'Sudno',
+          artists: ['Molchat Doma'],
+          startedAt: 1700000100000,
+          msPlayed: 141000,
+        },
+      ],
+      total: 2,
     });
+    commandMocks.command('historyTopArtists').mockResolvedValue([
+      {
+        name: 'Molchat Doma',
+        artworkUrl: null,
+        plays: 10,
+        msPlayed: 1200000,
+      },
+      { name: 'Kino', artworkUrl: null, plays: 4, msPlayed: 400000 },
+    ]);
 
     await useFavoritesStore
       .getState()
       .addTrack(makeTrack('Gid', 'Ploho', 't1'));
+    await useFavoritesStore
+      .getState()
+      .addTrack(makeTrack('Mystery', 'Unknown Artist', 'u1'));
 
     const profile = await collectSeedProfile();
 
@@ -88,20 +113,33 @@ describe('personalizedFeed & auto-download defaults', () => {
   });
 
   it('fetches Deezer radio, similar artists, albums, and mixes matched to user seeds and filters overplayed tracks', async () => {
-    useWrappedStatsStore.setState({
-      artistStats: {
-        'molchat doma': { name: 'Molchat Doma', plays: 8, seconds: 1000 },
-      },
-      trackStats: {
-        [normTrackKey('Sudno', 'Molchat Doma')]: {
-          key: normTrackKey('Sudno', 'Molchat Doma'),
+    commandMocks.command('historyFetch').mockResolvedValue({
+      items: [
+        {
+          playId: 'p1',
           title: 'Sudno',
-          artist: 'Molchat Doma',
-          plays: 4,
-          seconds: 500,
+          artists: ['Molchat Doma'],
+          startedAt: 1700000000000,
+          msPlayed: 141000,
         },
-      },
+        {
+          playId: 'p2',
+          title: 'Sudno',
+          artists: ['Molchat Doma'],
+          startedAt: 1700000100000,
+          msPlayed: 141000,
+        },
+      ],
+      total: 2,
     });
+    commandMocks.command('historyTopArtists').mockResolvedValue([
+      {
+        name: 'Molchat Doma',
+        artworkUrl: null,
+        plays: 8,
+        msPlayed: 1000000,
+      },
+    ]);
 
     vi.spyOn(httpHost, 'fetch').mockImplementation(async (url) => {
       if (url.includes('/search/artist')) {
@@ -475,17 +513,15 @@ describe('personalizedFeed & auto-download defaults', () => {
       .getState()
       .addTrack(makeTrack('Known Song', 'Known Artist', 'k1'));
 
-    useWrappedStatsStore.setState({
-      artistStats: {
-        seedone: { name: 'SeedOne', plays: 20, seconds: 2000 },
-        seedtwo: { name: 'SeedTwo', plays: 18, seconds: 1800 },
-        seedthree: { name: 'SeedThree', plays: 16, seconds: 1600 },
-        seedfour: { name: 'SeedFour', plays: 14, seconds: 1400 },
-        seedfive: { name: 'SeedFive', plays: 12, seconds: 1200 },
-        seedsix: { name: 'SeedSix', plays: 10, seconds: 1000 },
-        seedseven: { name: 'SeedSeven', plays: 8, seconds: 800 },
-      },
-    });
+    commandMocks.command('historyTopArtists').mockResolvedValue([
+      { name: 'SeedOne', artworkUrl: null, plays: 20, msPlayed: 2000000 },
+      { name: 'SeedTwo', artworkUrl: null, plays: 18, msPlayed: 1800000 },
+      { name: 'SeedThree', artworkUrl: null, plays: 16, msPlayed: 1600000 },
+      { name: 'SeedFour', artworkUrl: null, plays: 14, msPlayed: 1400000 },
+      { name: 'SeedFive', artworkUrl: null, plays: 12, msPlayed: 1200000 },
+      { name: 'SeedSix', artworkUrl: null, plays: 10, msPlayed: 1000000 },
+      { name: 'SeedSeven', artworkUrl: null, plays: 8, msPlayed: 800000 },
+    ]);
 
     vi.spyOn(httpHost, 'fetch').mockImplementation(async (url) => {
       const seedMatch = url.match(/artist:"([^"]+)"/) ?? url.match(/q=([^&]+)/);
@@ -640,12 +676,10 @@ describe('personalizedFeed & auto-download defaults', () => {
   });
 
   it('balances similar artists across seeds, promotes multi-seed overlaps, and deduplicates mix titles', async () => {
-    useWrappedStatsStore.setState({
-      artistStats: {
-        duster: { name: 'Duster', plays: 10, seconds: 1000 },
-        'current joys': { name: 'Current Joys', plays: 8, seconds: 800 },
-      },
-    });
+    commandMocks.command('historyTopArtists').mockResolvedValue([
+      { name: 'Duster', artworkUrl: null, plays: 10, msPlayed: 1000000 },
+      { name: 'Current Joys', artworkUrl: null, plays: 8, msPlayed: 800000 },
+    ]);
 
     vi.spyOn(httpHost, 'fetch').mockImplementation(async (url) => {
       if (url.includes('/search/artist')) {

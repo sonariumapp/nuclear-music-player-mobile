@@ -28,6 +28,9 @@ export const useStreamResolution = (): void => {
   useEffect(() => {
     const onCurrentItemChanged = (currentItem: QueueItem | undefined): void => {
       if (!currentItem) {
+        // Queue cleared: the next item added is not a playback advance.
+        lastItemIdRef.current = null;
+        resolutionKeyRef.current = null;
         return;
       }
 
@@ -60,7 +63,10 @@ export const useStreamResolution = (): void => {
         return;
       }
 
-      const autoPlay = !isFirstResolutionRef.current;
+      // Only auto-play when the current item replaced another current item.
+      // Adding a track to an empty queue (notably "play next" with nothing
+      // playing) must queue it, not start playback.
+      const autoPlay = !isFirstResolutionRef.current && prevItemId !== null;
       isFirstResolutionRef.current = false;
       void streamResolution.resolve(currentItem, { autoPlay });
     };

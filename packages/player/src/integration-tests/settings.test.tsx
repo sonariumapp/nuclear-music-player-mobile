@@ -125,7 +125,7 @@ describe('Settings integration', () => {
 
     render(<App />);
 
-    const toggle = await screen.findByRole('switch', { name: 'Toggle theme' });
+    const toggle = await screen.findByRole('button', { name: 'Toggle theme' });
     await userEvent.click(toggle);
 
     expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
@@ -140,8 +140,8 @@ describe('Settings integration', () => {
 
     await waitFor(() => {
       expect(
-        screen.getByRole('switch', { name: 'Toggle theme' }),
-      ).toHaveAttribute('aria-checked', 'true');
+        screen.getByRole('button', { name: 'Toggle theme' }),
+      ).toHaveAttribute('aria-pressed', 'true');
       expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
     });
   });

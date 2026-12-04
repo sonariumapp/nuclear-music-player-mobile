@@ -98,6 +98,15 @@ android {
     }
 }
 
+android {
+    applicationVariants.all {
+        outputs.all {
+            (this as com.android.build.gradle.internal.api.BaseVariantOutputImpl).outputFileName =
+                "Sonarium-${versionName}-${flavorName}-${buildType.name}.apk"
+        }
+    }
+}
+
 rust {
     rootDirRel = "../../../"
 }

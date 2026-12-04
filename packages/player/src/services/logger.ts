@@ -26,7 +26,6 @@ export const LOG_SCOPES = [
   'history',
   'settings',
   'themes',
-  'updates',
   'queue',
   'http-api',
   'metadata',

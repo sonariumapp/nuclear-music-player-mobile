@@ -51,15 +51,16 @@ exports[`PluginItem > (Snapshot) renders disabled state 1`] = `
             class="min-w-0 flex-1"
           >
             <h3
-              class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+              class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
             >
               <span
+                class="min-w-0 break-words"
                 data-testid="plugin-name"
               >
                 Disabled Plugin
               </span>
               <p
-                class="text-muted-foreground text-sm font-normal select-none"
+                class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
               >
                 <span
                   class="mr-1 opacity-60"
@@ -74,7 +75,7 @@ exports[`PluginItem > (Snapshot) renders disabled state 1`] = `
               </p>
             </h3>
             <p
-              class="text-foreground mt-2 text-sm leading-relaxed select-none"
+              class="text-foreground mt-2 line-clamp-3 text-sm leading-relaxed break-words select-none"
               data-testid="plugin-description"
             >
               This plugin is currently disabled.
@@ -118,15 +119,16 @@ exports[`PluginItem > (Snapshot) renders rightAccessory content 1`] = `
             class="min-w-0 flex-1"
           >
             <h3
-              class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+              class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
             >
               <span
+                class="min-w-0 break-words"
                 data-testid="plugin-name"
               >
                 Accessory Plugin
               </span>
               <p
-                class="text-muted-foreground text-sm font-normal select-none"
+                class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
               >
                 <span
                   class="mr-1 opacity-60"
@@ -141,7 +143,7 @@ exports[`PluginItem > (Snapshot) renders rightAccessory content 1`] = `
               </p>
             </h3>
             <p
-              class="text-foreground mt-2 text-sm leading-relaxed select-none"
+              class="text-foreground mt-2 line-clamp-3 text-sm leading-relaxed break-words select-none"
               data-testid="plugin-description"
             >
               Has accessory on the right.
@@ -223,15 +225,16 @@ exports[`PluginItem > (Snapshot) renders with all props 1`] = `
             class="min-w-0 flex-1"
           >
             <h3
-              class="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none"
+              class="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none"
             >
               <span
+                class="min-w-0 break-words"
                 data-testid="plugin-name"
               >
                 YouTube Music
               </span>
               <p
-                class="text-muted-foreground text-sm font-normal select-none"
+                class="text-muted-foreground min-w-0 text-sm font-normal break-words select-none"
               >
                 <span
                   class="mr-1 opacity-60"
@@ -246,7 +249,7 @@ exports[`PluginItem > (Snapshot) renders with all props 1`] = `
               </p>
             </h3>
             <p
-              class="text-foreground mt-2 text-sm leading-relaxed select-none"
+              class="text-foreground mt-2 line-clamp-3 text-sm leading-relaxed break-words select-none"
               data-testid="plugin-description"
             >
               Stream music directly from YouTube Music with full search and playlist support.

@@ -15,6 +15,8 @@ export const createListeningHistoryWrapper = (
   async init() {
     commandMocks.reset();
     commandMocks.command('historyRecordEvent').mockResolvedValue(null);
+    commandMocks.command('historyTopTracks').mockResolvedValue([]);
+    commandMocks.command('historyTopArtists').mockResolvedValue([]);
     useHistoryStore.setState({ currentPlayId: null });
     QueueWrapper.initQueue([]);
     providersHost.clear();

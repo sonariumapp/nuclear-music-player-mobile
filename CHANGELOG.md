@@ -2,6 +2,57 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.6] - 2026-12-04
+
+the cleanup and audio pass.
+
+- p2p sync and spotify account sync are removed, including their
+  settings panels and the lan sync server
+- sponsorblock is replaced by a built-in adblocker that blocks known ad
+  and tracker hosts plus AI chat widgets from Stevo's AI Blocklist in the
+  http layer and the local stream proxy
+- stream verification and its third-party mapping service are removed
+- the android self-updater and its apk installer bridge are removed;
+  android builds update through the store or the release page
+- wrapped listening stats and vibe cards are removed
+- mpd and discord stay desktop-only; sonarium jam remains opt-in and
+  only binds its local server when enabled
+- native http prefers X25519MLKEM768 post-quantum key exchange, matching the current Chromium webview
+- replaygain 2.0 tags are read for local mp3, flac, ogg, opus and mp4
+  files, and for finished downloads, with peak clamping and a track or
+  album mode
+- dsp bypass / external eq mode bypasses sonarium dsp so a usb dac or
+  a system equalizer such as wavelet gets the stream untouched
+- the dsp tab reports the active output device, sample rate and whether
+  a usb dac is connected, plus source codec/container, bitrate,
+  replaygain state and the rest of the playback diagnostics
+- the phone queue button opens the full queue tab instead of the
+  cramped right sidebar
+- launch no longer flashes white and plays a short local sonar intro
+  around the bat mark
+- sonarium jam accepts local dns names such as .lan and .local while
+  still rejecting public domain host headers
+- sonarium jam is branded correctly, warns that it has no password, and
+  stays stopped until enabled
+- play next now queues the track after the current item instead of
+  starting it when the queue is empty
+- the mobile sidebar no longer collapses the main view when it opens
+- the mobile player no longer re-renders the whole shell on every
+  playback tick, and artwork colour extraction only runs when the
+  artwork theme is on
+- streaming provider search results are cached and concurrent stream
+  resolutions are coalesced
+- physical keypad and hardware keyboard support: arrows move focus,
+  enter activates, escape goes back and media keys control playback,
+  thanks to @jecka22lr
+- plugin lists no longer grow the settings view; long names and
+  descriptions wrap and scroll inside the panel
+- the android build output is named
+  Sonarium-<version>-<abi>-<distribution>-<build>.apk, and the native
+  bridge, media service and widget classes are sonarium-branded
+- the what's new tab now shows sonarium releases, with nuclear upstream
+  history kept separate
+
 ## [1.0.0-beta.5] - 2026-12-03
 
 ui polish pass on top of beta.4.
@@ -181,7 +232,8 @@ first beta. the rebrand release.
 - telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
-[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.5...HEAD
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.6...HEAD
+[1.0.0-beta.6]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.6
 [1.0.0-beta.5]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.5
 [1.0.0-beta.4]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.4
 [1.0.0-beta.3]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.3

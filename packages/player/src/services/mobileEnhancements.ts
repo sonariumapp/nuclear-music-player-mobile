@@ -9,17 +9,13 @@ import { useQueueStore } from '../stores/queue/queueStore';
 import { useSettingsStore } from '../stores/settingsStore';
 import { useSoundStore } from '../stores/soundStore';
 import { haptic, initAndroidMediaBridge } from './androidMediaBridge';
-import { httpHost } from './httpHost';
 import {
   fetchMobileLyrics,
   findCurrentLyricIndex,
   type MobileLrcLine,
 } from './mobileLyrics';
-import { initP2pSync } from './p2pSync';
 import { playbackManager } from './playback';
 import { playbackSettings } from './playbackSettings';
-import { useSpotifyAccountSyncStore } from './spotifyAccountSync';
-import { useWrappedStatsStore } from './wrappedStats';
 
 export type LrcLine = MobileLrcLine;
 
@@ -40,7 +36,6 @@ export const getActiveLyricLine = (
 };
 
 export type NowPlayingTab = 'player' | 'lyrics' | 'dsp' | 'queue';
-export type DesktopHubTab = 'spotify' | 'offline' | 'wrapped' | 'p2p' | 'dsp';
 export type DashboardShelfLayout = 'grid' | 'carousel';
 
 export const EQ_FREQUENCIES = [60, 230, 910, 3600, 14000] as const;
@@ -70,8 +65,6 @@ export const shuffleRemainingQueue = (): void => {
 type MobileEnhancementsState = {
   nowPlayingOpen: boolean;
   nowPlayingTab: NowPlayingTab;
-  desktopHubOpen: boolean;
-  desktopHubTab: DesktopHubTab;
   desktopStreamPickerOpen: boolean;
   // Android shell overlays; not persisted so back/navigation state is fresh
   offlineDrawerOpen: boolean;
@@ -90,7 +83,6 @@ type MobileEnhancementsState = {
   syncedLyrics: LrcLine[];
   plainLyrics: string | null;
   lyricsLoading: boolean;
-  sponsorSegments: Array<[number, number]>;
   shakeToSkipEnabled: boolean;
   shakeSensitivity: 'low' | 'medium' | 'high';
   floatingLyricsEnabled: boolean;
@@ -100,8 +92,6 @@ type MobileEnhancementsState = {
 
   setNowPlayingOpen: (open: boolean) => void;
   setNowPlayingTab: (tab: NowPlayingTab) => void;
-  setDesktopHubOpen: (open: boolean) => void;
-  openDesktopHub: (tab?: DesktopHubTab) => void;
   setDesktopStreamPickerOpen: (open: boolean) => void;
   setOfflineDrawerOpen: (open: boolean) => void;
   setMobileStreamPickerOpen: (open: boolean) => void;
@@ -131,8 +121,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
     (set, get) => ({
       nowPlayingOpen: false,
       nowPlayingTab: 'player',
-      desktopHubOpen: false,
-      desktopHubTab: 'spotify',
       desktopStreamPickerOpen: false,
       offlineDrawerOpen: false,
       mobileStreamPickerOpen: false,
@@ -150,7 +138,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
       syncedLyrics: [],
       plainLyrics: null,
       lyricsLoading: false,
-      sponsorSegments: [],
       shakeToSkipEnabled: false,
       shakeSensitivity: 'medium',
       floatingLyricsEnabled: true,
@@ -160,12 +147,6 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
 
       setNowPlayingOpen: (nowPlayingOpen) => set({ nowPlayingOpen }),
       setNowPlayingTab: (nowPlayingTab) => set({ nowPlayingTab }),
-      setDesktopHubOpen: (desktopHubOpen) => set({ desktopHubOpen }),
-      openDesktopHub: (tab) =>
-        set((s) => ({
-          desktopHubOpen: true,
-          desktopHubTab: tab ?? s.desktopHubTab,
-        })),
       setDesktopStreamPickerOpen: (desktopStreamPickerOpen) =>
         set({ desktopStreamPickerOpen }),
       setOfflineDrawerOpen: (offlineDrawerOpen) => set({ offlineDrawerOpen }),
@@ -192,8 +173,24 @@ export const useMobileEnhancementsStore = create<MobileEnhancementsState>()(
         }
       },
       setOledBlackMode: (oledBlackMode) => set({ oledBlackMode }),
-      setArtworkPlayerTheme: (artworkPlayerTheme) =>
-        set({ artworkPlayerTheme }),
+      setArtworkPlayerTheme: (artworkPlayerTheme) => {
+        set({ artworkPlayerTheme });
+        if (!artworkPlayerTheme) {
+          return;
+        }
+        // The track-change effect only extracts color while the theme is on.
+        // Turning it on mid-track needs one lookup for the current item.
+        const currentItem = useQueueStore.getState().getCurrentItem();
+        if (!currentItem) {
+          return;
+        }
+        const targetItemId = currentItem.id;
+        void extractColorFromTrack(currentItem.track).then((dominantColor) => {
+          if (useQueueStore.getState().getCurrentItem()?.id === targetItemId) {
+            useMobileEnhancementsStore.setState({ dominantColor });
+          }
+        });
+      },
       setSmartAutoCacheEnabled: (smartAutoCacheEnabled) => {
         set({ smartAutoCacheEnabled });
         void useSettingsStore
@@ -411,85 +408,11 @@ export const fetchLyricsForTrack = async (itemId: string, track: Track) => {
   }
 };
 
-let sponsorBlockRequestSeq = 0;
-
-const mergeSponsorSegments = (
-  segments: Array<[number, number]>,
-): Array<[number, number]> => {
-  if (segments.length <= 1) {
-    return segments;
-  }
-  const sorted = [...segments].sort((a, b) => a[0] - b[0]);
-  const merged: Array<[number, number]> = [sorted[0]];
-  for (let i = 1; i < sorted.length; i++) {
-    const prev = merged[merged.length - 1];
-    const [start, end] = sorted[i];
-    if (start <= prev[1] + 1) {
-      prev[1] = Math.max(prev[1], end);
-    } else {
-      merged.push([start, end]);
-    }
-  }
-  return merged;
-};
-
-const fetchSponsorBlockForVideo = async (videoId: string) => {
-  const reqSeq = ++sponsorBlockRequestSeq;
-  useMobileEnhancementsStore.setState({ sponsorSegments: [] });
-  if (!videoId || videoId.length !== 11) {
-    return;
-  }
-  try {
-    const cats = encodeURIComponent(
-      JSON.stringify([
-        'music_offtopic',
-        'intro',
-        'outro',
-        'sponsor',
-        'selfpromo',
-      ]),
-    );
-    const resp = await httpHost.fetch(
-      `https://sponsor.ajay.app/api/skipSegments?videoID=${encodeURIComponent(videoId)}&categories=${cats}`,
-    );
-    if (reqSeq !== sponsorBlockRequestSeq) {
-      return;
-    }
-    if (resp.status === 200 && resp.body) {
-      const json = JSON.parse(resp.body) as Array<{
-        actionType?: string;
-        votes?: number;
-        segment?: [number, number];
-      }>;
-      const segments = mergeSponsorSegments(
-        json
-          .filter(
-            (entry) =>
-              (!entry.actionType || entry.actionType === 'skip') &&
-              (typeof entry.votes !== 'number' || entry.votes >= 1),
-          )
-          .map((entry) => entry.segment)
-          .filter(
-            (seg): seg is [number, number] =>
-              Array.isArray(seg) &&
-              seg.length === 2 &&
-              seg[1] > seg[0] &&
-              seg[1] - seg[0] >= 1.5,
-          ),
-      );
-      if (reqSeq === sponsorBlockRequestSeq) {
-        useMobileEnhancementsStore.setState({ sponsorSegments: segments });
-      }
-    }
-  } catch {
-    // Ignore SponsorBlock 404 (no segments for this track)
-  }
-};
-
 // Web Audio DSP Graph attached to active <audio> element
 type DspGraph = {
   ctx: AudioContext;
   source: MediaElementAudioSourceNode;
+  replayGain: GainNode;
   preampGain: GainNode;
   bassFilter: BiquadFilterNode;
   eqFilters: BiquadFilterNode[];
@@ -510,10 +433,46 @@ let clipPollTimer: number | null = null;
 export const PREAMP_MIN_DB = -12;
 export const PREAMP_MAX_DB = 12;
 export const PREAMP_SETTING_KEY = 'core.dsp.preampDb';
+export const REPLAY_GAIN_SETTING_KEY = 'core.playback.replayGain';
+export const BIT_PERFECT_SETTING_KEY = 'core.playback.bitPerfect';
 
 export const getPreampDb = (): number => {
   const value = useSettingsStore.getState().getValue(PREAMP_SETTING_KEY);
   return typeof value === 'number' ? value : 0;
+};
+
+export const isBitPerfectMode = (): boolean =>
+  useSettingsStore.getState().getValue(BIT_PERFECT_SETTING_KEY) === true;
+
+/**
+ * ReplayGain 2.0 / 1.0 tags are dB values. Peak is linear (0..1). If the
+ * requested gain would push the known peak past full scale, clamp it so the
+ * limiter is a safety net rather than the thing making the track loud.
+ */
+export const replayGainLinearFor = (track?: Track): number => {
+  if (!track?.replayGain) {
+    return 1;
+  }
+  const mode = useSettingsStore.getState().getValue(REPLAY_GAIN_SETTING_KEY);
+  if (mode !== 'track' && mode !== 'album') {
+    return 1;
+  }
+  const gainDb =
+    mode === 'album'
+      ? (track.replayGain.albumGainDb ?? track.replayGain.trackGainDb)
+      : track.replayGain.trackGainDb;
+  if (gainDb == null || !Number.isFinite(gainDb)) {
+    return 1;
+  }
+  const peak =
+    mode === 'album'
+      ? (track.replayGain.albumPeak ?? track.replayGain.trackPeak)
+      : track.replayGain.trackPeak;
+  const linear = Math.pow(10, gainDb / 20);
+  if (peak != null && peak > 0) {
+    return Math.min(linear, 1 / peak);
+  }
+  return linear;
 };
 
 // True when the output tap saw a full-scale sample in the last second.
@@ -594,17 +553,46 @@ export const syncAudioElementDsp = () => {
     // Ignore speed errors
   }
 
+  const bitPerfect = isBitPerfectMode();
+  const currentTrack = useQueueStore.getState().getCurrentItem()?.track;
+  const replayGainLinear = replayGainLinearFor(currentTrack);
+
   // Only attach Web Audio when an explicit DSP effect is active.
   // Keeping <audio> off Web Audio by default preserves Android's native hardware audio path
   // (instant track starts, full loudness, and zero resampling distortion).
   const needsGraph =
-    bassBoostDb > 0 ||
-    loudnessBoostDb > 0 ||
-    silenceTrimEnabled ||
-    getPreampDb() !== 0 ||
-    eqBands.some((gain) => Math.abs(gain) > 0.1);
+    !bitPerfect &&
+    (replayGainLinear !== 1 ||
+      bassBoostDb > 0 ||
+      loudnessBoostDb > 0 ||
+      silenceTrimEnabled ||
+      getPreampDb() !== 0 ||
+      eqBands.some((gain) => Math.abs(gain) > 0.1));
 
   let graph = dspGraphs.get(audio);
+
+  // Bit-perfect / external-EQ mode: keep the element on Android's native
+  // hardware path so the DAC or a system equalizer sees the stream untouched.
+  // Once a MediaElementSource exists it cannot be detached without silencing
+  // the element, so an already-built graph is neutralised instead. A fresh
+  // track with no prior DSP stays fully native.
+  if (bitPerfect) {
+    try {
+      audio.playbackRate = 1;
+    } catch {
+      // ignore
+    }
+    if (graph) {
+      graph.replayGain.gain.value = 1;
+      graph.preampGain.gain.value = 1;
+      graph.bassFilter.gain.value = 0;
+      graph.eqFilters.forEach((filter) => {
+        filter.gain.value = 0;
+      });
+      graph.loudnessGain.gain.value = 1;
+    }
+    return;
+  }
   if (!graph && needsGraph) {
     try {
       const AudioCtx =
@@ -619,6 +607,7 @@ export const syncAudioElementDsp = () => {
       const ctx = new AudioCtx({ latencyHint: 'playback' });
       const source = ctx.createMediaElementSource(audio);
 
+      const replayGain = ctx.createGain();
       const preampGain = ctx.createGain();
 
       const bassFilter = ctx.createBiquadFilter();
@@ -677,6 +666,8 @@ export const syncAudioElementDsp = () => {
       audio.addEventListener('playing', onAudioPlay);
 
       let prevNode: AudioNode = source;
+      prevNode.connect(replayGain);
+      prevNode = replayGain;
       prevNode.connect(preampGain);
       prevNode = preampGain;
       prevNode.connect(bassFilter);
@@ -714,6 +705,7 @@ export const syncAudioElementDsp = () => {
       graph = {
         ctx,
         source,
+        replayGain,
         preampGain,
         bassFilter,
         eqFilters,
@@ -744,6 +736,7 @@ export const syncAudioElementDsp = () => {
     if (graph.ctx.state !== 'running' && !audio.paused) {
       void graph.ctx.resume().catch(() => {});
     }
+    graph.replayGain.gain.value = replayGainLinear;
     graph.bassFilter.gain.value = bassBoostDb;
     graph.eqFilters.forEach((filter, idx) => {
       filter.gain.value = eqBands[idx] ?? 0;
@@ -777,7 +770,7 @@ const syncMediaSessionMetadata = (track: Track) => {
     typeof navigator === 'undefined' ||
     !('mediaSession' in navigator) ||
     (typeof window !== 'undefined' &&
-      typeof window.NuclearAndroid?.updateMediaSession === 'function')
+      typeof window.SonariumAndroid?.updateMediaSession === 'function')
   ) {
     return;
   }
@@ -824,7 +817,6 @@ export const initMobileEnhancements = () => {
   initialized = true;
 
   initAndroidMediaBridge();
-  initP2pSync();
 
   if (typeof window !== 'undefined') {
     const resumeDspOnGesture = () => {
@@ -858,21 +850,7 @@ export const initMobileEnhancements = () => {
     };
   }
 
-  // Auto-sync public Spotify account playlists shortly after launch
-  if (typeof window !== 'undefined') {
-    window.setTimeout(() => {
-      const sp = useSpotifyAccountSyncStore.getState();
-      if (sp.autoSyncOnLaunch && sp.accountInput.trim()) {
-        void sp.syncNow(true);
-      }
-    }, 3500);
-  }
-
   let lastTrackItemId: string | undefined;
-  let lastVideoId: string | undefined;
-  const skippedSponsorSegments = new Set<string>();
-  let lastSponsorSkipAt = 0;
-  let lastStatsTickAt = Date.now();
   let trackEffectsTimer: number | null = null;
 
   const onQueueChanged = () => {
@@ -883,13 +861,8 @@ export const initMobileEnhancements = () => {
         trackEffectsTimer = null;
       }
       lyricsRequestSeq++;
-      sponsorBlockRequestSeq++;
       lastTrackItemId = undefined;
-      lastVideoId = undefined;
-      skippedSponsorSegments.clear();
-      lastSponsorSkipAt = 0;
       useMobileEnhancementsStore.setState({
-        sponsorSegments: [],
         lyricsTrackItemId: null,
         syncedLyrics: [],
         plainLyrics: null,
@@ -898,25 +871,18 @@ export const initMobileEnhancements = () => {
       return;
     }
 
-    const activeCand = currentItem.track.streamCandidates?.find(
-      (c) => !c.failed && c.id,
-    );
-
     if (currentItem.id !== lastTrackItemId) {
       lastTrackItemId = currentItem.id;
-      lastVideoId = undefined;
-      skippedSponsorSegments.clear();
-      lastSponsorSkipAt = 0;
-      sponsorBlockRequestSeq++;
       lyricsRequestSeq++;
-      // Immediately clear previous track's lyrics and SponsorBlock segments so stale data never carries over
+      // Immediately clear previous track's lyrics so stale data never carries over
       useMobileEnhancementsStore.setState({
-        sponsorSegments: [],
         lyricsTrackItemId: currentItem.id,
         syncedLyrics: [],
         plainLyrics: null,
         lyricsLoading: true,
       });
+      // ReplayGain is per track, so refresh the graph before the next sample.
+      syncAudioElementDsp();
 
       const targetItemId = currentItem.id;
       const targetTrack = currentItem.track;
@@ -924,12 +890,17 @@ export const initMobileEnhancements = () => {
         if (useQueueStore.getState().getCurrentItem()?.id !== targetItemId) {
           return;
         }
-        useWrappedStatsStore.getState().recordTrackPlay(targetTrack);
-        void extractColorFromTrack(targetTrack).then((dominantColor) => {
-          if (useQueueStore.getState().getCurrentItem()?.id === targetItemId) {
-            useMobileEnhancementsStore.setState({ dominantColor });
-          }
-        });
+        // Color extraction decodes artwork on a canvas; skip it entirely while
+        // the artwork player theme is off (the default).
+        if (useMobileEnhancementsStore.getState().artworkPlayerTheme) {
+          void extractColorFromTrack(targetTrack).then((dominantColor) => {
+            if (
+              useQueueStore.getState().getCurrentItem()?.id === targetItemId
+            ) {
+              useMobileEnhancementsStore.setState({ dominantColor });
+            }
+          });
+        }
         void fetchLyricsForTrack(targetItemId, targetTrack);
         syncMediaSessionMetadata(targetTrack);
 
@@ -956,12 +927,6 @@ export const initMobileEnhancements = () => {
         runTrackEffects();
       }
     }
-
-    if (activeCand?.id && activeCand.id !== lastVideoId) {
-      lastVideoId = activeCand.id;
-      skippedSponsorSegments.clear();
-      void fetchSponsorBlockForVideo(activeCand.id);
-    }
   };
 
   useQueueStore.subscribe(onQueueChanged);
@@ -980,7 +945,7 @@ export const initMobileEnhancements = () => {
       }
     }
 
-    const { sponsorSegments, crossfadeSeconds, silenceTrimEnabled } =
+    const { crossfadeSeconds, silenceTrimEnabled } =
       useMobileEnhancementsStore.getState();
 
     // DJ Auto-Crossfade (scales relative to the user's actual volume setting)
@@ -1062,50 +1027,6 @@ export const initMobileEnhancements = () => {
         }
       }
     }
-
-    // Record local listening seconds every 5s while playing for Wrapped Anytime
-    const now = Date.now();
-    if (soundState.status === 'playing' && now - lastStatsTickAt >= 5000) {
-      const deltaSec = Math.min(15, (now - lastStatsTickAt) / 1000);
-      lastStatsTickAt = now;
-      const cur = useQueueStore.getState().getCurrentItem();
-      if (cur?.track) {
-        useWrappedStatsStore
-          .getState()
-          .recordListeningSeconds(cur.track, deltaSec);
-      }
-    } else if (soundState.status !== 'playing') {
-      lastStatsTickAt = now;
-    }
-
-    if (
-      soundState.status === 'playing' &&
-      sponsorSegments.length > 0 &&
-      now - lastSponsorSkipAt >= 1500
-    ) {
-      const pos = soundState.seek;
-      for (const [start, end] of sponsorSegments) {
-        const segKey = `${Math.round(start * 10)}-${Math.round(end * 10)}`;
-        if (
-          !skippedSponsorSegments.has(segKey) &&
-          pos >= start &&
-          pos < end - 0.5
-        ) {
-          skippedSponsorSegments.add(segKey);
-          lastSponsorSkipAt = now;
-          const targetSeek =
-            soundState.duration > 0
-              ? Math.min(end, Math.max(0, soundState.duration - 0.25))
-              : end;
-          useSoundStore.getState().seekTo(targetSeek);
-          toast.info(
-            `⚡ SponsorBlock: Skipped non-music segment (${Math.round(end - start)}s)`,
-            { id: 'sponsorblock-skip', duration: 2200 },
-          );
-          break;
-        }
-      }
-    }
   });
 
   let prevDspSig: string | null = null;
@@ -1122,6 +1043,8 @@ export const initMobileEnhancements = () => {
       state.loudnessBoostDb,
       ...state.eqBands,
       state.silenceTrimEnabled,
+      isBitPerfectMode(),
+      useSettingsStore.getState().getValue(REPLAY_GAIN_SETTING_KEY),
     ].join('|');
     if (dspSig !== prevDspSig) {
       prevDspSig = dspSig;
@@ -1132,7 +1055,7 @@ export const initMobileEnhancements = () => {
     if (shakeSig !== prevShakeSig) {
       prevShakeSig = shakeSig;
       try {
-        window.NuclearAndroid?.setShakeToSkip?.(
+        window.SonariumAndroid?.setShakeToSkip?.(
           state.shakeToSkipEnabled,
           state.shakeSensitivity,
         );
@@ -1153,6 +1076,20 @@ export const initMobileEnhancements = () => {
 
   useMobileEnhancementsStore.subscribe(syncSideEffects);
   syncSideEffects(useMobileEnhancementsStore.getState());
+
+  // Core DSP settings live in the settings store, not the enhancements store.
+  useSettingsStore.subscribe((state, previous) => {
+    if (
+      state.values[PREAMP_SETTING_KEY] !==
+        previous.values[PREAMP_SETTING_KEY] ||
+      state.values[REPLAY_GAIN_SETTING_KEY] !==
+        previous.values[REPLAY_GAIN_SETTING_KEY] ||
+      state.values[BIT_PERFECT_SETTING_KEY] !==
+        previous.values[BIT_PERFECT_SETTING_KEY]
+    ) {
+      syncAudioElementDsp();
+    }
+  });
 
   if (typeof window !== 'undefined') {
     window.setInterval(() => {

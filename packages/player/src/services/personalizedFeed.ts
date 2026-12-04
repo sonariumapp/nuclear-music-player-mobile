@@ -14,7 +14,6 @@ import { useQueueStore } from '../stores/queue/queueStore';
 import { httpHost } from './httpHost';
 import { playbackManager } from './playback';
 import { commands } from './tauri/bindings';
-import { useWrappedStatsStore } from './wrappedStats';
 
 export type PersonalizedTrackItem = {
   track: Track;
@@ -306,8 +305,8 @@ const mapItunesTrack = (item: ItunesSearchResult): Track | null => {
 };
 
 /**
- * Extracts user's top seed artists & played tracks across Wrapped stats,
- * SQLite playback history, Favorites, and local/synced Playlists.
+ * Extracts user's top seed artists & played tracks across SQLite playback
+ * history, Favorites, and local/synced Playlists.
  */
 export const collectSeedProfile = async (): Promise<SeedProfile> => {
   const artistScores = new Map<string, { name: string; score: number }>();
@@ -328,60 +327,42 @@ export const collectSeedProfile = async (): Promise<SeedProfile> => {
     }
   };
 
-  // 1. Wrapped stats (in-session / localStorage)
-  const wrapped = useWrappedStatsStore.getState();
-  for (const stat of Object.values(wrapped.artistStats)) {
-    bumpArtist(stat.name, stat.plays * 4 + stat.seconds / 45);
-  }
-  for (const trackStat of Object.values(wrapped.trackStats)) {
-    const k = normTrackKey(trackStat.title, trackStat.artist);
-    knownTrackKeys.add(k);
-    if (trackStat.plays >= 2) {
-      overplayedKeys.add(k);
-    }
-  }
+  // 1. SQLite listening history
+  try {
+    const [recentRes, topArtistsRes] = await Promise.all([
+      commands.historyFetch({ limit: 30, offset: 0 }),
+      commands.historyTopArtists({ from: 0, to: Date.now() + 86_400_000 }, 12),
+    ]);
 
-  // 2. Rust SQLite listening history (skipped in Vitest test mode to keep tests offline/deterministic)
-  if (import.meta.env.MODE !== 'test') {
-    try {
-      const [recentRes, topArtistsRes] = await Promise.all([
-        commands.historyFetch({ limit: 30, offset: 0 }),
-        commands.historyTopArtists(
-          { from: 0, to: Date.now() + 86_400_000 },
-          12,
-        ),
-      ]);
-
-      if (recentRes?.items) {
-        recentRes.items.forEach((entry, idx) => {
-          const primaryArtist = entry.artists?.[0];
-          bumpArtist(primaryArtist, idx < 10 ? 12 : 6);
-          if (entry.title && primaryArtist) {
-            const k = normTrackKey(entry.title, primaryArtist);
-            knownTrackKeys.add(k);
-            const nextCount = (historyPlayCounts.get(k) ?? 0) + 1;
-            historyPlayCounts.set(k, nextCount);
-            if (nextCount >= 2) {
-              overplayedKeys.add(k);
-            }
+    if (recentRes?.items) {
+      recentRes.items.forEach((entry, idx) => {
+        const primaryArtist = entry.artists?.[0];
+        bumpArtist(primaryArtist, idx < 10 ? 12 : 6);
+        if (entry.title && primaryArtist) {
+          const k = normTrackKey(entry.title, primaryArtist);
+          knownTrackKeys.add(k);
+          const nextCount = (historyPlayCounts.get(k) ?? 0) + 1;
+          historyPlayCounts.set(k, nextCount);
+          if (nextCount >= 2) {
+            overplayedKeys.add(k);
           }
-        });
-      }
-
-      if (Array.isArray(topArtistsRes)) {
-        for (const topArtist of topArtistsRes) {
-          bumpArtist(
-            topArtist.name,
-            topArtist.plays * 3 + topArtist.msPlayed / 60000,
-          );
         }
-      }
-    } catch {
-      // History DB may not be ready in browser preview or early boot
+      });
     }
+
+    if (Array.isArray(topArtistsRes)) {
+      for (const topArtist of topArtistsRes) {
+        bumpArtist(
+          topArtist.name,
+          topArtist.plays * 3 + topArtist.msPlayed / 60000,
+        );
+      }
+    }
+  } catch {
+    // History DB may not be ready in browser preview or early boot
   }
 
-  // 3. Favorites
+  // 2. Favorites
   const favorites = useFavoritesStore.getState();
   for (const favArtist of favorites.artists) {
     bumpArtist(favArtist.ref.name, 10);
@@ -398,7 +379,7 @@ export const collectSeedProfile = async (): Promise<SeedProfile> => {
     bumpArtist(primaryArtist, 6);
   }
 
-  // 4. Local & synced playlists (capped per artist per playlist so large playlists stay balanced)
+  // 3. Local & synced playlists (capped per artist per playlist so large playlists stay balanced)
   const playlistState = usePlaylistStore.getState();
   const scorePlaylist = (items: PlaylistItem[]) => {
     const perPlaylistArtistScore = new Map<string, number>();
@@ -447,7 +428,7 @@ export const collectSeedProfile = async (): Promise<SeedProfile> => {
     }
   }
 
-  // 5. Queue fallback if few seeds exist yet
+  // 4. Queue fallback if few seeds exist yet
   if (artistScores.size < 5) {
     for (const item of useQueueStore.getState().items.slice(0, 20)) {
       const primaryArtist = item.track.artists?.[0]?.name;

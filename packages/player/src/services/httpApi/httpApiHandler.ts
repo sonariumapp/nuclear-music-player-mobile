@@ -94,6 +94,8 @@ const stopServer = async () => {
   await invoke('http_api_stop');
   activeUnsubscribers.forEach((unsubscribe) => unsubscribe());
   activeUnsubscribers = [];
+  await setSetting(JAM_REMOTE_URL_SETTING, '');
+  await setSetting(JAM_API_URL_SETTING, '');
 };
 
 const watchEnabledSetting = () => {

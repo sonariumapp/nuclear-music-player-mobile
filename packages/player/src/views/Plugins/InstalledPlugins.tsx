@@ -22,7 +22,7 @@ const InstalledPluginsContent: FC<{
   }
 
   return (
-    <ScrollableArea className="flex-1 overflow-hidden">
+    <ScrollableArea className="min-h-0 flex-1 overflow-hidden">
       <div className="flex flex-col gap-4 overflow-visible px-2 py-2">
         {plugins.map((plugin) => (
           <ConnectedPluginItem key={plugin.metadata.id} plugin={plugin} />
@@ -52,7 +52,7 @@ export const InstalledPlugins: FC<InstalledPluginsProps> = ({
   };
 
   return (
-    <div className="relative flex w-full flex-1 flex-col gap-4 overflow-hidden">
+    <div className="relative flex min-h-0 w-full flex-1 flex-col gap-4 overflow-hidden">
       {canAddLocalPlugins && (
         <div className="flex items-center">
           <Button onClick={handleAdd} size="sm">

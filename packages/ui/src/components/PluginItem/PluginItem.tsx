@@ -85,16 +85,18 @@ export const PluginItem: FC<PluginItemProps> = ({
           )}
 
           <div className="min-w-0 flex-1">
-            <h3 className="text-foreground inline-flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold select-none">
-              <span data-testid="plugin-name">{name}</span>
-              <p className="text-muted-foreground text-sm font-normal select-none">
+            <h3 className="text-foreground flex flex-wrap items-baseline gap-2 text-lg leading-tight font-bold break-words select-none">
+              <span className="min-w-0 break-words" data-testid="plugin-name">
+                {name}
+              </span>
+              <p className="text-muted-foreground min-w-0 text-sm font-normal break-words select-none">
                 <span className="mr-1 opacity-60">{labels.by ?? 'by'}</span>
                 <span data-testid="plugin-author">{author}</span>
               </p>
             </h3>
             <p
               data-testid="plugin-description"
-              className="text-foreground mt-2 text-sm leading-relaxed select-none"
+              className="text-foreground mt-2 line-clamp-3 text-sm leading-relaxed break-words select-none"
             >
               {description}
             </p>

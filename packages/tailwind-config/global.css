@@ -135,6 +135,53 @@
   }
 }
 
+/* Launch mark: two rings leave the bat mark like a sonar ping. */
+@keyframes sonarium-sonar {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+.sonarium-sonar {
+  animation: sonarium-sonar 0.9s ease-out forwards;
+}
+
+.sonarium-sonar-delay {
+  animation-delay: 0.18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sonarium-sonar {
+    animation: none;
+  }
+}
+
+/* Android power-save: stay responsive instead of spending frames on motion. */
+html[data-power-save='true'] *,
+html[data-power-save='true'] *::before,
+html[data-power-save='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Keyboard focus: a hard 2px foreground outline reads as sonarium chrome on
+   every palette, and keeps D-pad / Tab focus visible without removing the
+   component rings or the seek slider's own offset. */
+:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
 [data-transitions='suspended'],
 [data-transitions='suspended'] * {
   transition: none !important;
@@ -426,8 +473,7 @@ html[data-custom-wallpaper='true'][data-android='true'] .surface-popover {
   border-radius: 9999px;
   background: var(--primary);
   border: none;
-  box-shadow: 0 0 0 3px
-    color-mix(in oklab, var(--background) 80%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--background) 80%, transparent);
 }
 
 .seek-slider::-moz-range-thumb {

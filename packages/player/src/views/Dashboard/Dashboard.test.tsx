@@ -4,7 +4,7 @@ import { vi } from 'vitest';
 
 import { httpHost } from '../../services/httpHost';
 import { usePersonalizedFeedStore } from '../../services/personalizedFeed';
-import { useWrappedStatsStore } from '../../services/wrappedStats';
+import { commands } from '../../services/tauri/bindings';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { usePlaylistStore } from '../../stores/playlistStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
@@ -13,8 +13,10 @@ import { DashboardWrapper } from './Dashboard.test-wrapper';
 
 describe('Dashboard view (100% Personalized)', () => {
   beforeEach(() => {
+    vi.restoreAllMocks();
+    vi.spyOn(commands, 'historyTopTracks').mockResolvedValue([]);
+    vi.spyOn(commands, 'historyTopArtists').mockResolvedValue([]);
     DashboardWrapper.reset();
-    useWrappedStatsStore.getState().resetStats();
     usePersonalizedFeedStore.getState().clearFeed();
     useFavoritesStore.setState({
       tracks: [],
@@ -80,23 +82,24 @@ describe('Dashboard view (100% Personalized)', () => {
     expect(screen.getByTestId('personalized-empty-state')).toBeInTheDocument();
   });
 
-  it('renders personalized shelves when wrapped stats and personalized feed are populated', async () => {
-    useWrappedStatsStore.setState({
-      totalSeconds: 1200,
-      totalPlays: 6,
-      artistStats: {
-        'molchat doma': { name: 'Molchat Doma', plays: 6, seconds: 1200 },
+  it('renders personalized shelves when listening history and personalized feed are populated', async () => {
+    vi.mocked(commands.historyTopTracks).mockResolvedValue([
+      {
+        title: 'Sudno',
+        artists: ['Molchat Doma'],
+        artworkUrl: null,
+        plays: 6,
+        msPlayed: 1200000,
       },
-      trackStats: {
-        'sudno::molchat doma': {
-          key: 'sudno::molchat doma',
-          title: 'Sudno',
-          artist: 'Molchat Doma',
-          plays: 6,
-          seconds: 1200,
-        },
+    ]);
+    vi.mocked(commands.historyTopArtists).mockResolvedValue([
+      {
+        name: 'Molchat Doma',
+        artworkUrl: null,
+        plays: 6,
+        msPlayed: 1200000,
       },
-    });
+    ]);
 
     const recTrack = {
       title: 'Zakaz',
@@ -175,8 +178,12 @@ describe('Dashboard view (100% Personalized)', () => {
       screen.getByRole('heading', { name: 'Mixes for You' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Jump Back In' }),
+      await screen.findByRole('heading', { name: 'Jump Back In' }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Your Top Artists' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Sudno')).toBeInTheDocument();
 
     const playArtistBtn = screen.getByRole('button', { name: 'Play Ploho' });
     expect(playArtistBtn.parentElement).not.toHaveClass('overflow-hidden');

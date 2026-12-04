@@ -1,8 +1,12 @@
 package com.sonarium.app
 
 import android.Manifest
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -15,6 +19,8 @@ import android.view.View
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import kotlin.math.sqrt
 
 class MainActivity : TauriActivity() {
@@ -24,6 +30,41 @@ class MainActivity : TauriActivity() {
   private var shakeEnabled = false
   private var shakeThresholdG = 2.6f
   private var lastShakeAtMs = 0L
+
+  private val powerSaveReceiver = object : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+      applyRefreshRate()
+      val saving = (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
+      appWebView?.evaluateJavascript(
+        "window.__SONARIUM_POWER_SAVE__ && window.__SONARIUM_POWER_SAVE__($saving)",
+        null,
+      )
+    }
+  }
+
+  private fun applyRefreshRate() {
+    try {
+      val display = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        display
+      } else {
+        @Suppress("DEPRECATION")
+        windowManager.defaultDisplay
+      }
+      val saving = (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
+      val modes = display.supportedModes
+      val target = if (saving) {
+        modes.filter { it.refreshRate <= 60f }.maxByOrNull { it.refreshRate } ?: modes.firstOrNull()
+      } else {
+        modes.maxByOrNull { it.refreshRate }
+      } ?: return
+      window.attributes = window.attributes.apply {
+        preferredDisplayModeId = target.modeId
+        preferredRefreshRate = target.refreshRate
+      }
+    } catch (_: Throwable) {
+      // Some OEMs reject mode changes; the system default still applies.
+    }
+  }
 
   private val shakeListener = object : SensorEventListener {
     override fun onSensorChanged(event: SensorEvent) {
@@ -74,13 +115,29 @@ class MainActivity : TauriActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
+    WindowCompat.setDecorFitsSystemWindows(window, false)
+    window.statusBarColor = Color.TRANSPARENT
+    window.navigationBarColor = Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      // Some OEMs paint an opaque gesture-nav scrim unless this is disabled;
+      // the webview already owns the background and the safe-area padding.
+      window.isStatusBarContrastEnforced = false
+      window.isNavigationBarContrastEnforced = false
+    }
+    applyRefreshRate()
+    ContextCompat.registerReceiver(
+      this,
+      powerSaveReceiver,
+      IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+      ContextCompat.RECEIVER_NOT_EXPORTED,
+    )
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
       }
     }
     val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
-    wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Nuclear::AudioPlaybackWakeLock")?.apply {
+    wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sonarium::AudioPlaybackWakeLock")?.apply {
       setReferenceCounted(false)
       acquire()
     }
@@ -108,15 +165,15 @@ class MainActivity : TauriActivity() {
     appWebView = webView
     webView.settings.mediaPlaybackRequiresUserGesture = false
     webView.addJavascriptInterface(
-      NuclearAndroidBridge(
+      SonariumAndroidBridge(
         applicationContext,
         onShakeConfig = { enabled, sensitivity ->
           updateShakeSensor(enabled, sensitivity)
         },
       ),
-      "NuclearAndroid",
+      "SonariumAndroid",
     )
-    NuclearMediaService.actionListener = { action, positionMs ->
+    SonariumMediaService.actionListener = { action, positionMs ->
       runOnUiThread {
         appWebView?.evaluateJavascript(
           "window.__NUCLEAR_MEDIA_ACTION__ && window.__NUCLEAR_MEDIA_ACTION__('$action', $positionMs)",
@@ -124,7 +181,7 @@ class MainActivity : TauriActivity() {
         )
       }
     }
-    NuclearMediaService.eventListener = { json ->
+    SonariumMediaService.eventListener = { json ->
       runOnUiThread {
         appWebView?.evaluateJavascript(
           "window.__NUCLEAR_NATIVE_PLAYBACK__ && window.__NUCLEAR_NATIVE_PLAYBACK__($json)",
@@ -150,13 +207,18 @@ class MainActivity : TauriActivity() {
   }
 
   override fun onDestroy() {
+    try {
+      unregisterReceiver(powerSaveReceiver)
+    } catch (_: Throwable) {
+      // Already unregistered.
+    }
     if (shakeEnabled) {
       sensorManager?.unregisterListener(shakeListener)
       shakeEnabled = false
     }
-    NuclearMediaService.actionListener = null
-    NuclearMediaService.eventListener = null
-    NuclearMediaService.stop(applicationContext)
+    SonariumMediaService.actionListener = null
+    SonariumMediaService.eventListener = null
+    SonariumMediaService.stop(applicationContext)
     wakeLock?.let {
       if (it.isHeld) {
         it.release()

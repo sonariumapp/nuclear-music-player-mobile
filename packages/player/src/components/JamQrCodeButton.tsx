@@ -16,7 +16,7 @@ export const JamQrCodeButton: FC = () => {
   const [jamEnabled] = useCoreSetting<boolean>('integrations.jam.enabled');
   const [remoteUrl] = useCoreSetting<string>('integrations.jam.remoteUrl');
 
-  if (!jamEnabled) {
+  if (!jamEnabled || !remoteUrl) {
     return null;
   }
 
@@ -43,6 +43,9 @@ export const JamQrCodeButton: FC = () => {
           }}
         />
         <InfoField label={t('qrCode.instructions')} value={remoteUrl} />
+        <p className="border-accent-orange/40 bg-accent-orange/10 text-accent-orange rounded-md border-2 px-2 py-1.5 text-[11px] leading-snug">
+          {t('qrCode.warning')}
+        </p>
       </Popover>
     </Tooltip>
   );

@@ -346,12 +346,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "Dostępna aktualizacja",
-    "clickToUpdate": "Kliknij, aby zaktualizować",
-    "downloading": "Pobieranie... {{progress}}%",
-    "clickToRestart": "Kliknij, aby uruchomić ponownie"
-  },
   "flatpak": {
     "sandboxWarning": "Sonarium działa w piaskownicy Flatpak. Niektóre funkcje mogą nie działać poprawnie. Jeśli występują problemy, spróbuj wersji .deb lub AppImage.",
     "dismiss": "Rozumiem"
@@ -459,14 +453,6 @@
         "description": "Jak bardzo rekomendacje odbiegają od tego, czego słuchasz. Niższa wartość oznacza bliższe dopasowanie.",
         "startLabel": "Mniej szalone",
         "endLabel": "Bardziej szalone"
-      },
-      "streamVerification": {
-        "title": "Weryfikacja strumieni",
-        "description": "Sonarium odtwarza strumienie zweryfikowane przez ciebie i pokazuje pasek weryfikacji. Gdy to ustawienie jest wyłączone, Sonarium ignoruje wszystkie weryfikacje."
-      },
-      "streamVerificationService": {
-        "title": "Weryfikacja online",
-        "description": "Sonarium wysyła twoje weryfikacje do usługi weryfikacji i pobiera strumienie zweryfikowane przez innych użytkowników. Ustawienie nie ma wpływu, gdy weryfikacja strumieni jest wyłączona."
       }
     },
     "history": {
@@ -478,17 +464,6 @@
     },
     "layout": {
       "title": "Układ"
-    },
-    "updates": {
-      "title": "Aktualizacje",
-      "checkForUpdates": {
-        "title": "Sprawdzaj aktualizacje",
-        "description": "Automatycznie sprawdzaj nowe wersje podczas uruchamiania"
-      },
-      "autoInstall": {
-        "title": "Automatyczna instalacja aktualizacji",
-        "description": "Pobieraj i instaluj aktualizacje automatycznie, gdy są dostępne"
-      }
     },
     "integrations": {
       "title": "Integracje",
@@ -541,19 +516,6 @@
     "candidates": {
       "empty": "Brak kandydatów strumienia",
       "failed": "błąd"
-    },
-    "streamVerification": {
-      "unverified": "Niezweryfikowany",
-      "weaklyVerified": "Słabo zweryfikowany",
-      "verified": "Zweryfikowany",
-      "verifiedByUser": "Zweryfikowany przez ciebie",
-      "verify": "Zweryfikuj",
-      "unverify": "Cofnij weryfikację",
-      "failed": "Nie udało się zweryfikować strumienia",
-      "notShared": "Strumień został zweryfikowany lokalnie, ale Sonarium nie mógł połączyć się z usługą weryfikacji.",
-      "help": "Jak działa weryfikacja strumieni",
-      "explanation": "Sonarium czasami może odtworzyć niewłaściwą wersję utworu. Aby to naprawić, kliknij element kolejki prawym przyciskiem myszy, wybierz właściwy strumień, a następnie kliknij Zweryfikuj. Sonarium zapisuje twoją weryfikację na komputerze i zawsze odtwarza ten strumień dla danego utworu.\n\nJeśli weryfikacja online jest włączona, Sonarium udostępnia twoją weryfikację innym użytkownikom, dzięki czemu oni też najpierw dostaną ten strumień. Dla każdego utworu bez twojej weryfikacji Sonarium pyta usługę weryfikacji o strumień z największą liczbą głosów. Wysyła wykonawcę, tytuł i losowy identyfikator.",
-      "learnMore": "Dowiedz się więcej"
     }
   },
   "track": {

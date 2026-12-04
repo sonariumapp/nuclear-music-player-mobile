@@ -96,7 +96,7 @@ export const PluginStore: FC = () => {
   }
 
   return (
-    <div className="flex flex-1 flex-col gap-4 overflow-hidden">
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
       <div className="flex flex-col gap-3">
         <Input
           placeholder={t('store.searchPlaceholder')}
@@ -124,7 +124,7 @@ export const PluginStore: FC = () => {
         />
       )}
       {!isLoading && filteredPlugins.length > 0 && (
-        <ScrollableArea className="flex-1 overflow-hidden">
+        <ScrollableArea className="min-h-0 flex-1 overflow-hidden">
           <div className="flex flex-col gap-3 px-2 py-2">
             {filteredPlugins.map((plugin) => (
               <PluginStoreItem

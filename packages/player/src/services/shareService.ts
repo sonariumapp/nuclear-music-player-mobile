@@ -107,8 +107,8 @@ export const shareTextContent = async (opts: {
   successLabel?: string;
 }): Promise<boolean> => {
   // 1. Native Android Share Sheet
-  if (typeof window !== 'undefined' && window.NuclearAndroid?.shareText) {
-    const res = window.NuclearAndroid.shareText(opts.title, opts.text);
+  if (typeof window !== 'undefined' && window.SonariumAndroid?.shareText) {
+    const res = window.SonariumAndroid.shareText(opts.title, opts.text);
     if (res === 'OK') {
       return true;
     }

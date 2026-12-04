@@ -12,6 +12,8 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <application
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/Theme.player"
@@ -32,12 +34,12 @@
         </activity>
 
         <service
-            android:name=".NuclearMediaService"
+            android:name=".SonariumMediaService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <receiver
-            android:name=".NuclearWidgetProvider"
+            android:name=".SonariumWidgetProvider"
             android:exported="true"
             android:label="Sonarium">
             <intent-filter>
@@ -45,7 +47,7 @@
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/nuclear_widget_info" />
+                android:resource="@xml/sonarium_widget_info" />
         </receiver>
 
         <provider

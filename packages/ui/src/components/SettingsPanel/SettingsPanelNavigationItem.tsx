@@ -18,7 +18,7 @@ export const SettingsPanelNavigationItem: FC<
     onClick={onClick}
     variant={isActive ? 'default' : 'text'}
     size="default"
-    className="h-10 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+    className="h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
   >
     {icon && <span className="shrink-0">{icon}</span>}
     {label}

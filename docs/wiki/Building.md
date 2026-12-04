@@ -34,7 +34,16 @@ corepack pnpm --filter @nuclearplayer/player tauri android build --apk
 ```
 
 the apk lands in
-`packages/player/src-tauri/gen/android/app/build/outputs/apk/`.
+`packages/player/src-tauri/gen/android/app/build/outputs/apk/` and is
+named `Sonarium-<version>-<abi>-<distribution>-<build>.apk`.
+
+if the node tauri cli cannot load its native binding, the same build
+works through cargo:
+
+```bash
+cd packages/player
+cargo tauri android build --debug --apk
+```
 
 debug builds (default) are signed with the debug keystore
 automatically. they install fine and behave the same.

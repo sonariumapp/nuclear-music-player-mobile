@@ -1,6 +1,8 @@
+pub mod adblock;
 pub mod bridge;
 pub mod commands;
 pub mod db;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod discord;
 pub mod history;
 pub mod http;
@@ -8,9 +10,9 @@ pub mod http_api;
 pub mod logging;
 #[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod media_controls;
+#[cfg(not(any(target_os = "android", target_os = "ios")))]
 pub mod mpd;
 pub mod net;
-pub mod p2p_sync;
 pub mod pagination;
 pub mod profile;
 mod setup;
@@ -41,44 +43,57 @@ fn typescript_export_config() -> specta_typescript::Typescript {
     specta_typescript::Typescript::default().header("/* eslint-disable */")
 }
 
+macro_rules! specta_commands {
+    ($($desktop:tt)*) => {
+        tauri_specta::Builder::<tauri::Wry>::new().commands(
+            tauri_specta::collect_commands![
+                commands::is_flatpak,
+                commands::copy_dir_recursive,
+                commands::extract_zip,
+                commands::download_file,
+                commands::sha256_file,
+                http::http_fetch,
+                ytdlp::ytdlp_search,
+                ytdlp::ytdlp_get_stream,
+                ytdlp::ytdlp_get_playlist,
+                logging::get_startup_logs,
+                http_api::http_api_start,
+                http_api::http_api_stop,
+                stream_server::stream_server_port,
+                ytdlp_setup::ytdlp_ensure_installed,
+                bridge::bridge_respond,
+                bridge::bridge_notify,
+                history::commands::history_record_event,
+                history::commands::history_fetch,
+                history::commands::history_delete_range,
+                history::commands::history_hourly_listening_time,
+                history::commands::history_daily_listening_time,
+                history::commands::history_first_play_at,
+                history::commands::history_top_artists,
+                history::commands::history_top_albums,
+                history::commands::history_top_tracks,
+                $($desktop)*
+            ],
+        )
+    };
+}
+
 fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
-    tauri_specta::Builder::<tauri::Wry>::new().commands(tauri_specta::collect_commands![
-        commands::is_flatpak,
-        commands::copy_dir_recursive,
-        commands::extract_zip,
-        commands::download_file,
-        commands::sha256_file,
-        http::http_fetch,
-        ytdlp::ytdlp_search,
-        ytdlp::ytdlp_get_stream,
-        ytdlp::ytdlp_get_playlist,
-        logging::get_startup_logs,
-        http_api::http_api_start,
-        http_api::http_api_stop,
-        mpd::mpd_start,
-        mpd::mpd_stop,
-        stream_server::stream_server_port,
-        p2p_sync::p2p_sync_info,
-        p2p_sync::p2p_sync_configure,
-        p2p_sync::p2p_sync_update_snapshot,
-        p2p_sync::p2p_sync_update_playback,
-        ytdlp_setup::ytdlp_ensure_installed,
-        discord::discord_connect,
-        discord::discord_disconnect,
-        discord::discord_set_activity,
-        discord::discord_clear_activity,
-        bridge::bridge_respond,
-        bridge::bridge_notify,
-        history::commands::history_record_event,
-        history::commands::history_fetch,
-        history::commands::history_delete_range,
-        history::commands::history_hourly_listening_time,
-        history::commands::history_daily_listening_time,
-        history::commands::history_first_play_at,
-        history::commands::history_top_artists,
-        history::commands::history_top_albums,
-        history::commands::history_top_tracks
-    ])
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    {
+        specta_commands!(
+            mpd::mpd_start,
+            mpd::mpd_stop,
+            discord::discord_connect,
+            discord::discord_disconnect,
+            discord::discord_set_activity,
+            discord::discord_clear_activity
+        )
+    }
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    {
+        specta_commands!()
+    }
 }
 
 #[cfg(feature = "seed-user-data")]
@@ -141,9 +156,6 @@ pub fn run() {
     let _ = fix_path_env::fix();
 
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    let is_flatpak = std::env::var("FLATPAK_ID").is_ok();
-
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     let profile = profile::parse_profile(std::env::args()).unwrap_or_else(|message| {
         eprintln!("{message}");
         std::process::exit(1);
@@ -189,15 +201,6 @@ pub fn run() {
             .build(),
     );
 
-    #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    let builder = if !is_flatpak {
-        builder
-            .plugin(tauri_plugin_updater::Builder::new().build())
-            .plugin(tauri_plugin_process::init())
-    } else {
-        builder
-    };
-
     builder
         .invoke_handler(specta_builder.invoke_handler())
         .manage(profile::DefaultIdentifier(default_identifier))
@@ -211,10 +214,13 @@ pub fn run() {
             bridge::init_bridge(app.handle().clone());
             #[cfg(not(any(target_os = "android", target_os = "ios")))]
             media_controls::init_media_controls(app.handle().clone());
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             mpd::init_mpd(app.handle().clone());
+            // Sonarium Jam is opt-in on every platform; the server only binds
+            // when the user enables it in settings.
             http_api::init_http_api(app.handle().clone());
             stream_server::init_stream_server(app.handle().clone());
-            p2p_sync::init_p2p_sync(app.handle().clone());
+            #[cfg(not(any(target_os = "android", target_os = "ios")))]
             discord::init_discord(app.handle().clone());
             history::init_history(app.handle().clone());
 

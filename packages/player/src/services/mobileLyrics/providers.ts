@@ -210,7 +210,7 @@ export const fetchLrclibLyrics = async (
     const url = `https://lrclib.net/api/search?${new URLSearchParams(query).toString()}`;
     try {
       const response = await httpHost.fetch(url, {
-        headers: { 'User-Agent': 'NuclearPlayer/1.1.4' },
+        headers: { 'User-Agent': 'Sonarium/1.0' },
       });
       if (signal?.aborted) {
         throw new DOMException('Aborted', 'AbortError');

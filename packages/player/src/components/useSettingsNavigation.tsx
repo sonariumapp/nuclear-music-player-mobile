@@ -2,9 +2,7 @@ import {
   ActivityIcon,
   BlocksIcon,
   KeyboardIcon,
-  Link2Icon,
   PaletteIcon,
-  RefreshCwIcon,
   ScrollTextIcon,
   SparklesIcon,
 } from 'lucide-react';
@@ -22,8 +20,6 @@ import { Settings } from '../views/Settings/Settings';
 import { useSettingsGroups } from '../views/Settings/useSettingsGroups';
 import { Themes } from '../views/Themes/Themes';
 import { WhatsNew } from '../views/WhatsNew';
-import { P2pSyncPanel } from './P2pSyncPanel';
-import { SpotifyAccountSyncPanel } from './SpotifyAccountSyncPanel';
 
 const APP_TABS = [
   {
@@ -49,26 +45,6 @@ const APP_TABS = [
     labelKey: 'logs.title',
     icon: <ScrollTextIcon />,
     view: <Logs />,
-  },
-  {
-    id: 'spotify-sync',
-    labelKey: 'Spotify Sync',
-    icon: <RefreshCwIcon />,
-    view: (
-      <div className="p-4">
-        <SpotifyAccountSyncPanel />
-      </div>
-    ),
-  },
-  {
-    id: 'p2p-sync',
-    labelKey: 'P2P Sync',
-    icon: <Link2Icon />,
-    view: (
-      <div className="p-4">
-        <P2pSyncPanel />
-      </div>
-    ),
   },
   {
     id: 'library-health',
@@ -98,16 +74,21 @@ export const useSettingsNavigation = (): SettingsNavigation => {
   const visibleAppTabs = isAndroid
     ? APP_TABS.filter((tab) => tab.id !== 'shortcuts')
     : APP_TABS;
+  // On a phone the Appearance section lives at the top of General, so a
+  // separate nav chip just scrolls the same page and costs a row.
+  const navigationGroups = isAndroid
+    ? settingsGroups.filter((group) => group.name !== 'appearance')
+    : settingsGroups;
 
   const activeTab = visibleAppTabs.find((tab) => tab.id === activeItemId);
-  const highlightedItemId = activeItemId ?? settingsGroups[0]?.name ?? null;
+  const highlightedItemId = activeItemId ?? navigationGroups[0]?.name ?? null;
 
   return {
     sections: [
       {
         id: 'general',
         label: t('navigation.general'),
-        items: settingsGroups.map((group) => ({
+        items: navigationGroups.map((group) => ({
           id: group.name,
           label: t(`${group.name}.title`, group.name),
         })),

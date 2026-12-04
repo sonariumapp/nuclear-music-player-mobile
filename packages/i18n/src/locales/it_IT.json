@@ -343,12 +343,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "Aggiornamento disponibile",
-    "clickToUpdate": "Clicca per aggiornare",
-    "downloading": "Download in corso... {{progress}}%",
-    "clickToRestart": "Clicca per riavviare"
-  },
   "flatpak": {
     "sandboxWarning": "Stai eseguendo Sonarium in una sandbox Flatpak. Alcune funzionalità potrebbero non funzionare correttamente. Se riscontri problemi, prova invece il file .deb o AppImage.",
     "dismiss": "Capito"
@@ -456,14 +450,6 @@
         "description": "Quanto le raccomandazioni si discostano dai tuoi ascolti attuali. Valori più bassi significano raccomandazioni più vicine.",
         "startLabel": "Meno audace",
         "endLabel": "Più audace"
-      },
-      "streamVerification": {
-        "title": "Verifica dei flussi",
-        "description": "Sonarium riproduce i flussi che hai verificato e mostra la barra di verifica. Quando questa impostazione è disattivata, Sonarium ignora tutte le verifiche."
-      },
-      "streamVerificationService": {
-        "title": "Verifica online",
-        "description": "Sonarium invia le tue verifiche al servizio di verifica e ottiene i flussi che altri utenti hanno verificato. Questa impostazione non ha effetto quando la verifica dei flussi è disattivata."
       }
     },
     "history": {
@@ -475,17 +461,6 @@
     },
     "layout": {
       "title": "Layout"
-    },
-    "updates": {
-      "title": "Aggiornamenti",
-      "checkForUpdates": {
-        "title": "Controlla gli aggiornamenti",
-        "description": "Controlla automaticamente le nuove versioni all'avvio"
-      },
-      "autoInstall": {
-        "title": "Installazione automatica aggiornamenti",
-        "description": "Scarica e installa gli aggiornamenti automaticamente quando disponibile"
-      }
     },
     "integrations": {
       "title": "Integrazioni",
@@ -538,19 +513,6 @@
     "candidates": {
       "empty": "Nessun candidato per il flusso",
       "failed": "non riuscito"
-    },
-    "streamVerification": {
-      "unverified": "Non verificato",
-      "weaklyVerified": "Poco verificato",
-      "verified": "Verificato",
-      "verifiedByUser": "Verificato da te",
-      "verify": "Verifica",
-      "unverify": "Rimuovi verifica",
-      "failed": "Impossibile verificare il flusso",
-      "notShared": "Il flusso è stato verificato in locale, ma Sonarium non è riuscito a contattare il servizio di verifica.",
-      "help": "Come funziona la verifica dei flussi",
-      "explanation": "Sonarium a volte può riprodurre la versione sbagliata di un brano. Per correggerla, fai clic destro sull'elemento in coda, scegli il flusso giusto, poi fai clic su Verifica. Sonarium salva la tua verifica sul computer e riproduce sempre quel flusso per il brano.\n\nSe la verifica online è attiva, Sonarium condivide anche la tua verifica con gli altri utenti, così ricevono prima quel flusso. Per ogni brano che non hai verificato, Sonarium chiede al servizio di verifica il flusso con più voti. Invia l'artista, il titolo e un ID casuale.",
-      "learnMore": "Scopri di più"
     }
   },
   "track": {

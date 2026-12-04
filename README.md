@@ -4,17 +4,20 @@
   <p>a fork based on nuclear music player</p>
 </div>
 
-## what is it?
+built on the [Nuclear](https://github.com/nukeop/nuclear) backend and API ecosystem.
 
-sonarium is an Android only fork of Nuclear. it uses the Nuclear backend and API ecosystem, rebuilt as a mobile first app.
+## What It Is
 
-- **android native playback:** a flat UI on top of a real Android media service (Media3). Lock screen, notifications, bluetooth/headset buttons, and audio focus.
-- **lightweight:** runs well on older and newer Android phones. It should also work on Waydroid.
-- **your music:** local files, offline downloads, playlists, lyrics, and plugins.
-- **nuclear ecosystem:** uses Nuclear related backends and APIs. no unrelated third-party services.
-- **private by default:** No telemetry, no tracking, no accounts, no google play, no microtransactions.
-- **hardened:** no in app APK sideloading, scoped file access, and rate-limited peer sync off by default.
-- **works with VPN/proxy:** nuilt to work well on restricted networks.
+Sonarium is an Android-only fork of Nuclear. It uses the Nuclear backend and API ecosystem, rebuilt as a mobile-first app.
+
+- **Android-first playback:** a flat UI with a foreground media service for lock screen, notification, Bluetooth/headset buttons and audio focus. Audio itself plays through the WebView so local EQ and ReplayGain stay available.
+- **Lightweight:** Runs well on older and newer Android phones. It should also work on Waydroid.
+- **Your music:** Local files, offline downloads, playlists, lyrics, and plugins.
+- **Nuclear ecosystem:** Uses Nuclear-related backends and APIs. No unrelated third-party services.
+- **Private by default:** no telemetry, no tracking, no accounts, no Google Play, no microtransactions. a small built in host blocklist drops known ad and tracker requests.
+- **Hardened:** no in app APK sideloading, no p2p or spotify sync server, scoped file access, and stream verification removed.
+- **HiFi aware:** replaygain for local files, a bit perfect/external EQ mode, and output device info for USB DACs. native DSD is on the roadmap.
+- **Works with VPN/proxy:** built to work well on restricted networks.
 
 ## screenshots
 
@@ -45,12 +48,12 @@ export NDK_HOME=$ANDROID_HOME/ndk-bundle
 corepack pnpm --filter @nuclearplayer/player tauri android build --apk
 ```
 
-apk ends up in `packages/player/src-tauri/gen/android/app/build/outputs/apk/`.
+apk ends up in `packages/player/src-tauri/gen/android/app/build/outputs/apk/`
+as `Sonarium-<version>-<abi>-<distribution>-<build>.apk`.
 
 ## credits
 
-- [nuclear](https://github.com/nukeop/nuclear) by nukeop and contributors
-- [nuclear-mobile](https://github.com/ivan-petrovich1/nuclear-mobile) by ivan
+- [nuclear](https://github.com/nukeop/nuclear) backend and API by nukeop and contributors
 
 ## license
 

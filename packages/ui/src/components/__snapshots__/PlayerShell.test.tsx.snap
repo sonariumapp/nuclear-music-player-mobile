@@ -19,7 +19,7 @@ exports[`PlayerShell > matches snapshot with complete layout 1`] = `
     >
       <div
         animate="[object Object]"
-        class="border-border relative flex flex-col overflow-hidden surface-sidebar-left border-r-(length:--border-width) p-2"
+        class="border-border relative flex flex-col overflow-hidden surface-sidebar-left border-r-(length:--border-width) col-start-1 row-start-1 p-2"
         data-testid="sidebar-left"
         transition="[object Object]"
       >
@@ -66,12 +66,12 @@ exports[`PlayerShell > matches snapshot with complete layout 1`] = `
         />
       </div>
       <main
-        class="surface-muted max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
+        class="surface-muted col-start-2 row-start-1 max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
         data-testid="player-workspace-main"
       />
       <div
         animate="[object Object]"
-        class="border-border relative flex flex-col overflow-hidden surface-sidebar-right border-l-(length:--border-width)"
+        class="border-border relative flex flex-col overflow-hidden surface-sidebar-right border-l-(length:--border-width) col-start-3 row-start-1"
         data-testid="sidebar-right"
         transition="[object Object]"
       >

@@ -2,7 +2,7 @@
 
 exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`] = `
 <main
-  class="surface-muted max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
+  class="surface-muted col-start-2 row-start-1 max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
   data-testid="player-workspace-main"
 >
   <div
@@ -227,7 +227,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                     aria-expanded="false"
                     class="cursor-pointer"
                     data-headlessui-state=""
-                    id="headlessui-popover-button-:r5:"
+                    id="headlessui-popover-button-:r4:"
                   >
                     <button
                       class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11"
@@ -476,7 +476,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                       class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-background text-foreground placeholder:text-foreground/60 h-9 text-sm rounded-md border-(length:--border-width) pr-8 pl-8"
                       data-headlessui-state=""
                       data-testid="playlist-add-songs-input"
-                      id="input-:r7:"
+                      id="input-:r6:"
                       placeholder="Search songs to add to this playlist..."
                       type="text"
                       value=""
@@ -507,7 +507,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                       <input
                         class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-9 text-sm rounded-l border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                         data-headlessui-state=""
-                        id="input-:r9:"
+                        id="input-:r8:"
                         placeholder="Filter tracks"
                         type="text"
                         value=""
@@ -809,7 +809,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 data-headlessui-state=""
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
-                                id="radix-:rb:"
+                                id="radix-:ra:"
                                 type="button"
                               >
                                 <svg
@@ -1014,7 +1014,7 @@ exports[`PlaylistDetail view > (Snapshot) renders playlist detail with tracks 1`
                                 data-headlessui-state=""
                                 data-state="closed"
                                 data-testid="track-context-menu-button"
-                                id="radix-:rd:"
+                                id="radix-:rc:"
                                 type="button"
                               >
                                 <svg

@@ -14,13 +14,12 @@ import { useAppVersion } from '../hooks/useAppVersion';
 import { useCanGoForward } from '../hooks/useCanGoForward';
 import { useCoreSetting } from '../hooks/useCoreSetting';
 import { useFramelessWindow } from '../hooks/useFramelessWindow';
+import { useMobileEnhancementsStore } from '../services/mobileEnhancements';
 import { useLayoutStore } from '../stores/layoutStore';
 import { useQueueStore } from '../stores/queue/queueStore';
-import { ConnectDevicesButton } from './ConnectDevicesButton';
 import { ConnectedThemeController } from './ConnectedThemeController';
 import { JamQrCodeButton } from './JamQrCodeButton';
 import { SearchBox } from './SearchBox';
-import { UpdateBadge } from './UpdateBadge';
 
 export const ConnectedTopBar: FC = () => {
   const router = useRouter();
@@ -33,8 +32,22 @@ export const ConnectedTopBar: FC = () => {
   );
   const { toggleLeftSidebar, toggleRightSidebar } = useLayoutStore();
   const queueCount = useQueueStore((state) => state.items.length);
+  const setNowPlayingOpen = useMobileEnhancementsStore(
+    (state) => state.setNowPlayingOpen,
+  );
+  const setNowPlayingTab = useMobileEnhancementsStore(
+    (state) => state.setNowPlayingTab,
+  );
   const isAndroid =
     typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+  const openQueue = () => {
+    if (isAndroid) {
+      setNowPlayingTab('queue');
+      setNowPlayingOpen(true);
+      return;
+    }
+    toggleRightSidebar();
+  };
 
   const handleMobileBack = () => {
     const backFn = (window as unknown as { __NUCLEAR_BACK__?: () => boolean })
@@ -87,11 +100,6 @@ export const ConnectedTopBar: FC = () => {
             />
           </div>
         )}
-        {!isAndroid && (
-          <div className="hidden md:flex">
-            <UpdateBadge />
-          </div>
-        )}
       </div>
       <SearchBox />
       <div className="flex flex-row items-center justify-end gap-1.5 md:gap-2">
@@ -100,17 +108,12 @@ export const ConnectedTopBar: FC = () => {
             <JamQrCodeButton />
           </div>
         )}
-        {!isAndroid && (
-          <div className="hidden md:flex">
-            <ConnectDevicesButton />
-          </div>
-        )}
         <ConnectedThemeController />
         <Button
           size="icon"
           variant="text"
           className={isAndroid ? 'relative size-11' : 'relative md:hidden'}
-          onClick={toggleRightSidebar}
+          onClick={openQueue}
           aria-label="Queue"
         >
           <ListMusic size={16} />

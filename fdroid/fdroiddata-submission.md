@@ -5,9 +5,9 @@ metadata file to add to gitlab.com/fdroid/fdroiddata, the MR steps, and
 the known review risks, so the submission is a copy-paste job.
 
 the app lists on f-droid as **Sonarium** (AutoName). versionName
-1.0.0-beta.5 shows as a normal version on the listing — the prerelease
+1.0.0-beta.6 shows as a normal version on the listing — the prerelease
 suffix is part of the version string, nothing more. after the initial
-inclusion, every new tag (v1.0.0-beta.5 and up) is picked up
+inclusion, every new tag (v1.0.0-beta.6 and up) is picked up
 automatically by `AutoUpdateMode: Version v%v` + `UpdateCheckMode: Tags`
 and appended as a new build entry by the f-droid bot, no MR needed.
 
@@ -28,7 +28,7 @@ IssueTracker: https://github.com/sonariumapp/sonarium/issues
 Changelog: https://github.com/sonariumapp/sonarium/blob/master/CHANGELOG.md
 
 AutoName: Sonarium
-Summary: Nuclear music player, rebuilt for mobile.
+Summary: Sonarium music player, rebuilt for mobile.
 Description: |-
     Sonarium is a music player for Android, forked from Nuclear and rebuilt mobile-first.
 
@@ -44,15 +44,15 @@ RepoType: git
 Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
-  - versionName: 1.0.0-beta.5
-    versionCode: 1000009
+  - versionName: 1.0.0-beta.6
+    versionCode: 1000011
     commit: a798015cf5d96c06bfe13ac59da85a133ab7d50a
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
       - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
       - apt-get install -y nodejs
-    output: gen/android/app/build/outputs/apk/universalFoss/release/app-universal-foss-release-unsigned.apk
+    output: gen/android/app/build/outputs/apk/universalFoss/release/Sonarium-1.0.0-beta.6-universalFoss-release.apk
     build:
       - cd ../..
       - corepack pnpm install --frozen-lockfile
@@ -65,8 +65,8 @@ Builds:
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0-beta.5
-CurrentVersionCode: 1000009
+CurrentVersion: 1.0.0-beta.6
+CurrentVersionCode: 1000011
 ```
 
 why the recipe looks the way it does:
@@ -83,8 +83,10 @@ why the recipe looks the way it does:
   binary fetch.
 - `--flavor foss` selects the foss distribution flavor defined in the
   committed `gen/android` gradle project (buildSrc RustPlugin.kt defines
-  foss/github distribution flavors), and the output path is the unsigned
-  universalFoss release apk that gradle produces when no keystore is set.
+  foss/github distribution flavors), and the output path is the
+  universalFoss release apk that gradle produces when no keystore is set
+  (`outputFileName` in `app/build.gradle.kts` renames it to
+  `Sonarium-<version>-<variant>-<build>.apk`).
 - `ndk: 28.2.13676358` is the ndk the repo's own CI pins in
   `.github/workflows/release-android.yml`.
 - steps were cross-checked against the working local build (which runs
@@ -115,7 +117,7 @@ needs a gitlab.com account. nothing else.
 4. optional but recommended before the MR: install fdroidserver and run
    `fdroid lint com.sonarium.app` and `fdroid readmeta` against a local
    fdroiddata clone. if you have the buildserver tooling set up, a local
-   `fdroid build com.sonarium.app:1000009` is the only real proof the
+   `fdroid build com.sonarium.app:1000011` is the only real proof the
    recipe works — recommended, not required.
 5. open a merge request from your fork branch to `fdroid/fdroiddata` master.
    title: `New App: com.sonarium.app`.
@@ -138,7 +140,7 @@ needs a gitlab.com account. nothing else.
    > kotlin glue), so the checkout is gradle-buildable without
    > `tauri android init`.
    >
-   > current version 1.0.0-beta.5 (versionCode 1000009). future tags are
+   > current version 1.0.0-beta.6 (versionCode 1000011). future tags are
    > picked up automatically via AutoUpdateMode: Version v%v with
    > UpdateCheckMode: Tags.
 

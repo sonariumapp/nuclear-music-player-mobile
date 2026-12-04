@@ -19,7 +19,6 @@ import {
   Repeat1,
   RotateCcw,
   RotateCw,
-  Send,
   Shuffle,
   SkipBack,
   SkipForward,
@@ -37,25 +36,20 @@ import { MarqueeText } from '@nuclearplayer/ui';
 import { useCoreSetting } from '../hooks/useCoreSetting';
 import { useCurrentQueueItem } from '../hooks/useCurrentQueueItem';
 import { useQueue } from '../hooks/useQueue';
-import { useStreamVerification } from '../hooks/useStreamVerification';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { haptic } from '../services/androidMediaBridge';
 import {
   getActiveLyricLine,
   shuffleRemainingQueue,
   useMobileEnhancementsStore,
+  type LrcLine,
 } from '../services/mobileEnhancements';
-import { useP2pSyncStore } from '../services/p2pSync';
 import { playbackManager } from '../services/playback';
 import { resolveAllProviderCandidates } from '../services/streamingHost';
 import { isOfflineBypassed } from '../services/streamResolution/offlineBypass';
-
-import '../services/vibeCardGenerator';
-
 import { getTrackDownloadKey, useDownloadStore } from '../stores/downloadStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { useSoundStore } from '../stores/soundStore';
-import { useUpdaterStore } from '../stores/updaterStore';
 import { AudioDspPanel } from './AudioDspPanel';
 import { LiveLyricTicker } from './LiveLyricTicker';
 
@@ -86,18 +80,191 @@ const EqualizerBars: FC<{ playing: boolean }> = ({ playing }) => (
   </span>
 );
 
+// Position-driven UI lives in its own subscribers so the shell itself does not
+// re-render on every audio timeupdate (about 4 times per second).
+
+const MiniPlayerProgress: FC = () => {
+  const position = useSoundStore((s) => s.seek);
+  const duration = useSoundStore((s) => s.duration);
+  const progressPercent =
+    duration > 0 ? Math.min(100, (position / duration) * 100) : 0;
+  return (
+    <div className="bg-foreground/10 absolute top-0 right-0 left-0 h-[2px]">
+      <div
+        className="bg-primary h-full transition-[width] duration-150"
+        style={{ width: `${progressPercent}%` }}
+      />
+    </div>
+  );
+};
+
+const SKIP_SECONDS = 10;
+
+const NowPlayingSeekBar: FC<{ trackId?: string }> = ({ trackId }) => {
+  const position = useSoundStore((s) => s.seek);
+  const duration = useSoundStore((s) => s.duration);
+  const [scrubTime, setScrubTime] = useState<number | null>(null);
+  const pendingScrubRef = useRef<number | null>(null);
+
+  const commitSeekScrub = useCallback(() => {
+    const target = pendingScrubRef.current;
+    if (target === null) {
+      return;
+    }
+    pendingScrubRef.current = null;
+    setScrubTime(null);
+    useSoundStore.getState().seekTo(target);
+  }, []);
+
+  useEffect(() => {
+    pendingScrubRef.current = null;
+    setScrubTime(null);
+  }, [trackId]);
+
+  // Position is read from the store at press time because the subscribed value
+  // can lag one render behind during playback. seekTo already clamps to
+  // [0, duration].
+  const handleSeekSkip = (deltaSeconds: number) => {
+    haptic('light');
+    const { seek: pos } = useSoundStore.getState();
+    useSoundStore.getState().seekTo(pos + deltaSeconds);
+  };
+
+  return (
+    // Seek Slider with 10s skip buttons flanking it. They sit next to the
+    // timeline they act on so their purpose reads without labels, and the
+    // transport row below stays five buttons: a seventh 44px target cannot
+    // fit a 360px phone. 10s is the standard seek-skip step in music apps.
+    // The after: pseudo widens each 36px button to a 48px touch field, the
+    // same hit-area pattern as the transport row (R-03).
+    <div className="space-y-1">
+      <div className="flex items-center gap-2">
+        <button
+          className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
+          onClick={() => handleSeekSkip(-SKIP_SECONDS)}
+          aria-label={`Skip back ${SKIP_SECONDS} seconds`}
+        >
+          <span className="relative">
+            <RotateCcw size={21} />
+            <span className="absolute inset-0 flex items-center justify-center text-[8px] leading-none font-bold">
+              {SKIP_SECONDS}
+            </span>
+          </span>
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={duration > 0 ? duration : 100}
+          step={0.5}
+          value={scrubTime ?? position}
+          onChange={(e) => {
+            const val = Number(e.target.value);
+            pendingScrubRef.current = val;
+            setScrubTime(val);
+          }}
+          onPointerUp={commitSeekScrub}
+          onPointerCancel={commitSeekScrub}
+          onMouseUp={commitSeekScrub}
+          onTouchEnd={commitSeekScrub}
+          onTouchCancel={commitSeekScrub}
+          onKeyUp={commitSeekScrub}
+          onBlur={commitSeekScrub}
+          // The after: pseudo widens the touch field of this 4px track to
+          // ~28px vertically; same hit-area pattern as the transport buttons,
+          // which keeps the thin look while meeting a usable touch target
+          // (R-03). The track, fill and thumb come from .seek-slider in
+          // global.css; the component feeds the played percentage inline.
+          className="seek-slider relative min-w-0 flex-1 cursor-pointer after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
+          style={
+            {
+              '--seek-progress': `${
+                duration > 0 ? (position / duration) * 100 : 0
+              }%`,
+            } as React.CSSProperties
+          }
+        />
+        <button
+          className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
+          onClick={() => handleSeekSkip(SKIP_SECONDS)}
+          aria-label={`Skip forward ${SKIP_SECONDS} seconds`}
+        >
+          <span className="relative">
+            <RotateCw size={21} />
+            <span className="absolute inset-0 flex items-center justify-center text-[8px] leading-none font-bold">
+              {SKIP_SECONDS}
+            </span>
+          </span>
+        </button>
+      </div>
+      <div className="mt-1 flex justify-between text-[11px] text-current/60 tabular-nums">
+        <span>{formatSeconds(scrubTime ?? position)}</span>
+        <span>{formatSeconds(duration)}</span>
+      </div>
+    </div>
+  );
+};
+
+const SyncedLyricsList: FC<{ lines: LrcLine[] }> = ({ lines }) => {
+  // Subscribe to the derived active index rather than the raw playhead so the
+  // line list only re-renders when the highlighted line actually changes.
+  const activeLyricIndex = useSoundStore(
+    (s) => getActiveLyricLine(lines, s.seek).index,
+  );
+  const activeLyricRef = useRef<HTMLButtonElement | null>(null);
+
+  // Modal lyrics are only mounted while the sheet and the lyrics tab are open,
+  // so scrolling here matches the old shell-level guard without subscribing
+  // the shell to playback position.
+  useEffect(() => {
+    if (activeLyricIndex >= 0) {
+      activeLyricRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }
+  }, [activeLyricIndex]);
+
+  return (
+    <div className="space-y-5 py-10 pb-24">
+      {lines.map((line, idx) => {
+        const isActive = idx === activeLyricIndex;
+        const isPast = idx < activeLyricIndex;
+        return (
+          <button
+            key={`${line.timeSec}-${idx}`}
+            ref={isActive ? activeLyricRef : undefined}
+            onClick={() => {
+              haptic('light');
+              useSoundStore.getState().seekTo(line.timeSec);
+              playbackManager.play();
+            }}
+            className={`flex min-h-[44px] w-full items-center px-2 text-left transition-all duration-300 ${
+              isActive
+                ? 'text-foreground text-[1.65rem] leading-snug font-extrabold opacity-100'
+                : isPast
+                  ? 'text-muted-foreground text-xl leading-snug font-semibold opacity-40'
+                  : 'text-muted-foreground text-xl leading-snug font-semibold opacity-70 hover:opacity-100'
+            }`}
+          >
+            {line.text}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
 export const MobileAndroidShell: FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const currentItem = useCurrentQueueItem();
-  const streamVerification = useStreamVerification();
   const { items: queueItems, currentIndex } = useQueue();
   const goToNext = useQueueStore((s) => s.goToNext);
   const goToPrevious = useQueueStore((s) => s.goToPrevious);
   const goToId = useQueueStore((s) => s.goToId);
   const clearQueue = useQueueStore((s) => s.clearQueue);
 
-  const { status, seek: position, duration } = useSoundStore();
+  const status = useSoundStore((s) => s.status);
   const isPlaying = status === 'playing';
 
   const [shuffleEnabled, setShuffleEnabled] =
@@ -131,17 +298,6 @@ export const MobileAndroidShell: FC = () => {
     cycleSleepTimer,
   } = useMobileEnhancementsStore();
 
-  const p2pPeerAddress = useP2pSyncStore((s) => s.peerAddress);
-  const remoteState = useP2pSyncStore((s) => s.remoteState);
-  const sendHandoffToPeer = useP2pSyncStore((s) => s.sendHandoffToPeer);
-  const pullHandoffFromPeer = useP2pSyncStore((s) => s.pullHandoffFromPeer);
-  const sendRemoteControl = useP2pSyncStore((s) => s.sendRemoteControl);
-  const isUpdateAvailable = useUpdaterStore((s) => s.isUpdateAvailable);
-  const updateInfo = useUpdaterStore((s) => s.updateInfo);
-  const isUpdateDownloading = useUpdaterStore((s) => s.isDownloading);
-  const updateProgress = useUpdaterStore((s) => s.downloadProgress);
-  const downloadUpdate = useUpdaterStore((s) => s.downloadUpdate);
-
   const offlineDrawerOpen = useMobileEnhancementsStore(
     (s) => s.offlineDrawerOpen,
   );
@@ -156,38 +312,20 @@ export const MobileAndroidShell: FC = () => {
   );
   const [searchingAllStreams, setSearchingAllStreams] = useState(false);
   const [heartBurstKey, setHeartBurstKey] = useState(0);
-  const [scrubTime, setScrubTime] = useState<number | null>(null);
   const [sleepRemainingMin, setSleepRemainingMin] = useState<number | null>(
     null,
   );
   const localAudioInputRef = useRef<HTMLInputElement | null>(null);
   const backupInputRef = useRef<HTMLInputElement | null>(null);
-  const activeLyricRef = useRef<HTMLButtonElement | null>(null);
   const lastArtTapRef = useRef<number>(0);
   const autoSearchedStreamItemRef = useRef<string | null>(null);
-  const pendingScrubRef = useRef<number | null>(null);
-
-  const commitSeekScrub = useCallback(() => {
-    const target = pendingScrubRef.current;
-    if (target === null) {
-      return;
-    }
-    pendingScrubRef.current = null;
-    setScrubTime(null);
-    useSoundStore.getState().seekTo(target);
-  }, []);
-
-  useEffect(() => {
-    pendingScrubRef.current = null;
-    setScrubTime(null);
-  }, [currentItem?.id]);
 
   useEffect(() => {
     const key = 'nuclear.mobile.permissionsPrompted.v1';
     if (localStorage.getItem(key)) {
       return;
     }
-    const android = window.NuclearAndroid;
+    const android = window.SonariumAndroid;
     if (!android) {
       return;
     }
@@ -294,16 +432,6 @@ export const MobileAndroidShell: FC = () => {
     setRepeatMode(modes[(idx + 1) % modes.length]);
   };
 
-  // Seek-skip (10s back/forward): position is read from the store at press
-  // time because the hook value can lag one render behind during playback.
-  // seekTo already clamps to [0, duration].
-  const SKIP_SECONDS = 10;
-  const handleSeekSkip = (deltaSeconds: number) => {
-    haptic('light');
-    const { seek: pos } = useSoundStore.getState();
-    useSoundStore.getState().seekTo(pos + deltaSeconds);
-  };
-
   const handleCycleSleepTimer = () => {
     haptic('light');
     cycleSleepTimer();
@@ -340,6 +468,7 @@ export const MobileAndroidShell: FC = () => {
       let album: string | undefined;
       let durationMs: number | undefined;
       let artworkUrl: string | undefined;
+      let replayGain: Track['replayGain'];
 
       try {
         const metadata = await parseBlob(file);
@@ -349,6 +478,13 @@ export const MobileAndroidShell: FC = () => {
         album = common.album?.trim();
         if (metadata.format.duration) {
           durationMs = Math.round(metadata.format.duration * 1000);
+        }
+        const trackGainDb = common.replaygain_track_gain?.dB;
+        const albumGainDb = common.replaygain_album_gain?.dB;
+        const trackPeak = common.replaygain_track_peak?.ratio;
+        const albumPeak = common.replaygain_album_peak?.ratio;
+        if (trackGainDb != null || albumGainDb != null) {
+          replayGain = { trackGainDb, albumGainDb, trackPeak, albumPeak };
         }
         const picture = common.picture?.[0];
         if (picture?.data) {
@@ -383,6 +519,7 @@ export const MobileAndroidShell: FC = () => {
             }
           : undefined,
         durationMs,
+        replayGain,
         artwork: artworkUrl
           ? {
               items: [{ url: artworkUrl, purpose: 'cover' as const }],
@@ -434,20 +571,6 @@ export const MobileAndroidShell: FC = () => {
       toast.error('Invalid backup JSON file');
     }
   };
-
-  // Active synced line: shared engine helper (binary search with the same
-  // 0.25s lead-in the floating ticker uses), so the sheet and the ticker
-  // always agree on which line the listener hears.
-  const activeLyricIndex = getActiveLyricLine(syncedLyrics, position).index;
-
-  useEffect(() => {
-    if (nowPlayingOpen && nowPlayingTab === 'lyrics' && activeLyricIndex >= 0) {
-      activeLyricRef.current?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    }
-  }, [activeLyricIndex, nowPlayingOpen, nowPlayingTab]);
 
   const handleSearchAllStreams = async (silentEmpty = false) => {
     if (!track || !currentItem || searchingAllStreams) {
@@ -511,9 +634,6 @@ export const MobileAndroidShell: FC = () => {
     }
   };
 
-  const progressPercent =
-    duration > 0 ? Math.min(100, (position / duration) * 100) : 0;
-
   return (
     <>
       <input
@@ -539,85 +659,6 @@ export const MobileAndroidShell: FC = () => {
           backgroundColor: oledBlackMode ? '#000000' : 'var(--muted)',
         }}
       >
-        {/* App Update Banner (when a newer release is published on GitHub) */}
-        {isUpdateAvailable && (
-          <div className="border-border/50 bg-primary/15 flex items-center justify-between gap-2 border-b px-3 py-1.5 text-xs">
-            <div className="min-w-0 flex-1 truncate font-bold">
-              ✨ Update v{updateInfo?.version ?? 'new'} available
-            </div>
-            <button
-              disabled={isUpdateDownloading}
-              onClick={() => {
-                haptic('medium');
-                void downloadUpdate();
-              }}
-              className="bg-primary text-primary-foreground flex min-h-[44px] shrink-0 items-center gap-1 rounded-full px-3 text-[11px] font-extrabold shadow transition active:scale-95 disabled:opacity-60"
-            >
-              <Download size={12} />
-              <span>
-                {isUpdateDownloading
-                  ? `Downloading ${updateProgress}%...`
-                  : 'Install Update'}
-              </span>
-            </button>
-          </div>
-        )}
-        {/* Live PC Remote Control Bar (shows when PC is playing & phone is idle) */}
-        {remoteState?.isPlaying && !isPlaying && (
-          <div className="border-border/40 flex items-center justify-between gap-2 border-b bg-emerald-500/10 px-4 py-2 text-xs">
-            <div className="min-w-0 flex-1">
-              <MarqueeText className="font-semibold text-emerald-300">
-                {`💻 ${remoteState.deviceName}: ${remoteState.title || 'Playing'}`}
-              </MarqueeText>
-              {remoteState.artist && (
-                <div className="truncate text-[11px] opacity-70">
-                  {remoteState.artist}
-                </div>
-              )}
-            </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              <button
-                onClick={() => {
-                  haptic('light');
-                  void sendRemoteControl('previous');
-                }}
-                className="relative flex size-8 items-center justify-center rounded-full bg-white/10 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-95"
-                aria-label="PC Previous"
-              >
-                <SkipBack size={14} />
-              </button>
-              <button
-                onClick={() => {
-                  haptic('medium');
-                  void sendRemoteControl('toggle');
-                }}
-                className="relative flex size-8 items-center justify-center rounded-full bg-emerald-500 text-black after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-95"
-                aria-label="PC Play/Pause"
-              >
-                <Pause size={14} />
-              </button>
-              <button
-                onClick={() => {
-                  haptic('light');
-                  void sendRemoteControl('next');
-                }}
-                className="relative flex size-8 items-center justify-center rounded-full bg-white/10 after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-95"
-                aria-label="PC Next"
-              >
-                <SkipForward size={14} />
-              </button>
-              <button
-                onClick={() => {
-                  haptic('medium');
-                  void pullHandoffFromPeer(false);
-                }}
-                className="flex min-h-[44px] items-center rounded-full bg-white/10 px-3 text-[11px] font-semibold active:scale-95"
-              >
-                Here
-              </button>
-            </div>
-          </div>
-        )}
         <LiveLyricTicker variant="mobile" />
         {track && (
           <div
@@ -655,12 +696,7 @@ export const MobileAndroidShell: FC = () => {
             }}
           >
             {/* Progress line along top of Mini-Player */}
-            <div className="bg-foreground/10 absolute top-0 right-0 left-0 h-[2px]">
-              <div
-                className="bg-primary h-full transition-[width] duration-150"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
+            <MiniPlayerProgress />
 
             {/* No shadow on the mini cover: invisible at 44px, pure
                 decoration, one less composited layer. */}
@@ -898,12 +934,12 @@ export const MobileAndroidShell: FC = () => {
           </div>
 
           <div className="flex-1 space-y-4 overflow-y-auto p-4">
-            {window.NuclearAndroid?.isIgnoringBatteryOptimizations &&
-              !window.NuclearAndroid.isIgnoringBatteryOptimizations() && (
+            {window.SonariumAndroid?.isIgnoringBatteryOptimizations &&
+              !window.SonariumAndroid.isIgnoringBatteryOptimizations() && (
                 <button
                   onClick={() => {
                     haptic('medium');
-                    window.NuclearAndroid?.requestIgnoreBatteryOptimizations?.();
+                    window.SonariumAndroid?.requestIgnoreBatteryOptimizations?.();
                   }}
                   className="flex w-full items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3.5 py-2.5 text-left text-xs text-amber-200 transition active:scale-95"
                 >
@@ -1246,42 +1282,6 @@ export const MobileAndroidShell: FC = () => {
                         : `${track.streamCandidates?.length ?? 0}`}
                     </button>
                   )}
-                  {streamVerification.isVisible && (
-                    <button
-                      type="button"
-                      disabled={
-                        streamVerification.isBusy ||
-                        streamVerification.isDisabled ||
-                        streamVerification.status === 'loading'
-                      }
-                      onClick={() => {
-                        haptic('medium');
-                        if (streamVerification.status === 'verifiedByUser') {
-                          void streamVerification.onUnverify();
-                        } else {
-                          void streamVerification.onVerify();
-                        }
-                      }}
-                      className={`flex min-h-[44px] items-center rounded-full px-3 transition active:scale-95 disabled:opacity-50 ${
-                        streamVerification.status === 'verifiedByUser' ||
-                        streamVerification.status === 'verified'
-                          ? 'bg-emerald-500/20 text-emerald-200'
-                          : streamVerification.status === 'weaklyVerified'
-                            ? 'bg-amber-500/20 text-amber-200'
-                            : 'bg-white/10 text-current/90'
-                      }`}
-                    >
-                      {streamVerification.isBusy
-                        ? 'Saving...'
-                        : streamVerification.status === 'verifiedByUser'
-                          ? 'Verified'
-                          : streamVerification.status === 'verified'
-                            ? 'Verified • Tap to confirm'
-                            : streamVerification.status === 'weaklyVerified'
-                              ? 'Weak match • Verify'
-                              : 'Verify'}
-                    </button>
-                  )}
                   {isTrackDownloaded && (
                     <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300">
                       Offline
@@ -1351,19 +1351,6 @@ export const MobileAndroidShell: FC = () => {
 
                   {track && (
                     <div className="flex shrink-0 items-center gap-0 pt-0.5">
-                      {p2pPeerAddress.trim() && (
-                        <button
-                          className="flex size-9 items-center justify-center rounded-full text-current/75 transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
-                          onClick={() => {
-                            haptic('medium');
-                            void sendHandoffToPeer();
-                          }}
-                          aria-label="Handoff to PC"
-                          title="Handoff Playback to Paired Device"
-                        >
-                          <Send size={19} />
-                        </button>
-                      )}
                       <button
                         className="flex size-9 items-center justify-center rounded-full transition active:scale-90 active:bg-white/10 min-[380px]:size-10"
                         onClick={() => {
@@ -1414,79 +1401,7 @@ export const MobileAndroidShell: FC = () => {
                   )}
                 </div>
 
-                {/* Seek Slider with 10s skip buttons flanking it. They sit
-                    next to the timeline they act on so their purpose reads
-                    without labels, and the transport row below stays five
-                    buttons: a seventh 44px target cannot fit a 360px phone.
-                    10s is the standard seek-skip step in music apps.
-                    The after: pseudo widens each 36px button to a 48px touch
-                    field, the same hit-area pattern as the transport row
-                    (R-03). */}
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <button
-                      className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
-                      onClick={() => handleSeekSkip(-SKIP_SECONDS)}
-                      aria-label={`Skip back ${SKIP_SECONDS} seconds`}
-                    >
-                      <span className="relative">
-                        <RotateCcw size={21} />
-                        <span className="absolute inset-0 flex items-center justify-center text-[8px] leading-none font-bold">
-                          {SKIP_SECONDS}
-                        </span>
-                      </span>
-                    </button>
-                    <input
-                      type="range"
-                      min={0}
-                      max={duration > 0 ? duration : 100}
-                      step={0.5}
-                      value={scrubTime ?? position}
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        pendingScrubRef.current = val;
-                        setScrubTime(val);
-                      }}
-                      onPointerUp={commitSeekScrub}
-                      onPointerCancel={commitSeekScrub}
-                      onMouseUp={commitSeekScrub}
-                      onTouchEnd={commitSeekScrub}
-                      onTouchCancel={commitSeekScrub}
-                      onKeyUp={commitSeekScrub}
-                      onBlur={commitSeekScrub}
-                      // The after: pseudo widens the touch field of this 4px
-                      // track to ~28px vertically; same hit-area pattern as
-                      // the transport buttons, which keeps the thin look while
-                      // meeting a usable touch target (R-03). The track, fill
-                      // and thumb come from .seek-slider in global.css; the
-                      // component feeds the played percentage inline.
-                      className="seek-slider relative min-w-0 flex-1 cursor-pointer after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
-                      style={
-                        {
-                          '--seek-progress': `${
-                            duration > 0 ? (position / duration) * 100 : 0
-                          }%`,
-                        } as React.CSSProperties
-                      }
-                    />
-                    <button
-                      className="relative flex size-9 shrink-0 items-center justify-center rounded-full text-current/80 transition after:absolute after:-inset-1.5 after:rounded-full after:content-[''] active:scale-90 active:bg-white/10"
-                      onClick={() => handleSeekSkip(SKIP_SECONDS)}
-                      aria-label={`Skip forward ${SKIP_SECONDS} seconds`}
-                    >
-                      <span className="relative">
-                        <RotateCw size={21} />
-                        <span className="absolute inset-0 flex items-center justify-center text-[8px] leading-none font-bold">
-                          {SKIP_SECONDS}
-                        </span>
-                      </span>
-                    </button>
-                  </div>
-                  <div className="mt-1 flex justify-between text-[11px] text-current/60 tabular-nums">
-                    <span>{formatSeconds(scrubTime ?? position)}</span>
-                    <span>{formatSeconds(duration)}</span>
-                  </div>
-                </div>
+                <NowPlayingSeekBar trackId={currentItem?.id} />
 
                 {/* Primary Playback Transport Controls */}
                 <div className="flex items-center justify-between px-1 pb-1">
@@ -1504,7 +1419,7 @@ export const MobileAndroidShell: FC = () => {
                     className="flex size-11 items-center justify-center rounded-full text-current transition active:scale-90 min-[380px]:size-12"
                     onClick={() => {
                       haptic('medium');
-                      if (position > 3) {
+                      if (useSoundStore.getState().seek > 3) {
                         useSoundStore.getState().seekTo(0);
                       } else {
                         goToPrevious();
@@ -1583,32 +1498,7 @@ export const MobileAndroidShell: FC = () => {
                   <span className="text-sm">Fetching synced lyrics...</span>
                 </div>
               ) : syncedLyrics.length > 0 ? (
-                <div className="space-y-5 py-10 pb-24">
-                  {syncedLyrics.map((line, idx) => {
-                    const isActive = idx === activeLyricIndex;
-                    const isPast = idx < activeLyricIndex;
-                    return (
-                      <button
-                        key={`${line.timeSec}-${idx}`}
-                        ref={isActive ? activeLyricRef : undefined}
-                        onClick={() => {
-                          haptic('light');
-                          useSoundStore.getState().seekTo(line.timeSec);
-                          playbackManager.play();
-                        }}
-                        className={`flex min-h-[44px] w-full items-center px-2 text-left transition-all duration-300 ${
-                          isActive
-                            ? 'text-foreground text-[1.65rem] leading-snug font-extrabold opacity-100'
-                            : isPast
-                              ? 'text-muted-foreground text-xl leading-snug font-semibold opacity-40'
-                              : 'text-muted-foreground text-xl leading-snug font-semibold opacity-70 hover:opacity-100'
-                        }`}
-                      >
-                        {line.text}
-                      </button>
-                    );
-                  })}
-                </div>
+                <SyncedLyricsList lines={syncedLyrics} />
               ) : plainLyrics ? (
                 <pre className="font-sans text-lg leading-relaxed whitespace-pre-wrap opacity-90">
                   {plainLyrics}
@@ -1627,7 +1517,7 @@ export const MobileAndroidShell: FC = () => {
             </div>
           )}
 
-          {/* TAB 3: EQUALIZER, SPEED/PITCH & SPONSORBLOCK */}
+          {/* TAB 3: EQUALIZER, SPEED/PITCH & DSP */}
           {nowPlayingTab === 'dsp' && (
             <div className="mx-auto w-full max-w-[560px] flex-1 overflow-y-auto px-[clamp(16px,5vw,24px)] py-3">
               <label className="mb-3 flex items-center justify-between rounded-lg border border-white/10 bg-black/20 px-3 py-2 text-xs font-semibold">
@@ -1722,12 +1612,6 @@ export const MobileAndroidShell: FC = () => {
                   );
                 })}
               </div>
-              {/* No stream verification footer here: the desktop queue panel
-                  renders ConnectedStreamVerification, but its loading state is
-                  an indefinite skeleton when the lookup cannot resolve
-                  (offline, no verification service), and its popover help is a
-                  desktop pattern. The player tab chip is the same hook with
-                  the same verify/unverify actions in shell styling. */}
             </div>
           )}
         </div>

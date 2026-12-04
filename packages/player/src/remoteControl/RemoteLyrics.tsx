@@ -2,18 +2,18 @@ import { FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import { isSyncedLyricsType } from '@nuclearplayer/model';
-import { NuclearJam, NuclearJamLyricsState } from '@nuclearplayer/ui';
+import { SonariumJam, SonariumJamLyricsState } from '@nuclearplayer/ui';
 
 import { usePlaybackPositionMs } from '../hooks/usePlaybackPositionMs';
 import { useRemoteStore } from './remoteStore';
 
 type RemoteLyricsProps = {
-  state: NuclearJamLyricsState;
+  state: SonariumJamLyricsState;
   offsetMs: number;
   onSeekToSeconds: (seconds: number) => void;
 };
 
-const hasSyncedLyrics = (state: NuclearJamLyricsState) =>
+const hasSyncedLyrics = (state: SonariumJamLyricsState) =>
   state.status === 'found' && isSyncedLyricsType(state.lyrics.type);
 
 export const RemoteLyrics: FC<RemoteLyricsProps> = ({
@@ -33,7 +33,7 @@ export const RemoteLyrics: FC<RemoteLyricsProps> = ({
   );
 
   return (
-    <NuclearJam.Lyrics
+    <SonariumJam.Lyrics
       state={state}
       positionMs={positionMs - offsetMs}
       textSize={textSize}

@@ -11,7 +11,6 @@ what you get:
 privacy:
 
 - no telemetry, no tracking, no analytics, no "anonymous stats"
-- peer sync exists but is rate-limited and turned off by default
 - scoped file access; the app only touches files you point it at
 
 security notes:

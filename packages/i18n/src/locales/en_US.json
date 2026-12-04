@@ -360,12 +360,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "Update available",
-    "clickToUpdate": "Click to update",
-    "downloading": "Downloading... {{progress}}%",
-    "clickToRestart": "Click to restart"
-  },
   "flatpak": {
     "sandboxWarning": "You're running Sonarium in a Flatpak sandbox. Some features may not work correctly. If you experience issues, try the .deb or AppImage instead.",
     "dismiss": "Got it"
@@ -478,13 +472,13 @@
         "title": "Shuffle mode",
         "description": "How shuffled queues are ordered. Explore favors tracks you listen to less, balanced sits between the two."
       },
-      "streamVerification": {
-        "title": "Stream verification",
-        "description": "Sonarium plays the streams that you verified and shows the verification bar. When this setting is off, Sonarium ignores all verifications."
+      "replayGain": {
+        "title": "ReplayGain",
+        "description": "Normalize loudness from track or album ReplayGain tags (MP3, FLAC, OGG, OPUS, MP4). Off by default."
       },
-      "streamVerificationService": {
-        "title": "Online verification",
-        "description": "Sonarium sends your verifications to the verification service and gets the streams that other users verified. This setting has no effect when stream verification is off."
+      "bitPerfect": {
+        "title": "DSP bypass / external EQ",
+        "description": "Bypass Sonarium DSP so a USB DAC or system equalizer such as Wavelet handles the stream. WebView audio is still decoded and mixed by Android, so this is not a bit-perfect guarantee."
       },
       "autoDownloadPlayed": {
         "title": "Auto-download played songs",
@@ -505,23 +499,12 @@
     "layout": {
       "title": "Layout"
     },
-    "updates": {
-      "title": "Updates",
-      "checkForUpdates": {
-        "title": "Check for updates",
-        "description": "Automatically check for new versions on startup"
-      },
-      "autoInstall": {
-        "title": "Auto-install updates",
-        "description": "Download and install updates automatically when available"
-      }
-    },
     "integrations": {
       "title": "Integrations",
       "jam": {
         "enabled": {
           "title": "Sonarium Jam",
-          "description": "Control Sonarium from your phone or other devices on the same Wi-Fi. Anyone on that Wi-Fi can control it too, so don't use it on public Wi-Fi."
+          "description": "Sonarium Jam opens a local HTTP server so other devices on the same Wi-Fi can see your queue and control playback. It has no password: anyone who can reach this device while it is on can read and control what you play. Keep it off unless you need it, and never enable it on public Wi-Fi."
         },
         "remoteUrl": {
           "title": "Remote URL",
@@ -567,19 +550,6 @@
     "candidates": {
       "empty": "No stream candidates",
       "failed": "failed"
-    },
-    "streamVerification": {
-      "unverified": "Unverified",
-      "weaklyVerified": "Weakly verified",
-      "verified": "Verified",
-      "verifiedByUser": "Verified by you",
-      "verify": "Verify",
-      "unverify": "Unverify",
-      "failed": "Failed to verify stream",
-      "notShared": "Stream was verified locally, but Sonarium couldn't reach the verification service.",
-      "help": "How stream verification works",
-      "explanation": "Sonarium may sometimes play the wrong version of a song. To fix it, right-click the queue item and pick the right stream, then click Verify. Sonarium saves your verification on your computer and always plays that stream for the track.\n\nIf Online verification is on, Sonarium also shares your verification with other users, so they get that stream first. For each track you didn't verify, Sonarium asks the verification service for the stream with the most votes. It sends the artist, the title, and a random ID.",
-      "learnMore": "Learn more"
     }
   },
   "track": {
@@ -731,7 +701,8 @@
     },
     "qrCode": {
       "tooltip": "Sonarium Jam remote control",
-      "instructions": "Scan the QR code or copy the address below to connect to Sonarium Jam"
+      "instructions": "Scan the QR code or copy the address below to connect to Sonarium Jam",
+      "warning": "No password. Anyone who can reach this device on the network can see your queue and control playback while Jam is on."
     }
   },
   "titleBar": {

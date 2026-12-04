@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 
 import { eventBus } from '../services/eventBus';
 import { providersHost } from '../services/providersHost';
+import { clearStreamingHostCaches } from '../services/streamingHost';
 import { streamResolution } from '../services/streamResolution';
 import { getTrackDownloadKey, useDownloadStore } from '../stores/downloadStore';
 import { useQueueStore } from '../stores/queue/queueStore';
@@ -47,6 +48,7 @@ describe('Stream Resolution Integration', () => {
     useStartupStore.setState({ isStartingUp: false });
     useDownloadStore.setState({ items: {}, downloadingKeys: {} });
 
+    clearStreamingHostCaches();
     providersHost.clear();
   });
 
@@ -435,6 +437,46 @@ describe('Stream Resolution Integration', () => {
 
       expect(searchForTrack).not.toHaveBeenCalled();
     });
+
+    it('skips a stale cached candidate and plays the fresh candidate', async () => {
+      setupMetadataProvider();
+
+      const searchForTrack = vi.fn(async (artist: string, title: string) => [
+        createMockCandidate('fresh-stream', `${artist} - ${title}`),
+      ]);
+      const getStreamUrl = vi.fn(async (candidateId: string) =>
+        createMockStream(candidateId),
+      );
+      providersHost.register(
+        new StreamingProviderBuilder()
+          .withSearchForTrack(searchForTrack)
+          .withGetStreamUrl(getStreamUrl)
+          .build(),
+      );
+
+      const twoHoursAgo = new Date(Date.now() - 2 * 3600000).toISOString();
+      setupQueueWithCachedCandidates(twoHoursAgo);
+
+      await AlbumWrapper.mountDirectly();
+      await StreamResolutionWrapper.waitForPlayback();
+
+      expect(searchForTrack).toHaveBeenCalledWith(
+        'Radiohead',
+        'Karma Police',
+        undefined,
+      );
+      expect(getStreamUrl).toHaveBeenCalledTimes(1);
+      expect(getStreamUrl).toHaveBeenCalledWith('fresh-stream');
+      expect(StreamResolutionWrapper.playingStreamUrl).toBe(
+        'https://example.com/fresh-stream.mp3',
+      );
+
+      const currentItem = StreamResolutionWrapper.getCurrentQueueItem();
+      expect(currentItem?.status).toBe('success');
+      expect(currentItem?.track.streamCandidates?.map((c) => c.id)).toEqual([
+        'fresh-stream',
+      ]);
+    });
   });
 
   describe('when navigating the queue', () => {
@@ -520,7 +562,7 @@ describe('Stream Resolution Integration', () => {
       expect(countdownItem?.track.streamCandidates).toBeUndefined();
     });
 
-    it('performs a fresh provider search and can succeed on the retry', async () => {
+    it('reuses cached candidates and can succeed on the retry', async () => {
       setupMetadataProvider();
 
       const searchedTitles: string[] = [];
@@ -558,7 +600,10 @@ describe('Stream Resolution Integration', () => {
       const countdownSearches = searchedTitles.filter(
         (title) => title === 'Countdown',
       );
-      expect(countdownSearches).toHaveLength(2);
+      // The host caches the candidate list, so the retry skips the provider
+      // search but still resolves the stream again.
+      expect(countdownSearches).toHaveLength(1);
+      expect(countdownAttempts).toBe(2);
 
       const currentItem = StreamResolutionWrapper.getCurrentQueueItem();
       expect(currentItem?.track.title).toBe('Countdown');

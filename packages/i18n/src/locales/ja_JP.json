@@ -340,12 +340,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "更新があります",
-    "clickToUpdate": "クリックして更新",
-    "downloading": "ダウンロード中... {{progress}}%",
-    "clickToRestart": "クリックして再起動"
-  },
   "flatpak": {
     "sandboxWarning": "Sonarium は Flatpak サンドボックス内で実行されています。一部の機能が正常に動作しない可能性があります。問題が発生した場合は、.deb または AppImage を試してください。",
     "dismiss": "了解"
@@ -453,14 +447,6 @@
         "description": "おすすめが現在の再生傾向からどれだけ逸脱するか。低いほど近くなります。",
         "startLabel": "控えめ",
         "endLabel": "大胆"
-      },
-      "streamVerification": {
-        "title": "ストリームの検証",
-        "description": "Sonariumは、検証済みのストリームを再生し、検証バーを表示します。この設定がオフの場合、Sonariumはすべての検証を無視します。"
-      },
-      "streamVerificationService": {
-        "title": "オンライン検証",
-        "description": "Sonariumは、あなたの検証データを検証サービスに送信し、他のユーザーが検証したストリームを取得します。ストリームの検証機能が無効になっている場合、この設定は適用されません。"
       }
     },
     "history": {
@@ -472,17 +458,6 @@
     },
     "layout": {
       "title": "レイアウト"
-    },
-    "updates": {
-      "title": "アップデート",
-      "checkForUpdates": {
-        "title": "アップデートを確認",
-        "description": "起動時に新しいバージョンを自動的に確認します"
-      },
-      "autoInstall": {
-        "title": "アップデートを自動インストール",
-        "description": "利用可能な場合、アップデートを自動的にダウンロードしてインストールします"
-      }
     },
     "integrations": {
       "title": "連携",
@@ -535,19 +510,6 @@
     "candidates": {
       "empty": "ストリーム候補がありません",
       "failed": "失敗"
-    },
-    "streamVerification": {
-      "unverified": "未検証",
-      "weaklyVerified": "検証が不十分",
-      "verified": "検証済み",
-      "verifiedByUser": "本人による検証済み",
-      "verify": "検証",
-      "unverify": "検証解除",
-      "failed": "ストリームの検証に失敗しました",
-      "notShared": "ストリームはローカルで検証されましたが、Sonarium は検証サービスに接続できませんでした。",
-      "help": "ストリーム検証の仕組み",
-      "explanation": "Sonarium は、時に楽曲の誤ったバージョンを再生することがあります。これを修正するには、キュー内の項目を右クリックして正しいストリームを選択し、「検証」をクリックしてください。Sonarium は検証結果をコンピュータに保存し、そのトラックについては常にそのストリームを再生するようになります。\n\n「オンライン検証」が有効になっている場合、検証結果は他のユーザーとも共有され、彼らもそのストリームを優先的に利用できるようになります。未検証のトラックについては、Sonarium は検証サービスに対して、最も多くの票を集めたストリームを問い合わせます。その際、アーティスト名、曲名、およびランダムな ID が送信されます。",
-      "learnMore": "詳細はこちら"
     }
   },
   "track": {

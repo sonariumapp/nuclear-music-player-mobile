@@ -4,6 +4,8 @@ import { useSettingsStore } from '../stores/settingsStore';
 import {
   disposeActiveDspGraph,
   PREAMP_SETTING_KEY,
+  REPLAY_GAIN_SETTING_KEY,
+  replayGainLinearFor,
   syncAudioElementDsp,
   useMobileEnhancementsStore,
   wasOutputClipping,
@@ -129,7 +131,7 @@ describe('mobileEnhancements dsp graph', () => {
     vi.useRealTimers();
   });
 
-  it('wires preamp at the head and a limiter at the tail', () => {
+  it('wires replay gain and preamp at the head and a limiter at the tail', () => {
     attachAudio();
     useMobileEnhancementsStore.setState({ eqBands: [1, 0, 0, 0, 0] });
     syncAudioElementDsp();
@@ -141,12 +143,13 @@ describe('mobileEnhancements dsp graph', () => {
     }
 
     const source = ctx.sources[0];
-    const [preampGain, loudnessGain, masterVolumeGain] = ctx.gains;
+    const [replayGain, preampGain, loudnessGain, masterVolumeGain] = ctx.gains;
     const [bassFilter, ...eqFilters] = ctx.biquads;
     const limiter = ctx.dynamics[0];
     const analyser = ctx.analysers[0];
 
-    expect(source?.connections).toEqual([preampGain]);
+    expect(source?.connections).toEqual([replayGain]);
+    expect(replayGain?.connections).toEqual([preampGain]);
     expect(preampGain?.connections).toEqual([bassFilter]);
     expect(eqFilters).toHaveLength(5);
     expect(eqFilters[4]?.connections).toEqual([loudnessGain]);
@@ -166,7 +169,7 @@ describe('mobileEnhancements dsp graph', () => {
     useMobileEnhancementsStore.setState({ eqBands: [1, 0, 0, 0, 0] });
     syncAudioElementDsp();
 
-    const preampGain = FakeAudioContext.last?.gains[0];
+    const preampGain = FakeAudioContext.last?.gains[1];
     expect(preampGain?.gain.value).toBe(1);
 
     useSettingsStore.setState({
@@ -185,6 +188,34 @@ describe('mobileEnhancements dsp graph', () => {
 
     expect(FakeAudioContext.instances).toHaveLength(1);
     expect(FakeAudioContext.last?.analysers).toHaveLength(1);
+  });
+
+  it('applies replaygain track or album mode and clamps to the known peak', () => {
+    const track = {
+      title: 'Gain Test',
+      artists: [
+        { name: 'Test', roles: [], source: { provider: 'test', id: 'a' } },
+      ],
+      source: { provider: 'test', id: 't' },
+      replayGain: {
+        trackGainDb: 12,
+        trackPeak: 0.5,
+        albumGainDb: -6,
+        albumPeak: 1,
+      },
+    };
+    useSettingsStore.setState({
+      values: { [REPLAY_GAIN_SETTING_KEY]: 'track' },
+    });
+    expect(replayGainLinearFor(track)).toBeCloseTo(2, 5);
+
+    useSettingsStore.setState({
+      values: { [REPLAY_GAIN_SETTING_KEY]: 'album' },
+    });
+    expect(replayGainLinearFor(track)).toBeCloseTo(Math.pow(10, -6 / 20), 5);
+
+    useSettingsStore.setState({ values: {} });
+    expect(replayGainLinearFor(track)).toBe(1);
   });
 
   it('does not attach a graph when no dsp effect is active', () => {

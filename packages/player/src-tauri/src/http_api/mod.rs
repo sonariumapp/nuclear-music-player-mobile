@@ -7,7 +7,7 @@ mod routes;
 mod search;
 mod views;
 
-use std::{net::SocketAddr, sync::Arc};
+use std::{net::SocketAddr, sync::Arc, time::Duration};
 
 use tauri::{AppHandle, Listener, Manager};
 use tokio::sync::{broadcast, oneshot, Mutex};
@@ -183,9 +183,21 @@ pub async fn http_api_start(
 pub async fn http_api_stop(state: tauri::State<'_, HttpApiState>) -> Result<(), String> {
     let mut guard = state.running.lock().await;
     if let Some(server) = guard.take() {
-        log::info!("Stopping HTTP API server");
+        log::info!("Stopping HTTP API server on port {}", server.port);
         server.cancellation_token.cancel();
-        let _ = server.task.await;
+        let mut task = server.task;
+        // SSE clients keep their connections open, and axum's graceful shutdown
+        // waits for every connection to close. Abort the server if that does not
+        // happen within the timeout so disabling Jam always stops the listener.
+        const SHUTDOWN_TIMEOUT: Duration = Duration::from_secs(3);
+        if tokio::time::timeout(SHUTDOWN_TIMEOUT, &mut task)
+            .await
+            .is_err()
+        {
+            log::warn!("HTTP API server did not stop within {SHUTDOWN_TIMEOUT:?}; aborting task");
+            task.abort();
+            let _ = task.await;
+        }
     } else {
         log::info!("HTTP API server already stopped");
     }

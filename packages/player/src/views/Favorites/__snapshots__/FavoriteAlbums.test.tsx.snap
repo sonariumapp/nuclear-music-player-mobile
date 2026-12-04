@@ -2,7 +2,7 @@
 
 exports[`FavoriteAlbums view > (Snapshot) renders empty state 1`] = `
 <main
-  class="surface-muted max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
+  class="surface-muted col-start-2 row-start-1 max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
   data-testid="player-workspace-main"
 >
   <div
@@ -95,7 +95,7 @@ exports[`FavoriteAlbums view > (Snapshot) renders empty state 1`] = `
 
 exports[`FavoriteAlbums view > (Snapshot) renders with albums 1`] = `
 <main
-  class="surface-muted max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
+  class="surface-muted col-start-2 row-start-1 max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
   data-testid="player-workspace-main"
 >
   <div
@@ -221,7 +221,7 @@ exports[`FavoriteAlbums view > (Snapshot) renders with albums 1`] = `
                               aria-expanded="false"
                               class="cursor-pointer"
                               data-headlessui-state=""
-                              id="headlessui-popover-button-:r8:"
+                              id="headlessui-popover-button-:r6:"
                             >
                               <button
                                 aria-label="More actions"
@@ -387,7 +387,7 @@ exports[`FavoriteAlbums view > (Snapshot) renders with albums 1`] = `
                               aria-expanded="false"
                               class="cursor-pointer"
                               data-headlessui-state=""
-                              id="headlessui-popover-button-:rc:"
+                              id="headlessui-popover-button-:ra:"
                             >
                               <button
                                 aria-label="More actions"

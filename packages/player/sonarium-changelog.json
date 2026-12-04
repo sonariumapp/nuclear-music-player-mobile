@@ -1,0 +1,1186 @@
+[
+  {
+    "date": "2026-12-04",
+    "description": "replaygain 2.0 tags are read from local mp3, flac, ogg, opus and mp4 files and from finished downloads, then applied with peak clamping in track or album mode",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "a dsp bypass and external eq mode skips sonarium dsp so a usb dac or system equalizer handles the stream; webview audio is still decoded and mixed by android, so it is not a bit-perfect guarantee",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the dsp tab reports the active output device, sample rate and whether a usb dac is connected",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the phone queue button opens the full queue tab instead of the cramped right sidebar",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Queue",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the dsp tab reports source codec and container, bitrate, output device, device sample rate and replaygain state",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "launch no longer flashes white and plays a short local sonar intro around the bat mark",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "sonarium jam accepts local dns names such as .lan and .local while still rejecting public domain host headers",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "play next now queues the track after the current item instead of starting it when the queue is empty",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Queue",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "physical keypad and hardware keyboard support: arrows move focus, enter activates, escape goes back and media keys control playback, thanks to @jecka22lr",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Mobile",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "native http now prefers X25519MLKEM768 post-quantum key exchange and falls back to the classic groups, matching the current Chromium webview",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      },
+      {
+        "label": "Networking",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "p2p sync and spotify account sync are removed, including their settings panels and the lan sync server",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      },
+      {
+        "label": "Cleanup",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "sponsorblock is replaced by a built-in adblocker that blocks known ad and tracker hosts plus AI chat widgets from Stevo's AI Blocklist in the http layer and stream proxy",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "stream verification and its third-party mapping service are removed",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the android self-updater and its apk installer bridge are removed so android builds update through the store",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      },
+      {
+        "label": "Android",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "sonarium jam is branded correctly, warns that it has no password and stays stopped until enabled",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      },
+      {
+        "label": "Mobile",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "mpd, the local http api and discord presence no longer start on android",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      },
+      {
+        "label": "Android",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the mobile sidebar no longer collapses the main view when it opens",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Mobile",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "plugin lists stay inside the settings panel and long names or descriptions wrap and scroll instead of growing the view",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the mobile player no longer re-renders the whole shell on every playback tick, and artwork color extraction only runs when the artwork theme is on",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Performance",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "top bar actions are bare icons instead of filled button backgrounds",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.5",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the seek slider now draws a visible track, played fill and thumb",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.5",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "queue action buttons share the same height and alignment",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.5",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the search view no longer repeats its heading and query subtitle above the results",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.5",
+        "color": "blue"
+      },
+      {
+        "label": "Search",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the theme toggle no longer stretches its hit area over the whole top bar",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.5",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "next and previous transport icons keep their bar visible instead of collapsing into play triangles",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.5",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "notification artwork is decoded with bounds and sample size so pressing play no longer crashes",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the local stream server sends files in bounded chunks with http range support so offline music no longer crashes",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Downloads",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "store-installed plugins activate immediately instead of waiting for the next app restart",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "hls streams start at full quality instead of the lowest rendition before ramping up",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the active lyric line and player tab strip stay legible under light themes",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Themes",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "decorative blur is removed everywhere, while wallpaper frost stays on desktop and is dropped on android for performance",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Performance",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "phones get 44px touch targets, buttons press in on touch, and settings navigation wraps instead of clipping",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Mobile",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the phone album view is rebuilt with full-width artwork, a roomy action row and a clean track list",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Mobile",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "lyrics get a segmented control and a new engine that tries nuclear plugins, lrclib, netease and kugou in order with cooldowns and race guards",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Lyrics",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the player adds 10 second skip back and forward buttons around the seek bar",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the offline downloads drawer is reworked with proper states, artwork and per-item actions, and downloads carry cover art",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Downloads",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "log messages use the full width of a phone screen instead of a narrow column",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "user-supplied plugin installs are refused on android so the plugin store is the only install path",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the notification icon is the sonarium mark and the last nuclear strings are gone from the widget and media notification",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Branding",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the equalizer gains a preamp, an output limiter and a clip light",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "the dead desktop self-updater is removed from the android build",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Build",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "advanced file import themes are removed, leaving basic and marketplace themes from sonarium-themes",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Themes",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-03",
+    "description": "android build warnings are cleaned up and fix-path-env is wired in",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.4",
+        "color": "blue"
+      },
+      {
+        "label": "Build",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "release apks are signed with a dedicated release keystore and ci verifies the signature with apksigner before uploading",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Build",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the android version code is now 1000003, above the 1000000 used by beta.1 and beta.2",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Build",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "release credentials come from environment variables, and builds without them stay unsigned",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Build",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "failed hls streams go through stream recovery, decode failures get one in-place attempt and remaining errors surface as playback errors",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "release builds allow cleartext http only for 127.0.0.1 and localhost so the local stream proxy can start",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the plugin marketplace fetches its registry from raw github so changes land within minutes instead of waiting out a cdn cache",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the unused access_wifi_state permission is removed from the manifest",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.3",
+        "color": "blue"
+      },
+      {
+        "label": "Android",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "desktop-only plugins are hidden on android now that the registry carries a platforms flag",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the marketplace points at the sonarium-plugins registry",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the theme registry points at sonariumapp/theme-registry",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Themes",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "android conventions pass, covering system theme mode, touch targets, back order and font scale clamping",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the artist bio header gets a retry button and its test is repointed at the sound store",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Artist",
+        "color": "yellow"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "sonarium labels are restored in the android manifest and strings after a rebase dropped them",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Branding",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "launcher icons are regenerated after a rebase dropped them",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Android",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "local stream url matching is exact instead of substring, closing the github codeql url sanitization alert",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "prettier import order is fixed in the playlists test",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.2",
+        "color": "blue"
+      },
+      {
+        "label": "Build",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "sonarium identity arrives with a new name, its own logo and the com.sonarium.app package",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Branding",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "playback moves to media3 exoplayer in a native media session service, with lock screen, notification, bluetooth and headphone controls, proper audio focus and background playback",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "documentation covers the wiki, the security model and the upstream sync policy",
+    "type": "docs",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Docs",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "a beta release channel is added on github releases",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Releases",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "sonarium jam gets rate limits and body size caps",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "downloads and file writes are scoped to app data only",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the csp is tightened and ws and remote frames are removed",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the search to album flow no longer dead ends, falling back to streaming search with retry buttons",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Search",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "queue errors show the real reason instead of a generic badge",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Queue",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "themes, plugins, jam, logs and store are fully sonarium-branded in all locales",
+    "type": "improvement",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Branding",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "local file playback, artwork and metadata extraction are fixed",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "stream recovery handles expired and 403 urls with retry and honest error states",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "mobile ui scaling, artist header layout and download retries are fixed",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Mobile",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the playback service is migrated to the media3 1.8 api",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the in-app apk installer is removed entirely",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Android",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "telemetry remnants, mpd and discord on android, and the onnx runtime are removed",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Android",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-02",
+    "description": "the fake bank modal, vinyl mode and desktop leftovers are removed from the bundle",
+    "type": "chore",
+    "tags": [
+      {
+        "label": "beta.1",
+        "color": "blue"
+      },
+      {
+        "label": "Cleanup",
+        "color": "orange"
+      }
+    ]
+  }
+]

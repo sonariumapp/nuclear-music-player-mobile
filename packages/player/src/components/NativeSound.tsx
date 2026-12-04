@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import type { SoundProps } from '@nuclearplayer/hifi';
 
 /**
- * Native Android audio output (Media3/ExoPlayer inside NuclearMediaService).
+ * Native Android audio output (Media3/ExoPlayer inside SonariumMediaService).
  *
  * Implements the same prop contract as hifi's <Sound> (HTML5 audio element),
  * but audio itself plays natively: background playback survives activity
@@ -12,7 +12,7 @@ import type { SoundProps } from '@nuclearplayer/hifi';
  */
 export const nativePlaybackAvailable = (): boolean =>
   typeof window !== 'undefined' &&
-  typeof window.NuclearAndroid?.playbackSetSource === 'function';
+  typeof window.SonariumAndroid?.playbackSetSource === 'function';
 
 export const NativeSound: React.FC<SoundProps> = ({
   src,
@@ -30,7 +30,7 @@ export const NativeSound: React.FC<SoundProps> = ({
 
   // Load the source whenever the URL or requested start position changes.
   useEffect(() => {
-    const android = window.NuclearAndroid;
+    const android = window.SonariumAndroid;
     if (!android?.playbackSetSource) {
       return;
     }
@@ -39,7 +39,7 @@ export const NativeSound: React.FC<SoundProps> = ({
 
   // Play / pause mirror.
   useEffect(() => {
-    const android = window.NuclearAndroid;
+    const android = window.SonariumAndroid;
     if (!android) {
       return;
     }
@@ -63,7 +63,7 @@ export const NativeSound: React.FC<SoundProps> = ({
     if (seek === undefined || seek < 0) {
       return;
     }
-    window.NuclearAndroid?.playbackSeek?.(seek * 1000);
+    window.SonariumAndroid?.playbackSeek?.(seek * 1000);
   }, [seekVersion, seek]);
 
   // Volume (0-100 in props, 0-1 for ExoPlayer).
@@ -71,7 +71,7 @@ export const NativeSound: React.FC<SoundProps> = ({
     if (volume === undefined) {
       return;
     }
-    window.NuclearAndroid?.playbackSetVolume?.(
+    window.SonariumAndroid?.playbackSetVolume?.(
       Math.max(0, Math.min(100, volume)) / 100,
     );
   }, [volume]);
@@ -111,7 +111,7 @@ export const NativeSound: React.FC<SoundProps> = ({
   useEffect(() => {
     return () => {
       try {
-        window.NuclearAndroid?.playbackStop?.();
+        window.SonariumAndroid?.playbackStop?.();
       } catch {
         // bridge may already be gone during reload
       }

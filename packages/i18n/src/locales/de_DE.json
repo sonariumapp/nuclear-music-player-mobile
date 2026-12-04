@@ -340,12 +340,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "Update verfügbar",
-    "clickToUpdate": "Zum Aktualisieren klicken",
-    "downloading": "Wird heruntergeladen... {{progress}}%",
-    "clickToRestart": "Zum Neustarten klicken"
-  },
   "flatpak": {
     "sandboxWarning": "Du verwendest Sonarium in einer Flatpak Sandbox. Einige Funktionen funktionieren möglicherweise nicht richtig. Wenn du Probleme hast, versuche stattdessen mit der .deb oder AppImage.",
     "dismiss": "Verstanden."
@@ -453,14 +447,6 @@
         "description": "Wie stark sich die Empfehlungen von deinem aktuellen Hörverhalten unterscheiden. Niedriger heißt näher dran.",
         "startLabel": "Weniger ausgefallen",
         "endLabel": "Ausgefallener"
-      },
-      "streamVerification": {
-        "title": "Stream-Verifizierung",
-        "description": "Sonarium spielt die Streams ab, die du verifiziert hast, und zeigt die Verifizierungsleiste an. Wenn diese Einstellung aus ist, ignoriert Sonarium alle Verifizierungen."
-      },
-      "streamVerificationService": {
-        "title": "Online-Verifizierung",
-        "description": "Sonarium sendet deine Verifizierungen an den Verifizierungsdienst und erhält die Streams, die andere Nutzer verifiziert haben. Diese Einstellung hat keine Wirkung, wenn die Stream-Verifizierung aus ist."
       }
     },
     "history": {
@@ -472,17 +458,6 @@
     },
     "layout": {
       "title": "Layout"
-    },
-    "updates": {
-      "title": "Aktualisierungen",
-      "checkForUpdates": {
-        "title": "Nach Updates suchen",
-        "description": "Beim Start automatisch nach neuen Versionen suchen"
-      },
-      "autoInstall": {
-        "title": "Updates automatisch installieren",
-        "description": "Updates automatisch herunterladen und installieren, falls verfügbar"
-      }
     },
     "integrations": {
       "title": "Integrationen",
@@ -535,19 +510,6 @@
     "candidates": {
       "empty": "Keine Stream-Kandidaten",
       "failed": "fehlgeschlagen"
-    },
-    "streamVerification": {
-      "unverified": "Nicht verifiziert",
-      "weaklyVerified": "Schwach verifiziert",
-      "verified": "Verifiziert",
-      "verifiedByUser": "Von dir verifiziert",
-      "verify": "Verifizieren",
-      "unverify": "Verifizierung aufheben",
-      "failed": "Stream konnte nicht verifiziert werden",
-      "notShared": "Der Stream wurde lokal verifiziert, aber Sonarium konnte den Verifizierungsdienst nicht erreichen.",
-      "help": "So funktioniert die Stream-Verifizierung",
-      "explanation": "Sonarium spielt manchmal die falsche Version eines Titels ab. Um das zu beheben, klicke mit der rechten Maustaste auf den Eintrag in der Warteschlange, wähle den richtigen Stream aus und klicke dann auf Verifizieren. Sonarium speichert deine Verifizierung auf deinem Computer und spielt für diesen Titel immer diesen Stream ab.\n\nWenn die Online-Verifizierung aktiviert ist, teilt Sonarium deine Verifizierung außerdem mit anderen Nutzern, damit diese den Stream zuerst bekommen. Für jeden Titel, den du nicht verifiziert hast, fragt Sonarium den Verifizierungsdienst nach dem Stream mit den meisten Stimmen. Dabei werden Künstler, Titel und eine zufällige ID übermittelt.",
-      "learnMore": "Mehr erfahren"
     }
   },
   "track": {

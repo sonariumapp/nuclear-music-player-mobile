@@ -55,7 +55,6 @@ import {
 } from '../../../services/personalizedFeed';
 import { playbackManager } from '../../../services/playback';
 import { commands } from '../../../services/tauri/bindings';
-import { useWrappedStatsStore } from '../../../services/wrappedStats';
 import { useFavoritesStore } from '../../../stores/favoritesStore';
 import { usePlaylistStore } from '../../../stores/playlistStore';
 import { useQueueStore } from '../../../stores/queue/queueStore';
@@ -237,7 +236,6 @@ function ShelfSection<T>({
 
 export const PersonalizedDashboard: FC = () => {
   const navigate = useNavigate();
-  const { totalPlays, artistStats, trackStats } = useWrappedStatsStore();
   const {
     index: playlistIndex,
     loaded: playlistsLoaded,
@@ -258,6 +256,9 @@ export const PersonalizedDashboard: FC = () => {
   const feedLoading = usePersonalizedFeedStore((s) => s.loading);
   const refreshFeed = usePersonalizedFeedStore((s) => s.refreshFeed);
   const [historyTopTracks, setHistoryTopTracks] = useState<JumpBackItem[]>([]);
+  const [historyTopArtists, setHistoryTopArtists] = useState<
+    { name: string; plays: number }[]
+  >([]);
   const [playingArtistId, setPlayingArtistId] = useState<string | null>(null);
   const [expandedShelves, setExpandedShelves] = useState<
     Record<string, boolean>
@@ -315,7 +316,6 @@ export const PersonalizedDashboard: FC = () => {
     void refreshFeed(false);
   }, [
     refreshFeed,
-    totalPlays,
     playlistsLoaded,
     favsLoaded,
     favoriteTracks.length,
@@ -324,16 +324,16 @@ export const PersonalizedDashboard: FC = () => {
   ]);
 
   useEffect(() => {
-    if (import.meta.env.MODE === 'test' || Object.keys(trackStats).length > 0) {
-      return;
-    }
     let cancelled = false;
-    void commands
-      .historyTopTracks({ from: 0, to: Date.now() + 86_400_000 }, 8)
-      .then((tracks) => {
-        if (cancelled || !Array.isArray(tracks)) {
-          return;
-        }
+    const range = { from: 0, to: Date.now() + 86_400_000 };
+    void Promise.all([
+      commands.historyTopTracks(range, 8).catch(() => []),
+      commands.historyTopArtists(range, 6).catch(() => []),
+    ]).then(([tracks, artists]) => {
+      if (cancelled) {
+        return;
+      }
+      if (Array.isArray(tracks)) {
         setHistoryTopTracks(
           tracks.map((t, idx) => ({
             key: `hist-${idx}-${t.title}`,
@@ -342,27 +342,17 @@ export const PersonalizedDashboard: FC = () => {
             coverUrl: t.artworkUrl ?? undefined,
           })),
         );
-      })
-      .catch(() => {});
+      }
+      if (Array.isArray(artists)) {
+        setHistoryTopArtists(
+          artists.map((a) => ({ name: a.name, plays: a.plays })),
+        );
+      }
+    });
     return () => {
       cancelled = true;
     };
-  }, [trackStats, totalPlays]);
-
-  const topTracks = useMemo<JumpBackItem[]>(() => {
-    const fromWrapped = Object.values(trackStats)
-      .sort((a, b) => b.plays - a.plays || b.seconds - a.seconds)
-      .slice(0, 8);
-    return fromWrapped.length > 0 ? fromWrapped : historyTopTracks;
-  }, [trackStats, historyTopTracks]);
-
-  const topArtists = useMemo(
-    () =>
-      Object.values(artistStats)
-        .sort((a, b) => b.seconds - a.seconds || b.plays - a.plays)
-        .slice(0, 6),
-    [artistStats],
-  );
+  }, []);
 
   const playlists = useMemo(
     () => flattenPlaylists(playlistIndex).slice(0, 8),
@@ -370,11 +360,11 @@ export const PersonalizedDashboard: FC = () => {
   );
 
   const hasSeeds =
-    topArtists.length > 0 ||
     favoriteTracks.length > 0 ||
     favoriteArtists.length > 0 ||
     playlists.length > 0 ||
     historyTopTracks.length > 0 ||
+    historyTopArtists.length > 0 ||
     Boolean(feed && feed.seedArtists.length > 0);
 
   const playTrackNow = (track: Track) => {
@@ -834,11 +824,11 @@ export const PersonalizedDashboard: FC = () => {
       )}
 
       {/* Jump Back In */}
-      {topTracks.length > 0 && (
+      {historyTopTracks.length > 0 && (
         <ShelfSection
           shelfKey="jump-back-in"
           titleText="Jump Back In"
-          items={topTracks}
+          items={historyTopTracks}
           layoutMode={shelfLayout}
           containerWidth={containerWidth}
           expanded={Boolean(expandedShelves['jump-back-in'])}
@@ -919,11 +909,11 @@ export const PersonalizedDashboard: FC = () => {
       )}
 
       {/* Your Top Artists */}
-      {topArtists.length > 0 && (
+      {historyTopArtists.length > 0 && (
         <section className="flex w-full flex-col gap-3">
           <h2 className="text-xl font-bold">Your Top Artists</h2>
           <div className="flex flex-wrap gap-2">
-            {topArtists.map((a) => (
+            {historyTopArtists.map((a) => (
               <Button
                 key={a.name}
                 variant="secondary"

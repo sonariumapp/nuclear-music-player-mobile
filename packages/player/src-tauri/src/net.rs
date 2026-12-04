@@ -25,7 +25,17 @@ pub fn local_lan_ip() -> Option<std::net::IpAddr> {
     socket.local_addr().ok().map(|addr| addr.ip())
 }
 
+/// Cleartext HTTP is only allowed for the local stream proxy and loopback
+/// development. Android's network-security-config covers the WebView/Java
+/// stack, not raw reqwest sockets, so the Rust layer enforces it too.
+pub fn is_allowed_cleartext_host(host: Option<&str>) -> bool {
+    matches!(host, Some("127.0.0.1") | Some("localhost") | Some("::1"))
+}
+
 pub fn http_client_builder() -> reqwest::ClientBuilder {
+    // The rustls aws-lc-rs provider with prefer-post-quantum offers
+    // X25519MLKEM768 first, then classic X25519/P-256/P-384. Android's
+    // WebView negotiates the same hybrid group on current Chromium.
     static TLS_CONFIG: std::sync::OnceLock<rustls::ClientConfig> = std::sync::OnceLock::new();
     let tls = TLS_CONFIG
         .get_or_init(|| {

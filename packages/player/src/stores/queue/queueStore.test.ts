@@ -1,6 +1,7 @@
 import { LazyStore } from '@tauri-apps/plugin-store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { playbackManager } from '../../services/playback';
 import { createMockCandidate } from '../../test/builders/StreamingProviderBuilder';
 import { createQueueItem } from '../../test/fixtures/queue';
 import { resetInMemoryTauriStore } from '../../test/utils/inMemoryTauriStore';
@@ -437,6 +438,51 @@ describe('useQueueStore', () => {
       expect(state.isReady).toBe(true);
     });
 
+    it('restores items, currentIndex, and shuffle playOrder after a simulated process restart', async () => {
+      useQueueStore
+        .getState()
+        .addToQueue([
+          createMockTrack('A'),
+          createMockTrack('B'),
+          createMockTrack('C'),
+        ]);
+      useSettingsStore.setState({
+        values: { 'core.playback.shuffle': true },
+      });
+      await vi.waitFor(() =>
+        expect(useQueueStore.getState().playOrder).toHaveLength(3),
+      );
+      useQueueStore.getState().goToNext();
+
+      const saved = useQueueStore.getState();
+      const savedIds = saved.items.map((item) => item.id);
+      expect(saved.currentIndex).toBeGreaterThan(0);
+      expect(saved.playOrder).toHaveLength(savedIds.length);
+      expect(new Set(saved.playOrder)).toEqual(new Set(savedIds));
+      await queueSaved();
+
+      useQueueStore.setState(useQueueStore.getInitialState());
+      useSoundStore.setState({ src: null, status: 'stopped' });
+      const startTrackSpy = vi.spyOn(playbackManager, 'startTrack');
+
+      try {
+        await useQueueStore.getState().loadFromDisk();
+
+        const restored = useQueueStore.getState();
+        expect(restored.items.map((item) => item.id)).toEqual(savedIds);
+        expect(restored.currentIndex).toBe(saved.currentIndex);
+        expect(restored.playOrder).toEqual(saved.playOrder);
+        expect(restored.playCursor).toBe(saved.playCursor);
+        expect(restored.isReady).toBe(true);
+
+        expect(startTrackSpy).not.toHaveBeenCalled();
+        expect(useSoundStore.getState().status).toBe('stopped');
+        expect(useSoundStore.getState().src).toBeNull();
+      } finally {
+        startTrackSpy.mockRestore();
+      }
+    });
+
     it('sanitizes out-of-bounds currentIndex on load', async () => {
       const queueFile = new LazyStore('queue.json');
       await queueFile.set('queue.items', [createQueueItem('A')]);
@@ -445,6 +491,71 @@ describe('useQueueStore', () => {
       await initializeQueueStore();
 
       expect(useQueueStore.getState().currentIndex).toBe(0);
+    });
+  });
+
+  describe('long-running state integrity', () => {
+    it('keeps currentIndex and playOrder consistent across 1000 operations', async () => {
+      vi.spyOn(Math, 'random').mockReturnValue(0.42);
+      useSettingsStore.setState({
+        values: { 'core.playback.shuffle': true },
+      });
+      useQueueStore
+        .getState()
+        .addToQueue(
+          Array.from({ length: 20 }, (_, index) =>
+            createMockTrack(`Seed ${index}`),
+          ),
+        );
+      await vi.waitFor(() =>
+        expect(useQueueStore.getState().playOrder).toHaveLength(20),
+      );
+
+      const assertConsistent = () => {
+        const state = useQueueStore.getState();
+        const itemIds = new Set(state.items.map((item) => item.id));
+
+        expect(state.currentIndex).toBeGreaterThanOrEqual(0);
+        expect(state.currentIndex).toBeLessThan(
+          Math.max(1, state.items.length),
+        );
+        expect(state.playOrder).toHaveLength(state.items.length);
+        expect(new Set(state.playOrder).size).toBe(state.playOrder.length);
+        expect(state.playOrder.every((id) => itemIds.has(id))).toBe(true);
+        expect(state.playCursor).toBeGreaterThanOrEqual(0);
+        expect(state.playCursor).toBeLessThan(state.playOrder.length);
+        expect(state.playOrder[state.playCursor]).toBe(
+          state.items[state.currentIndex]?.id,
+        );
+      };
+
+      for (let operation = 0; operation < 1000; operation++) {
+        const state = useQueueStore.getState();
+        switch (operation % 5) {
+          case 0:
+            state.addToQueue([createMockTrack(`Added ${operation}`)]);
+            break;
+          case 1:
+            if (state.items.length > 5) {
+              state.removeByIds([
+                state.items[(operation * 7) % state.items.length].id,
+              ]);
+            }
+            break;
+          case 2:
+            state.goToNext();
+            break;
+          case 3:
+            state.goToPrevious();
+            break;
+          default:
+            state.goToIndex((operation * 13) % state.items.length);
+        }
+        assertConsistent();
+      }
+
+      await queueSaved();
+      vi.restoreAllMocks();
     });
   });
 });

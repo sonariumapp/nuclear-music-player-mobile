@@ -4,14 +4,14 @@ import { useTranslation } from '@nuclearplayer/i18n';
 import { ViewShell } from '@nuclearplayer/ui';
 
 import changelog from '../../../changelog.json';
-import forkChangelog from '../../../fork-changelog.json';
+import sonariumChangelog from '../../../sonarium-changelog.json';
 import type { ChangelogAuthor, ChangelogEntry } from '../../types/changelog';
 import { resolveChangelogAuthor, TimelineEntry } from './TimelineEntry';
 
 const mergedEntries: ChangelogEntry[] = [
-  ...(forkChangelog as ChangelogEntry[]).map((entry) => ({
+  ...(sonariumChangelog as ChangelogEntry[]).map((entry) => ({
     ...entry,
-    author: entry.author ?? ('ivan' as const),
+    author: entry.author ?? ('sonarium' as const),
   })),
   ...(changelog as ChangelogEntry[]).map((entry) => ({
     ...entry,
@@ -48,8 +48,8 @@ export const WhatsNew = () => {
         {(
           [
             ['all', 'All'],
-            ['ivan', 'by ivan'],
-            ['nukeop', 'by nukeop'],
+            ['sonarium', 'by sonarium'],
+            ['nukeop', 'by nuclear'],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -62,10 +62,10 @@ export const WhatsNew = () => {
             }}
             className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
               authorFilter === key
-                ? key === 'ivan'
-                  ? 'bg-purple-500/25 text-purple-300 ring-1 ring-purple-400/50'
+                ? key === 'sonarium'
+                  ? 'bg-accent-green/25 text-accent-green ring-accent-green/50 ring-1'
                   : key === 'nukeop'
-                    ? 'bg-blue-500/25 text-blue-300 ring-1 ring-blue-400/50'
+                    ? 'bg-accent-blue/25 text-accent-blue ring-accent-blue/50 ring-1'
                     : 'bg-primary text-primary-foreground'
                 : 'bg-muted/70 hover:bg-muted opacity-75 hover:opacity-100'
             }`}

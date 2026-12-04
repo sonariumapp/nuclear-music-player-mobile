@@ -1,0 +1,294 @@
+package com.sonarium.app
+
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.PowerManager
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import android.provider.MediaStore
+import android.provider.Settings
+import android.util.Log
+import android.webkit.JavascriptInterface
+import java.io.File
+import org.json.JSONObject
+
+/** Android bridge shared by the foss and github flavors. */
+class SonariumAndroidBridge(
+  private val context: Context,
+  private val onShakeConfig: (Boolean, String) -> Unit,
+) {
+  @JavascriptInterface
+  fun isPowerSaveMode(): Boolean {
+    return try {
+      val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      pm?.isPowerSaveMode ?: false
+    } catch (_: Throwable) {
+      false
+    }
+  }
+
+  @JavascriptInterface
+  fun getAudioOutputInfo(): String {
+    return try {
+      val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+      val devices = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+      val usb = devices.firstOrNull {
+        it.type == AudioDeviceInfo.TYPE_USB_DEVICE || it.type == AudioDeviceInfo.TYPE_USB_HEADSET
+      }
+      val active = usb ?: devices.firstOrNull()
+      val type = when (active?.type) {
+        AudioDeviceInfo.TYPE_USB_DEVICE, AudioDeviceInfo.TYPE_USB_HEADSET -> "usb"
+        AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, AudioDeviceInfo.TYPE_BLUETOOTH_SCO -> "bluetooth"
+        AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_WIRED_HEADSET -> "wired"
+        AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
+        else -> "system"
+      }
+      JSONObject()
+        .put("deviceName", active?.productName?.toString() ?: "System output")
+        .put("deviceType", type)
+        .put("isUsbDac", usb != null)
+        .put("sampleRate", am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 0)
+        .put("framesPerBuffer", am.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull() ?: 0)
+        .put("supportedSampleRates", active?.sampleRates?.joinToString(",") ?: "")
+        .toString()
+    } catch (e: Exception) {
+      JSONObject().put("error", e.message ?: "unavailable").toString()
+    }
+  }
+
+  @JavascriptInterface
+  fun isIgnoringBatteryOptimizations(): Boolean {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      val pm = context.getSystemService(Context.POWER_SERVICE) as? PowerManager
+      pm?.isIgnoringBatteryOptimizations(context.packageName) ?: true
+    } else {
+      true
+    }
+  }
+
+  @JavascriptInterface
+  fun requestIgnoreBatteryOptimizations() {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+      try {
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+          data = Uri.parse("package:${context.packageName}")
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+      } catch (_: Exception) {
+        try {
+          val fallback = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+          }
+          context.startActivity(fallback)
+        } catch (_: Exception) {}
+      }
+    }
+  }
+
+  @JavascriptInterface
+  fun setShakeToSkip(enabled: Boolean, sensitivity: String) {
+    onShakeConfig(enabled, sensitivity)
+  }
+
+  /** Opens the native Android Share Sheet for sharing a song or playlist link/text. */
+  @JavascriptInterface
+  fun shareText(title: String, text: String): String {
+    return try {
+      val shareIntent = Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        if (title.isNotBlank()) {
+          putExtra(Intent.EXTRA_SUBJECT, title)
+          putExtra(Intent.EXTRA_TITLE, title)
+        }
+        putExtra(Intent.EXTRA_TEXT, text)
+      }
+      val chooser = Intent.createChooser(
+        shareIntent,
+        title.ifBlank { "Share from Sonarium" },
+      ).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(chooser)
+      "OK"
+    } catch (e: Exception) {
+      "ERROR:${e.message ?: e.toString()}"
+    }
+  }
+
+  @JavascriptInterface
+  fun updateMediaSession(
+    title: String,
+    artist: String,
+    album: String,
+    artworkUrl: String,
+    isPlaying: Boolean,
+    positionMs: Double,
+    durationMs: Double,
+    hasPrevious: Boolean,
+    hasNext: Boolean,
+  ) {
+    SonariumMediaService.update(
+      context,
+      SonariumMediaService.NowPlaying(
+        title = title.ifBlank { "Unknown track" },
+        artist = artist,
+        album = album,
+        artworkUrl = artworkUrl,
+        isPlaying = isPlaying,
+        positionMs = positionMs.toLong().coerceAtLeast(0),
+        durationMs = durationMs.toLong().coerceAtLeast(0),
+        hasPrevious = hasPrevious,
+        hasNext = hasNext,
+      ),
+    )
+  }
+
+  @JavascriptInterface
+  fun openExternalUrl(url: String) {
+    // Only allow web links out of the bridge; never intent schemes.
+    val uri = Uri.parse(url)
+    if (uri.scheme?.lowercase() !in setOf("http", "https")) return
+    try {
+      val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(intent)
+    } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun clearMediaSession() {
+    SonariumMediaService.stop(context)
+  }
+
+  // Native playback (Media3/ExoPlayer). The WebView stays the UI + queue owner;
+  // audio itself is played by SonariumMediaService.
+  @JavascriptInterface
+  fun playbackSetSource(url: String, startPositionMs: Double) {
+    try {
+      SonariumMediaService.setSource(context, url, startPositionMs.toLong())
+    } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackPlay() {
+    try { SonariumMediaService.play(context) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackPause() {
+    try { SonariumMediaService.pause(context) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackSeek(positionMs: Double) {
+    try { SonariumMediaService.seekTo(context, positionMs.toLong()) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackStop() {
+    try { SonariumMediaService.stopPlayback(context) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackSetVolume(volume: Double) {
+    try { SonariumMediaService.setVolume(context, volume.toFloat()) } catch (_: Throwable) {}
+  }
+
+  @JavascriptInterface
+  fun playbackPosition(): Double = try {
+    SonariumMediaService.positionMs().toDouble()
+  } catch (_: Throwable) {
+    0.0
+  }
+
+  @JavascriptInterface
+  fun playbackDuration(): Double = try {
+    SonariumMediaService.durationMs().toDouble()
+  } catch (_: Throwable) {
+    0.0
+  }
+
+  /** Short haptic tick. kind: "light" | "medium" | "heavy" */
+  @JavascriptInterface
+  fun haptic(kind: String) {
+    try {
+      val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        (context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as VibratorManager).defaultVibrator
+      } else {
+        @Suppress("DEPRECATION") context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+      }
+      if (!vibrator.hasVibrator()) return
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val effect = when (kind) {
+          "heavy" -> VibrationEffect.EFFECT_HEAVY_CLICK
+          "medium" -> VibrationEffect.EFFECT_CLICK
+          else -> VibrationEffect.EFFECT_TICK
+        }
+        vibrator.vibrate(VibrationEffect.createPredefined(effect))
+      } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val ms = when (kind) { "heavy" -> 30L; "medium" -> 18L; else -> 8L }
+        vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+      } else {
+        @Suppress("DEPRECATION") vibrator.vibrate(10L)
+      }
+    } catch (_: Exception) {
+    }
+  }
+
+  @JavascriptInterface
+  fun exportToPublicDownloads(sourcePath: String, displayName: String, mimeType: String): String {
+    return try {
+      val srcFile = File(sourcePath)
+      if (!srcFile.exists() || !srcFile.isFile) {
+        return "ERROR: source file not found"
+      }
+      val safeName = displayName
+        .replace(Regex("[/\\\\:*?\"<>|]"), "_")
+        .trim()
+        .ifEmpty { srcFile.name }
+
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+          put(MediaStore.Downloads.DISPLAY_NAME, safeName)
+          put(MediaStore.Downloads.MIME_TYPE, mimeType)
+          put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/Sonarium")
+          put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+          ?: return "ERROR: MediaStore insert returned null"
+        resolver.openOutputStream(uri)?.use { out ->
+          srcFile.inputStream().use { input ->
+            input.copyTo(out)
+          }
+        } ?: return "ERROR: failed to open MediaStore output stream"
+        val doneValues = ContentValues().apply {
+          put(MediaStore.Downloads.IS_PENDING, 0)
+        }
+        resolver.update(uri, doneValues, null, null)
+        "OK:$uri"
+      } else {
+        @Suppress("DEPRECATION")
+        val pubDir = File(
+          Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+          "Sonarium",
+        )
+        pubDir.mkdirs()
+        val destFile = File(pubDir, safeName)
+        srcFile.copyTo(destFile, overwrite = true)
+        "OK:${destFile.absolutePath}"
+      }
+    } catch (e: Exception) {
+      "ERROR:${e.message ?: e.toString()}"
+    }
+  }
+}

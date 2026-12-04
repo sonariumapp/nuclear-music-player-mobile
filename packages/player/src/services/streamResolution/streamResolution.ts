@@ -59,6 +59,9 @@ export class StreamResolution {
               },
             };
           }
+          if (!nextTrack.replayGain && downloaded.replayGain) {
+            nextTrack = { ...nextTrack, replayGain: downloaded.replayGain };
+          }
           if (
             item.track.streamCandidates &&
             item.track.streamCandidates.length > 0

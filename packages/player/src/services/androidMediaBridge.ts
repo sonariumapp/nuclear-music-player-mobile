@@ -24,14 +24,14 @@ type Snapshot = {
 
 const bridge = () =>
   typeof window !== 'undefined' &&
-  typeof window.NuclearAndroid?.updateMediaSession === 'function'
-    ? window.NuclearAndroid
+  typeof window.SonariumAndroid?.updateMediaSession === 'function'
+    ? window.SonariumAndroid
     : undefined;
 
 export const haptic = (kind: 'light' | 'medium' | 'heavy' = 'light') => {
   try {
-    if (window.NuclearAndroid?.haptic) {
-      window.NuclearAndroid.haptic(kind);
+    if (window.SonariumAndroid?.haptic) {
+      window.SonariumAndroid.haptic(kind);
       return;
     }
     navigator.vibrate?.(kind === 'heavy' ? 25 : kind === 'medium' ? 15 : 8);
@@ -64,6 +64,9 @@ export const initAndroidMediaBridge = () => {
         break;
       case 'pause':
         playbackManager.pause();
+        break;
+      case 'toggle':
+        playbackManager.toggle();
         break;
       case 'next':
         queue.goToNext();

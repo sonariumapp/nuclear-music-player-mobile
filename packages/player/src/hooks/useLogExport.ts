@@ -49,7 +49,7 @@ export const useLogExport = (logs: LogEntryData[]) => {
 
   const exportLogs = useCallback(async () => {
     const filePath = await save({
-      defaultPath: `nuclear-logs-${new Date().toISOString().slice(0, 10)}.txt`,
+      defaultPath: `sonarium-logs-${new Date().toISOString().slice(0, 10)}.txt`,
       filters: [{ name: 'Text Files', extensions: ['txt'] }],
     });
 

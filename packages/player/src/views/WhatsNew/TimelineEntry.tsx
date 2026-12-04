@@ -22,20 +22,7 @@ const TYPE_COLORS: Record<ChangelogEntryType, string> = {
 
 export const resolveChangelogAuthor = (
   entry: ChangelogEntry,
-): ChangelogAuthor => {
-  if (entry.author === 'ivan' || entry.author === 'nukeop') {
-    return entry.author;
-  }
-  if (
-    entry.contributors?.some(
-      (c) =>
-        c.toLowerCase() === 'ivan' || c.toLowerCase() === 'ivan-petrovich1',
-    )
-  ) {
-    return 'ivan';
-  }
-  return 'nukeop';
-};
+): ChangelogAuthor => (entry.author === 'sonarium' ? 'sonarium' : 'nukeop');
 
 type TimelineEntryProps = {
   entry: ChangelogEntry;
@@ -81,9 +68,9 @@ export const TimelineEntry: FC<TimelineEntryProps> = ({
             <Badge
               data-testid="changelog-author-badge"
               variant="pill"
-              color={(author === 'ivan' ? 'purple' : 'blue') as never}
+              color={(author === 'sonarium' ? 'green' : 'blue') as never}
             >
-              {author === 'ivan' ? 'by ivan' : 'by nukeop'}
+              {author === 'sonarium' ? 'by sonarium' : 'by nuclear'}
             </Badge>
           </div>
           {entry.tags && entry.tags.length > 0 && (

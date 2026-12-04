@@ -1,1 +1,1 @@
-a mobile-first nuclear music player for android: streams, local files, lyrics
+a mobile-first sonarium music player for android: streams, local files, lyrics

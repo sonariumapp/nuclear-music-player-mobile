@@ -16,7 +16,6 @@ import { routeTree } from '../routeTree.gen';
 import { usePlaylistStore } from '../stores/playlistStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { PlaylistBuilder } from '../test/builders/PlaylistBuilder';
-import { createStreamVerificationWrapper } from './StreamVerification.test-wrapper';
 
 const user = userEvent.setup();
 
@@ -53,10 +52,6 @@ export const QueueWrapper = {
 
   get emptyState() {
     return screen.queryByTestId('queue-empty-state');
-  },
-
-  get streamVerification() {
-    return createStreamVerificationWrapper(screen.getByTestId('sidebar-right'));
   },
 
   toast: {

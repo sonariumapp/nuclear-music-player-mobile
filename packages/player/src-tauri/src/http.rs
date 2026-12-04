@@ -133,6 +133,19 @@ pub async fn http_fetch(request: HttpRequest) -> Result<HttpResponse, String> {
         "http" | "https" => {}
         scheme => return Err(format!("Blocked URL scheme: {}", scheme)),
     }
+    if parsed_url.scheme() == "http"
+        && !crate::net::is_allowed_cleartext_host(parsed_url.host_str())
+    {
+        return Err(format!(
+            "Blocked cleartext HTTP outside loopback: {}",
+            parsed_url.host_str().unwrap_or("<unknown>")
+        ));
+    }
+
+    if crate::adblock::is_blocked_host(&parsed_url) {
+        let host = parsed_url.host_str().unwrap_or_default();
+        return Err(format!("Blocked by built-in adblocker: {host}"));
+    }
 
     let client = shared_http_client()?;
 
@@ -273,13 +286,13 @@ mod tests {
         fn preserves_safe_headers() {
             let mut headers = HashMap::new();
             headers.insert("content-type".to_string(), "application/json".to_string());
-            headers.insert("user-agent".to_string(), "Nuclear/1.0".to_string());
+            headers.insert("user-agent".to_string(), "Sonarium/1.0".to_string());
             headers.insert("accept".to_string(), "*/*".to_string());
 
             let redacted = redact_headers(&headers);
 
             assert_eq!(redacted.get("content-type").unwrap(), "application/json");
-            assert_eq!(redacted.get("user-agent").unwrap(), "Nuclear/1.0");
+            assert_eq!(redacted.get("user-agent").unwrap(), "Sonarium/1.0");
             assert_eq!(redacted.get("accept").unwrap(), "*/*");
         }
     }

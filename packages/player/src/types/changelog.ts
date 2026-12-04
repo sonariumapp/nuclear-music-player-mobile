@@ -6,7 +6,7 @@ export type ChangelogTag = {
 export type ChangelogEntryType =
   'feature' | 'fix' | 'improvement' | 'chore' | 'plugin' | 'docs';
 
-export type ChangelogAuthor = 'ivan' | 'nukeop';
+export type ChangelogAuthor = 'sonarium' | 'nukeop';
 
 export type ChangelogEntry = {
   date: string;

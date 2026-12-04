@@ -16,15 +16,11 @@ stays relevant. we take playback, resolver, plugin and security fixes
 from nuclear and skip desktop only stuff. see
 [docs/upstream-sync-policy.md](https://github.com/sonariumapp/sonarium/blob/main/docs/upstream-sync-policy.md).
 
-## two distributions
+## one distribution
 
-the split exists today in the build flavors:
-
-- foss build. no self-update flow at all. updates happen through your
-  app source, f-droid ideally, or manual apk installs
-- github build. the release apk. same app plus the hardened
-  self-updater described in [[security-model]]. no silent installs,
-  android shows you the dialog
+there is no in-app updater. updates happen through your app source,
+f-droid ideally, or a manual apk install. the app never downloads and
+installs an apk by itself.
 
 ## beta releases
 
@@ -33,10 +29,24 @@ signed with the same release key as the future stable releases, so an
 installed beta upgrades in place to stable. beta.1 was the exception:
 it was signed with a debug key, so it has to be uninstalled once.
 
+## hifi audio
+
+the current webview path is honest about its limits: replaygain comes
+from local tags, bit-perfect / external eq mode bypasses sonarium dsp,
+and the dsp tab shows the active output device and sample rate.
+
+native usb dac output is the next step. it needs the native rust audio
+engine, not the webview: direct `AudioTrack` output, Android 14
+`BIT_PERFECT` mixer attributes, sample-rate matching and DSD over PCM
+or native DSD for `.dsf` / `.dff` files. DSD is not claimable until
+that path exists, so the app does not pretend to decode it today.
+
 ## jam hardening
 
-[[sonarium-jam]] works but has no auth. adding a pairing token like
-peer sync has is on the list.
+[[sonarium-jam]] works but has no auth. adding a pairing token is on
+the list. it is opt-in, never starts while disabled, and the ui now
+states that anyone who can reach the device can control playback while
+it is on.
 
 ## not planned
 

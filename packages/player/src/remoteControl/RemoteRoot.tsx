@@ -2,7 +2,7 @@ import { Outlet } from '@tanstack/react-router';
 import { FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
-import { NuclearJam } from '@nuclearplayer/ui';
+import { SonariumJam } from '@nuclearplayer/ui';
 
 import { useRemoteStore } from './remoteStore';
 import { useRemoteConnection } from './useRemoteConnection';
@@ -16,7 +16,7 @@ const RemoteRootContent: FC = () => {
 
   if (connectionStatus === 'failed') {
     return (
-      <NuclearJam.Error
+      <SonariumJam.Error
         labels={{
           title: t('error.title'),
           subtitle: t('error.subtitle'),
@@ -27,7 +27,7 @@ const RemoteRootContent: FC = () => {
 
   if (!synced || connectionStatus === 'connecting') {
     return (
-      <NuclearJam.Connecting
+      <SonariumJam.Connecting
         labels={{
           title: t('connecting.title'),
           subtitle: t('connecting.subtitle'),
@@ -45,8 +45,8 @@ export const RemoteRoot: FC = () => {
   useRemoteLanguage();
 
   return (
-    <NuclearJam>
+    <SonariumJam>
       <RemoteRootContent />
-    </NuclearJam>
+    </SonariumJam>
   );
 };

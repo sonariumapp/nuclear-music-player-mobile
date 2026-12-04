@@ -343,12 +343,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "Atualização disponível",
-    "clickToUpdate": "Clique para atualizar",
-    "downloading": "Baixando... {{progress}}%",
-    "clickToRestart": "Clique para reiniciar"
-  },
   "flatpak": {
     "sandboxWarning": "Você está executando o Sonarium em um sandbox do Flatpak. Alguns recursos podem não funcionar corretamente. Se tiver problemas, tente o pacote .deb ou o AppImage.",
     "dismiss": "Entendi"
@@ -456,14 +450,6 @@
         "description": "O quanto as recomendações se afastam do que você ouve agora. Quanto menor, mais próximo.",
         "startLabel": "Menos ousadas",
         "endLabel": "Mais ousadas"
-      },
-      "streamVerification": {
-        "title": "Verificação de transmissões",
-        "description": "O Sonarium reproduz as transmissões que você verificou e mostra a barra de verificação. Quando esta opção está desativada, o Sonarium ignora todas as verificações."
-      },
-      "streamVerificationService": {
-        "title": "Verificação online",
-        "description": "O Sonarium envia suas verificações ao serviço de verificação e recebe as transmissões que outros usuários verificaram. Esta opção não tem efeito quando a verificação de transmissões está desativada."
       }
     },
     "history": {
@@ -475,17 +461,6 @@
     },
     "layout": {
       "title": "Layout"
-    },
-    "updates": {
-      "title": "Atualizações",
-      "checkForUpdates": {
-        "title": "Verificar atualizações",
-        "description": "Verificar automaticamente se há novas versões ao iniciar"
-      },
-      "autoInstall": {
-        "title": "Instalar atualizações automaticamente",
-        "description": "Baixar e instalar atualizações automaticamente quando estiverem disponíveis"
-      }
     },
     "integrations": {
       "title": "Integrações",
@@ -538,19 +513,6 @@
     "candidates": {
       "empty": "Nenhuma transmissão candidata",
       "failed": "falhou"
-    },
-    "streamVerification": {
-      "unverified": "Não verificada",
-      "weaklyVerified": "Pouco verificada",
-      "verified": "Verificada",
-      "verifiedByUser": "Verificada por você",
-      "verify": "Verificar",
-      "unverify": "Remover verificação",
-      "failed": "Falha ao verificar a transmissão",
-      "notShared": "A transmissão foi verificada localmente, mas o Sonarium não conseguiu acessar o serviço de verificação.",
-      "help": "Como funciona a verificação de transmissões",
-      "explanation": "O Sonarium às vezes pode tocar a versão errada de uma música. Para corrigir, clique com o botão direito no item da fila, escolha a transmissão certa e clique em Verificar. O Sonarium salva sua verificação no seu computador e sempre reproduz essa transmissão para a faixa.\n\nSe a Verificação online estiver ativada, o Sonarium também compartilha sua verificação com outros usuários, para que eles recebam essa transmissão primeiro. Para cada faixa que você não verificou, o Sonarium pede ao serviço de verificação a transmissão com mais votos. Ele envia o artista, o título e um ID aleatório.",
-      "learnMore": "Saiba mais"
     }
   },
   "track": {

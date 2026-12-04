@@ -6,7 +6,7 @@ import { FC, useState } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import type { AttributedLyrics } from '@nuclearplayer/plugin-sdk';
-import { NuclearJam, NuclearJamLyricsState } from '@nuclearplayer/ui';
+import { SonariumJam, SonariumJamLyricsState } from '@nuclearplayer/ui';
 
 import { useLyricsOffset } from '../hooks/useLyricsOffset';
 import { formatLyricsOffset, toLyricsSources } from '../utils/lyrics';
@@ -21,7 +21,7 @@ type RemoteLyricsForTrackProps = {
 const toLyricsState = (
   lyrics: RemoteLyricsResults,
   selectedResult: AttributedLyrics | undefined,
-): NuclearJamLyricsState => {
+): SonariumJamLyricsState => {
   if (lyrics.status === 'nothingPlaying') {
     return { status: 'nothingPlaying' };
   }
@@ -52,7 +52,7 @@ export const RemoteLyricsForTrack: FC<RemoteLyricsForTrackProps> = ({
   return (
     <>
       {!isNil(selectedResult) && !isEmpty(sources) && (
-        <NuclearJam.LyricsToolbar
+        <SonariumJam.LyricsToolbar
           sources={sources}
           selectedSourceId={selectedResult.providerId}
           onSelectSource={setSelectedProviderId}

@@ -343,12 +343,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "Mise à jour disponible",
-    "clickToUpdate": "Cliquez pour mettre à jour",
-    "downloading": "Téléchargement... {{progress}}%",
-    "clickToRestart": "Cliquez pour redémarrer"
-  },
   "flatpak": {
     "sandboxWarning": "Vous utilisez Sonarium dans un bac à sable Flatpak. Certaines fonctionnalités peuvent ne pas fonctionner correctement. En cas de problème, essayez plutôt le paquet .deb ou l'AppImage.",
     "dismiss": "Compris"
@@ -456,14 +450,6 @@
         "description": "Écart entre les recommandations et votre écoute actuelle. Plus la valeur est basse, plus l'écart est faible.",
         "startLabel": "Moins surprenant",
         "endLabel": "Plus surprenant"
-      },
-      "streamVerification": {
-        "title": "Vérification des flux",
-        "description": "Sonarium joue les flux que vous avez vérifiés et affiche la barre de vérification. Lorsque ce réglage est désactivé, Sonarium ignore toutes les vérifications."
-      },
-      "streamVerificationService": {
-        "title": "Vérification en ligne",
-        "description": "Sonarium envoie vos vérifications au service de vérification et récupère les flux vérifiés par d'autres utilisateurs. Ce réglage n'a aucun effet lorsque la vérification des flux est désactivée."
       }
     },
     "history": {
@@ -475,17 +461,6 @@
     },
     "layout": {
       "title": "Disposition"
-    },
-    "updates": {
-      "title": "Mises à jour",
-      "checkForUpdates": {
-        "title": "Rechercher les mises à jour",
-        "description": "Rechercher automatiquement les nouvelles versions au démarrage"
-      },
-      "autoInstall": {
-        "title": "Installation automatique des mises à jour",
-        "description": "Télécharger et installer automatiquement les mises à jour dès qu'elles sont disponibles"
-      }
     },
     "integrations": {
       "title": "Intégrations",
@@ -538,19 +513,6 @@
     "candidates": {
       "empty": "Aucun flux candidat",
       "failed": "échec"
-    },
-    "streamVerification": {
-      "unverified": "Non vérifié",
-      "weaklyVerified": "Faiblement vérifié",
-      "verified": "Vérifié",
-      "verifiedByUser": "Vérifié par vous",
-      "verify": "Vérifier",
-      "unverify": "Annuler la vérification",
-      "failed": "Échec de la vérification du flux",
-      "notShared": "Le flux a été vérifié localement, mais Sonarium n'a pas pu joindre le service de vérification.",
-      "help": "Fonctionnement de la vérification des flux",
-      "explanation": "Sonarium peut parfois jouer la mauvaise version d'un morceau. Pour corriger cela, faites un clic droit sur l'élément de la file d'attente, choisissez le bon flux, puis cliquez sur Vérifier. Sonarium enregistre votre vérification sur votre ordinateur et joue toujours ce flux pour le morceau.\n\nSi la vérification en ligne est activée, Sonarium partage aussi votre vérification avec les autres utilisateurs, qui obtiennent ce flux en premier. Pour chaque morceau que vous n'avez pas vérifié, Sonarium demande au service de vérification le flux qui a reçu le plus de votes. Il envoie l'artiste, le titre et un identifiant aléatoire.",
-      "learnMore": "En savoir plus"
     }
   },
   "track": {

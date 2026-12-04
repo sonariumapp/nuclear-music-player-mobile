@@ -10,8 +10,9 @@ stats pages and goes nowhere.
 
 because it is a streaming player. the app talks to the nuclear
 related metadata and streaming apis to search, resolve stream urls,
-fetch lyrics and update itself. the yt-dlp helper binary also
-downloads once. if you only play local files you can use it offline.
+fetch lyrics and artwork. the app does not update itself; updates come
+from the store or the release page. if you only play local files you
+can use it offline.
 
 ## will it be on f-droid?
 

@@ -1,5 +1,5 @@
 {
-  "name": "nuclear-music-player-mobile",
+  "name": "sonarium",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -48,5 +48,5 @@
     "name": "nukeop <12746779+nukeop@users.noreply.github.com>"
   },
   "license": "AGPL-3.0-only",
-  "description": "Nuclear Music Player Mobile - mobile-first FOSS fork of Nuclear"
+  "description": "Sonarium - a privacy-first music player"
 }

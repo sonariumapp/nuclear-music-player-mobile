@@ -1,10 +1,15 @@
 import { appDataDir, join } from '@tauri-apps/api/path';
-import { BaseDirectory, remove } from '@tauri-apps/plugin-fs';
+import { BaseDirectory, readFile, remove, stat } from '@tauri-apps/plugin-fs';
 import { LazyStore } from '@tauri-apps/plugin-store';
+import { parseBlob } from 'music-metadata';
 import { toast } from 'sonner';
 import { create } from 'zustand';
 
-import type { StreamCandidate, Track } from '@nuclearplayer/model';
+import type {
+  ReplayGainInfo,
+  StreamCandidate,
+  Track,
+} from '@nuclearplayer/model';
 import { pickArtwork } from '@nuclearplayer/model';
 
 import { hasFreshStream, streamingHost } from '../services/streamingHost';
@@ -20,7 +25,7 @@ const getCachedAppDataDir = (): Promise<string> => {
 
 declare global {
   interface Window {
-    NuclearAndroid?: {
+    SonariumAndroid?: {
       exportToPublicDownloads: (
         sourcePath: string,
         displayName: string,
@@ -43,16 +48,12 @@ declare global {
         enabled: boolean,
         sensitivity: 'low' | 'medium' | 'high',
       ) => void;
-      shareImageBase64?: (
-        dataUrl: string,
-        fileName: string,
-        caption: string,
-      ) => string;
       shareText?: (title: string, text: string) => string;
       isIgnoringBatteryOptimizations?: () => boolean;
       requestIgnoreBatteryOptimizations?: () => void;
       openExternalUrl?: (url: string) => void;
-      downloadAndInstallApk?: (apkUrl: string, expectedSha256: string) => void;
+      getAudioOutputInfo?: () => string;
+      isPowerSaveMode?: () => boolean;
       playbackSetSource?: (url: string, startPositionMs: number) => void;
       playbackPlay?: () => void;
       playbackPause?: () => void;
@@ -71,11 +72,7 @@ declare global {
       message?: string;
     }) => void;
     __NUCLEAR_SHAKE_SKIP__?: () => void;
-    __NUCLEAR_UPDATE_PROGRESS__?: (
-      pct: number,
-      status: string,
-      message: string,
-    ) => void;
+    __SONARIUM_POWER_SAVE__?: (enabled: boolean) => void;
   }
 }
 
@@ -95,6 +92,7 @@ export type DownloadedTrackInfo = {
   provider?: string;
   candidateTitle?: string;
   artworkUrl?: string;
+  replayGain?: ReplayGainInfo;
   downloadedAtIso: string;
 };
 
@@ -181,6 +179,36 @@ const persistItems = async (items: Record<string, DownloadedTrackInfo>) => {
     await store.save();
   } catch {
     // Ignore store save errors
+  }
+};
+
+// Keep the full-file read small enough to avoid OOM on low-end phones.
+const REPLAY_GAIN_MAX_FILE_BYTES = 16 * 1024 * 1024;
+
+const readReplayGain = async (
+  filePath: string,
+): Promise<ReplayGainInfo | undefined> => {
+  try {
+    const info = await stat(filePath);
+    if ((info.size ?? 0) > REPLAY_GAIN_MAX_FILE_BYTES) {
+      return undefined;
+    }
+    const bytes = await readFile(filePath);
+    const metadata = await parseBlob(new Blob([bytes]));
+    const common = metadata.common;
+    const trackGainDb = common.replaygain_track_gain?.dB;
+    const albumGainDb = common.replaygain_album_gain?.dB;
+    if (trackGainDb == null && albumGainDb == null) {
+      return undefined;
+    }
+    return {
+      trackGainDb,
+      albumGainDb,
+      trackPeak: common.replaygain_track_peak?.ratio,
+      albumPeak: common.replaygain_album_peak?.ratio,
+    };
+  } catch {
+    return undefined;
   }
 };
 
@@ -314,7 +342,7 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
         if (exportToPublic) {
           try {
             const mimeType = ext === 'webm' ? 'audio/webm' : 'audio/mp4';
-            window.NuclearAndroid?.exportToPublicDownloads(
+            window.SonariumAndroid?.exportToPublicDownloads(
               destFile,
               niceExportName,
               mimeType,
@@ -417,6 +445,26 @@ export const useDownloadStore = create<DownloadStoreState>((set, get) => ({
         };
       });
       await persistItems(nextItems);
+
+      // Tag parsing reads the downloaded file once, after the download finishes,
+      // so it never blocks the queue and only pays for files that carry gain.
+      void (async () => {
+        const filePath = await join(downloadsDir, fileName);
+        const replayGain = await readReplayGain(filePath);
+        if (!replayGain) {
+          return;
+        }
+        const current = get().items[key];
+        if (!current) {
+          return;
+        }
+        const updatedItems = {
+          ...get().items,
+          [key]: { ...current, replayGain },
+        };
+        set({ items: updatedItems });
+        await persistItems(updatedItems);
+      })();
 
       if (!silent) {
         toast.success(`Downloaded "${track.title}"`, { id: toastId });

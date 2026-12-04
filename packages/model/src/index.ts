@@ -58,6 +58,13 @@ export type PlaylistRef = {
   source: ProviderRef;
 };
 
+export type ReplayGainInfo = {
+  trackGainDb?: number;
+  trackPeak?: number;
+  albumGainDb?: number;
+  albumPeak?: number;
+};
+
 export type Track = {
   title: string;
   artists: ArtistCredit[];
@@ -69,6 +76,7 @@ export type Track = {
   tags?: string[];
   source: ProviderRef;
   localFile?: LocalFileInfo;
+  replayGain?: ReplayGainInfo;
   streamCandidates?: StreamCandidate[];
 };
 
@@ -134,12 +142,7 @@ export type {
 } from './playlists';
 export type { QueueItem, RepeatMode, Queue, PlayOrder } from './queue';
 export type { SearchCategory, SearchParams, SearchResults } from './search';
-export type {
-  LocalFileInfo,
-  Stream,
-  StreamCandidate,
-  StreamVerificationStatus,
-} from './streaming';
+export type { LocalFileInfo, Stream, StreamCandidate } from './streaming';
 export { stripResolutionState } from './streaming';
 export {
   PLAYLIST_EXPORT_VERSION,

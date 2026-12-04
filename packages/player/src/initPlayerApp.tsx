@@ -26,9 +26,8 @@ import { initializePlaylistStore } from './stores/playlistStore';
 import { initializeQueueStore } from './stores/queue/queueStore';
 import { initializeSettingsStore } from './stores/settingsStore';
 import { initializeShortcutsStore } from './stores/shortcutsStore';
-import { initializeStreamVerificationStore } from './stores/streamVerificationStore';
 import { hydrateThemeStore } from './stores/themeStore';
-import { useUpdaterStore } from './stores/updaterStore';
+import { isAndroidRuntime } from './utils/runtime';
 
 const registerBuiltInYoutubeProvider = () => {
   if (providersHost.get('youtube', 'streaming')) {
@@ -88,15 +87,22 @@ const initializeStores = () =>
     .then(() => initializeDownloadStore())
     .then(() => initializeQueueStore())
     .then(() => initializeFavoritesStore())
-    .then(() => initializeStreamVerificationStore())
     .then(() => initializePlaylistStore())
     .then(() => registerBuiltInYoutubeProvider());
 
-const initRemoteControl = () =>
-  initMpdHandler()
+const initRemoteControl = () => {
+  if (isAndroidRuntime()) {
+    // Sonarium Jam is opt-in and only starts its local server when the user
+    // turns it on. MPD and Discord stay desktop-only.
+    return initHttpApiHandler()
+      .catch(() => {})
+      .then(() => initBridgeHandler().catch(() => {}));
+  }
+  return initMpdHandler()
     .catch(() => {})
     .then(() => initHttpApiHandler().catch(() => {}))
     .then(() => initBridgeHandler().catch(() => {}));
+};
 
 const initLanguage = () =>
   applyLanguageFromSettings().then(() => initLanguageWatcher());
@@ -116,10 +122,6 @@ const initThemes = () =>
 const startBackgroundTasks = () => {
   initMobileEnhancements();
   void hydratePluginsFromRegistry();
-  void useUpdaterStore
-    .getState()
-    .checkForUpdate()
-    .catch(() => {});
 };
 
 export const initPlayerApp = async (
@@ -131,7 +133,11 @@ export const initPlayerApp = async (
     .then(() => registerBuiltInCoreSettings())
     .then(() => initDiscoveryService())
     .then(() => initRemoteControl())
-    .then(() => initDiscordHandler())
+    .then(() => {
+      if (!isAndroidRuntime()) {
+        return initDiscordHandler();
+      }
+    })
     .then(() => initPlaybackEventBridge())
     .then(() => initHistoryService())
     .then(() => initLanguage())

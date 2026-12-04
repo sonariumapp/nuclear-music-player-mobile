@@ -24,8 +24,8 @@ export const useLocalLibraryScan = () => {
     try {
       await refreshDownloads();
       // Android-focused: prefer native bridge scan when available, fall back to downloaded files.
-      const bridge = window.NuclearAndroid as
-        | (Window['NuclearAndroid'] & {
+      const bridge = window.SonariumAndroid as
+        | (Window['SonariumAndroid'] & {
             scanLocalMusic?: () => string;
           })
         | undefined;

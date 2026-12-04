@@ -3,7 +3,7 @@ import { FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import type { Track } from '@nuclearplayer/model';
-import { NuclearJam } from '@nuclearplayer/ui';
+import { SonariumJam } from '@nuclearplayer/ui';
 
 import { lyricsRoute } from './remoteRoutes';
 import { SearchDrawerContent } from './SearchDrawerContent';
@@ -20,7 +20,7 @@ const RemoteControl: FC = () => {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="jam-queue-page">
-      <NuclearJam.Header
+      <SonariumJam.Header
         connectionStatus={state.connectionStatus}
         connectionStatusLabels={{
           connecting: t('connection.connecting'),
@@ -29,15 +29,15 @@ const RemoteControl: FC = () => {
           failed: t('connection.failed'),
         }}
       >
-        <NuclearJam.SearchBar
+        <SonariumJam.SearchBar
           value={search.query}
           onChange={search.setQuery}
           labels={{ placeholder: t('search.placeholder') }}
         />
-      </NuclearJam.Header>
-      <NuclearJam.Content>
+      </SonariumJam.Header>
+      <SonariumJam.Content>
         {state.hasQueue && state.currentTrack && (
-          <NuclearJam.NowPlaying
+          <SonariumJam.NowPlaying
             title={state.currentTrack.title}
             artist={state.currentTrack.artist}
             coverUrl={state.currentTrack.coverUrl}
@@ -49,7 +49,7 @@ const RemoteControl: FC = () => {
           />
         )}
         {state.hasQueue && (
-          <NuclearJam.Controls
+          <SonariumJam.Controls
             isPlaying={state.isPlaying}
             isLoading={state.isLoading}
             shuffleActive={state.settings.shuffle}
@@ -61,7 +61,7 @@ const RemoteControl: FC = () => {
             {...actions}
           />
         )}
-        <NuclearJam.Queue
+        <SonariumJam.Queue
           items={state.queue.items}
           currentItemId={state.queue.currentItemId}
           onRemove={actions.onRemoveFromQueue}
@@ -71,7 +71,7 @@ const RemoteControl: FC = () => {
             subtitle: t('queue.emptySubtitle'),
           }}
         />
-        <NuclearJam.SearchDrawer
+        <SonariumJam.SearchDrawer
           open={search.query.length > 0}
           onBackdropClick={() => search.setQuery('')}
         >
@@ -84,8 +84,8 @@ const RemoteControl: FC = () => {
               search.setQuery('');
             }}
           />
-        </NuclearJam.SearchDrawer>
-      </NuclearJam.Content>
+        </SonariumJam.SearchDrawer>
+      </SonariumJam.Content>
     </div>
   );
 };

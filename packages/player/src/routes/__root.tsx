@@ -33,14 +33,15 @@ import {
   QueueHeaderActions,
 } from '../components/ConnectedQueuePanel';
 import { ConnectedSettingsModal } from '../components/ConnectedSettingsModal';
-import { ConnectedStreamVerification } from '../components/ConnectedStreamVerification';
 import { ConnectedTitleBar } from '../components/ConnectedTitleBar';
 import { ConnectedTopBar } from '../components/ConnectedTopBar';
 import { CustomViewSidebarEntries } from '../components/CustomViewSidebarEntries';
 import { DevTools } from '../components/DevTools';
 import { FlatpakWarningBanner } from '../components/FlatpakWarningBanner';
+import { KeypadNavigation } from '../components/KeypadNavigation';
 import { MobileAndroidShell } from '../components/MobileAndroidShell';
 import { SoundProvider } from '../components/SoundProvider';
+import { SplashIntro } from '../components/SplashIntro';
 import { StreamResolver } from '../components/StreamResolver';
 import { useMobileEnhancementsStore } from '../services/mobileEnhancements';
 import { GlobalShortcuts } from '../shortcuts';
@@ -153,6 +154,7 @@ const RootComponent = () => {
   return (
     <PlayerShell onContextMenu={(e) => e.preventDefault()}>
       <GlobalShortcuts />
+      <SplashIntro />
       <div>
         <ConnectedTitleBar />
         <FlatpakWarningBanner />
@@ -239,7 +241,6 @@ const RootComponent = () => {
             onWidthChange={setRightSidebarWidth}
             onToggle={toggleRightSidebar}
             headerActions={<QueueHeaderActions />}
-            footer={<ConnectedStreamVerification />}
           >
             <ConnectedQueuePanel isCollapsed={rightSidebar.isCollapsed} />
           </PlayerWorkspace.RightSidebar>
@@ -247,6 +248,7 @@ const RootComponent = () => {
       </SoundProvider>
 
       <MobileAndroidShell />
+      <KeypadNavigation />
       <Toaster />
       <ConnectedSettingsModal />
       <DevTools />

@@ -2,12 +2,97 @@ import type { StreamCandidate, Track } from '@nuclearplayer/model';
 import type {
   StreamingHost,
   StreamingProvider,
+  StreamResolutionResult,
 } from '@nuclearplayer/plugin-sdk';
 
 import { getSetting, useSettingsStore } from '../stores/settingsStore';
 import { errorMessage } from '../utils/errorMessage';
 import { Logger } from './logger';
 import { providersHost } from './providersHost';
+
+const CANDIDATES_CACHE_TTL_MS = 5 * 60 * 1000;
+const CANDIDATES_CACHE_MAX_ENTRIES = 64;
+const RETRY_JITTER_MAX_MS = 250;
+
+type CandidateCacheEntry = {
+  result: StreamResolutionResult;
+  expiresAt: number;
+};
+
+const candidateCache = new Map<string, CandidateCacheEntry>();
+const pendingCandidateRequests = new Map<
+  string,
+  Promise<StreamResolutionResult>
+>();
+const pendingStreamRequests = new Map<
+  string,
+  Promise<StreamCandidate | undefined>
+>();
+
+const pruneCandidateCache = (): void => {
+  if (candidateCache.size <= CANDIDATES_CACHE_MAX_ENTRIES) {
+    return;
+  }
+
+  const now = Date.now();
+  for (const [key, entry] of candidateCache) {
+    if (entry.expiresAt <= now) {
+      candidateCache.delete(key);
+    }
+  }
+
+  while (candidateCache.size > CANDIDATES_CACHE_MAX_ENTRIES) {
+    const oldestKey = candidateCache.keys().next().value;
+    if (oldestKey === undefined) {
+      break;
+    }
+    candidateCache.delete(oldestKey);
+  }
+};
+
+export const clearStreamingHostCaches = (): void => {
+  candidateCache.clear();
+  pendingCandidateRequests.clear();
+  pendingStreamRequests.clear();
+};
+
+const normalizeCachePart = (value: string | undefined): string =>
+  (value ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const candidatesCacheKey = (providerId: string, track: Track): string =>
+  [
+    providerId,
+    normalizeCachePart(track.artists[0]?.name),
+    normalizeCachePart(track.title),
+    normalizeCachePart(track.album?.title),
+    track.durationMs === undefined ? '' : String(track.durationMs),
+  ].join('|');
+
+const coalesce = <T>(
+  inFlight: Map<string, Promise<T>>,
+  key: string,
+  task: () => Promise<T>,
+): Promise<T> => {
+  const existing = inFlight.get(key);
+  if (existing) {
+    return existing;
+  }
+
+  const promise = (async () => {
+    try {
+      return await task();
+    } finally {
+      inFlight.delete(key);
+    }
+  })();
+  inFlight.set(key, promise);
+  return promise;
+};
 
 const getActiveStreamingProvider = (): StreamingProvider | undefined =>
   providersHost.get<StreamingProvider>(
@@ -65,7 +150,8 @@ const withRetry = async <T>(
       if (attempt === maxAttempts - 1) {
         throw error;
       }
-      await sleep(baseDelayMs * 2 ** attempt);
+      const jitterMs = Math.floor(Math.random() * RETRY_JITTER_MAX_MS);
+      await sleep(baseDelayMs * 2 ** attempt + jitterMs);
     }
   }
   throw new Error('Unreachable');
@@ -83,30 +169,51 @@ export const createStreamingHost = (): StreamingHost => ({
       };
     }
 
-    try {
-      // Temporarily provide both methods to avoid breaking existing providers until we have autoupdate for plugins
-      const candidates = provider.searchForTrackV2
-        ? await provider.searchForTrackV2(track)
-        : await provider.searchForTrack(
-            track.artists[0]?.name ?? 'Unknown Artist',
-            track.title,
-            track.album?.title,
-          );
-
-      return {
-        success: true,
-        candidates,
-      };
-    } catch (error) {
-      Logger.streaming.error(
-        `resolveCandidatesForTrack error: ${errorMessage(error)}`,
-      );
-      const message = errorMessage(error);
-      return {
-        success: false,
-        error: `Failed to resolve candidates: ${message}`,
-      };
+    const cacheKey = candidatesCacheKey(provider.id, track);
+    const cached = candidateCache.get(cacheKey);
+    if (cached) {
+      if (cached.expiresAt > Date.now()) {
+        return cached.result;
+      }
+      candidateCache.delete(cacheKey);
     }
+
+    return coalesce(
+      pendingCandidateRequests,
+      cacheKey,
+      async (): Promise<StreamResolutionResult> => {
+        try {
+          // Temporarily provide both methods to avoid breaking existing providers until we have autoupdate for plugins
+          const candidates = provider.searchForTrackV2
+            ? await provider.searchForTrackV2(track)
+            : await provider.searchForTrack(
+                track.artists[0]?.name ?? 'Unknown Artist',
+                track.title,
+                track.album?.title,
+              );
+
+          const result: StreamResolutionResult = {
+            success: true,
+            candidates,
+          };
+          candidateCache.set(cacheKey, {
+            result,
+            expiresAt: Date.now() + CANDIDATES_CACHE_TTL_MS,
+          });
+          pruneCandidateCache();
+          return result;
+        } catch (error) {
+          Logger.streaming.error(
+            `resolveCandidatesForTrack error: ${errorMessage(error)}`,
+          );
+          const message = errorMessage(error);
+          return {
+            success: false,
+            error: `Failed to resolve candidates: ${message}`,
+          };
+        }
+      },
+    );
   },
 
   resolveStreamForCandidate: async (candidate: StreamCandidate) => {
@@ -132,35 +239,39 @@ export const createStreamingHost = (): StreamingHost => ({
       return candidate;
     }
 
-    const retries =
-      (useSettingsStore
-        .getState()
-        .getValue('playback.streamResolutionRetries') as number) ?? 3;
+    const cacheKey = `${provider.id}:${candidate.id}`;
 
-    try {
-      // Temporarily provide both methods to avoid breaking existing providers until we have autoupdate for plugins
-      const stream = await withRetry(
-        () =>
-          provider.getStreamUrlV2
-            ? provider.getStreamUrlV2(candidate)
-            : provider.getStreamUrl(candidate.id),
-        retries,
-      );
+    return coalesce(pendingStreamRequests, cacheKey, async () => {
+      const retries =
+        (useSettingsStore
+          .getState()
+          .getValue('playback.streamResolutionRetries') as number) ?? 3;
 
-      return {
-        ...candidate,
-        stream,
-        lastResolvedAtIso: new Date().toISOString(),
-        failed: false,
-      };
-    } catch (error) {
-      Logger.streaming.error(`getStreamUrl failed: ${errorMessage(error)}`);
-      return {
-        ...candidate,
-        failed: true,
-        stream: undefined,
-      };
-    }
+      try {
+        // Temporarily provide both methods to avoid breaking existing providers until we have autoupdate for plugins
+        const stream = await withRetry(
+          () =>
+            provider.getStreamUrlV2
+              ? provider.getStreamUrlV2(candidate)
+              : provider.getStreamUrl(candidate.id),
+          retries,
+        );
+
+        return {
+          ...candidate,
+          stream,
+          lastResolvedAtIso: new Date().toISOString(),
+          failed: false,
+        };
+      } catch (error) {
+        Logger.streaming.error(`getStreamUrl failed: ${errorMessage(error)}`);
+        return {
+          ...candidate,
+          failed: true,
+          stream: undefined,
+        };
+      }
+    });
   },
 });
 

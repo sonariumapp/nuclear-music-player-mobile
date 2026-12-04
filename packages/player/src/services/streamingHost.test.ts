@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { StreamCandidate, Track } from '@nuclearplayer/model';
+import type { Stream, StreamCandidate, Track } from '@nuclearplayer/model';
 import type { StreamingProvider } from '@nuclearplayer/plugin-sdk';
 
 import { useSettingsStore } from '../stores/settingsStore';
 import { providersHost } from './providersHost';
 import {
+  clearStreamingHostCaches,
   createStreamingHost,
   isStreamExpired,
   resolveAllProviderCandidates,
@@ -15,6 +16,7 @@ describe('streamingHost', () => {
   let streamingHost: ReturnType<typeof createStreamingHost>;
 
   beforeEach(() => {
+    clearStreamingHostCaches();
     streamingHost = createStreamingHost();
     useSettingsStore.getState().setValue('playback.streamExpiryMs', 3600000);
     useSettingsStore.getState().setValue('playback.streamResolutionRetries', 3);
@@ -237,6 +239,132 @@ describe('streamingHost', () => {
         );
       }
     });
+
+    it('deduplicates concurrent searches for the same track', async () => {
+      const mockCandidates: StreamCandidate[] = [
+        {
+          id: 'candidate-1',
+          title: 'Test Track',
+          source: { provider: 'youtube', id: 'vid1' },
+          failed: false,
+        },
+      ];
+
+      let resolveSearch: ((candidates: StreamCandidate[]) => void) | undefined;
+      const searchForTrack = vi.fn(
+        () =>
+          new Promise<StreamCandidate[]>((resolve) => {
+            resolveSearch = resolve;
+          }),
+      );
+
+      providersHost.register({
+        id: 'youtube',
+        kind: 'streaming',
+        name: 'YouTube',
+        searchForTrack,
+        getStreamUrl: vi.fn(),
+      });
+
+      const track: Track = {
+        title: 'Test Track',
+        artists: [{ name: 'Test Artist', roles: [] }],
+        album: {
+          title: 'Test Album',
+          source: { provider: 'test', id: 'alb1' },
+        },
+        source: { provider: 'test', id: 'track-1' },
+      };
+
+      const first = streamingHost.resolveCandidatesForTrack(track);
+      const second = streamingHost.resolveCandidatesForTrack(track);
+
+      expect(searchForTrack).toHaveBeenCalledTimes(1);
+      resolveSearch?.(mockCandidates);
+
+      const [firstResult, secondResult] = await Promise.all([first, second]);
+
+      expect(firstResult).toEqual({
+        success: true,
+        candidates: mockCandidates,
+      });
+      expect(secondResult).toEqual(firstResult);
+      expect(searchForTrack).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns cached candidates within the cache ttl', async () => {
+      const mockCandidates: StreamCandidate[] = [
+        {
+          id: 'candidate-1',
+          title: 'Test Track',
+          source: { provider: 'youtube', id: 'vid1' },
+          failed: false,
+        },
+      ];
+
+      const searchForTrack = vi.fn().mockResolvedValue(mockCandidates);
+
+      providersHost.register({
+        id: 'youtube',
+        kind: 'streaming',
+        name: 'YouTube',
+        searchForTrack,
+        getStreamUrl: vi.fn(),
+      });
+
+      const track: Track = {
+        title: 'Test Track',
+        artists: [{ name: 'Test Artist', roles: [] }],
+        source: { provider: 'test', id: 'track-1' },
+      };
+
+      const firstResult = await streamingHost.resolveCandidatesForTrack(track);
+      vi.setSystemTime(new Date(Date.now() + 4 * 60 * 1000));
+      const secondResult = await streamingHost.resolveCandidatesForTrack(track);
+
+      expect(secondResult).toEqual(firstResult);
+      expect(searchForTrack).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not cache failed searches', async () => {
+      const mockCandidates: StreamCandidate[] = [
+        {
+          id: 'candidate-1',
+          title: 'Test Track',
+          source: { provider: 'youtube', id: 'vid1' },
+          failed: false,
+        },
+      ];
+
+      const searchForTrack = vi
+        .fn()
+        .mockRejectedValueOnce(new Error('Network error'))
+        .mockResolvedValue(mockCandidates);
+
+      providersHost.register({
+        id: 'youtube',
+        kind: 'streaming',
+        name: 'YouTube',
+        searchForTrack,
+        getStreamUrl: vi.fn(),
+      });
+
+      const track: Track = {
+        title: 'Test Track',
+        artists: [{ name: 'Test Artist', roles: [] }],
+        source: { provider: 'test', id: 'track-1' },
+      };
+
+      const firstResult = await streamingHost.resolveCandidatesForTrack(track);
+      const secondResult = await streamingHost.resolveCandidatesForTrack(track);
+
+      expect(firstResult.success).toBe(false);
+      expect(secondResult).toEqual({
+        success: true,
+        candidates: mockCandidates,
+      });
+      expect(searchForTrack).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('resolveStreamForCandidate', () => {
@@ -342,6 +470,49 @@ describe('streamingHost', () => {
         lastResolvedAtIso: '2025-01-01T00:00:00.000Z',
         failed: false,
       });
+    });
+
+    it('deduplicates concurrent resolutions for the same candidate', async () => {
+      const mockStream: Stream = {
+        url: 'https://example.com/stream.mp3',
+        protocol: 'https',
+        source: { provider: 'youtube', id: 'vid1' },
+      };
+
+      let resolveStream: ((stream: Stream) => void) | undefined;
+      const getStreamUrl = vi.fn(
+        () =>
+          new Promise<Stream>((resolve) => {
+            resolveStream = resolve;
+          }),
+      );
+
+      providersHost.register({
+        id: 'youtube',
+        kind: 'streaming',
+        name: 'YouTube',
+        searchForTrack: vi.fn(),
+        getStreamUrl,
+      });
+
+      const candidate: StreamCandidate = {
+        id: 'candidate-1',
+        title: 'Test Track',
+        source: { provider: 'youtube', id: 'vid1' },
+        failed: false,
+      };
+
+      const first = streamingHost.resolveStreamForCandidate(candidate);
+      const second = streamingHost.resolveStreamForCandidate(candidate);
+
+      expect(getStreamUrl).toHaveBeenCalledTimes(1);
+      resolveStream?.(mockStream);
+
+      const [firstResult, secondResult] = await Promise.all([first, second]);
+
+      expect(firstResult?.stream).toEqual(mockStream);
+      expect(secondResult).toEqual(firstResult);
+      expect(getStreamUrl).toHaveBeenCalledTimes(1);
     });
 
     it('prefers getStreamUrlV2 over getStreamUrl when available', async () => {

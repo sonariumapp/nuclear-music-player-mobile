@@ -2,7 +2,7 @@ import { FC } from 'react';
 
 import { useTranslation } from '@nuclearplayer/i18n';
 import type { Track } from '@nuclearplayer/model';
-import { NuclearJam } from '@nuclearplayer/ui';
+import { SonariumJam } from '@nuclearplayer/ui';
 
 import { SearchDrawerSkeleton } from './SearchDrawerSkeleton';
 
@@ -23,7 +23,7 @@ export const SearchDrawerContent: FC<SearchDrawerContentProps> = ({
 
   if (isError) {
     return (
-      <NuclearJam.SearchDrawer.Error
+      <SonariumJam.SearchDrawer.Error
         labels={{
           title: t('search.errorTitle'),
           description: t('search.errorDescription'),
@@ -36,7 +36,7 @@ export const SearchDrawerContent: FC<SearchDrawerContentProps> = ({
   }
   if (tracks.length === 0) {
     return (
-      <NuclearJam.SearchDrawer.Empty
+      <SonariumJam.SearchDrawer.Empty
         labels={{
           title: t('search.emptyTitle'),
           description: t('search.emptyDescription'),
@@ -45,14 +45,14 @@ export const SearchDrawerContent: FC<SearchDrawerContentProps> = ({
     );
   }
   return (
-    <NuclearJam.SearchDrawer.Results>
+    <SonariumJam.SearchDrawer.Results>
       {tracks.map((track) => (
-        <NuclearJam.SearchResultTrack
+        <SonariumJam.SearchResultTrack
           key={`${track.source.provider}:${track.source.id}`}
           track={track}
           onAdd={onAdd}
         />
       ))}
-    </NuclearJam.SearchDrawer.Results>
+    </SonariumJam.SearchDrawer.Results>
   );
 };

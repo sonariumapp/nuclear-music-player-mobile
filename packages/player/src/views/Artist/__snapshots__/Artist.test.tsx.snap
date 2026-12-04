@@ -20,7 +20,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
         >
           <button
             aria-label="Menu"
-            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 md:hidden"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 md:hidden"
             data-headlessui-state=""
             type="button"
           >
@@ -50,7 +50,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
           </button>
           <button
             aria-label="Back"
-            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 md:hidden"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 md:hidden"
             data-headlessui-state=""
             type="button"
           >
@@ -163,9 +163,6 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
               </button>
             </div>
           </div>
-          <div
-            class="hidden md:flex"
-          />
         </div>
         <form
           class="relative w-full"
@@ -242,108 +239,60 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
           <div
             class="hidden md:flex"
           />
-          <div
-            class="hidden md:flex"
-          >
-            <div
-              class="relative"
-            >
-              <button
-                aria-label="Connect Devices"
-                class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 relative"
-                data-headlessui-state=""
-                title="Sonarium Connect (Switch Device / Remote Control)"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-smartphone"
-                  fill="none"
-                  height="16"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  width="16"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect
-                    height="20"
-                    rx="2"
-                    ry="2"
-                    width="14"
-                    x="5"
-                    y="2"
-                  />
-                  <path
-                    d="M12 18h.01"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
           <button
-            aria-checked="false"
             aria-label="Toggle theme"
-            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
+            aria-pressed="false"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 relative justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
             data-headlessui-state=""
-            id="headlessui-switch-:r2:"
-            role="switch"
-            tabindex="0"
             type="button"
           >
-            <span
-              class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sun"
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="18"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-sun text-foreground"
-                fill="none"
-                height="12"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="12"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="4"
-                />
-                <path
-                  d="M12 2v2"
-                />
-                <path
-                  d="M12 20v2"
-                />
-                <path
-                  d="m4.93 4.93 1.41 1.41"
-                />
-                <path
-                  d="m17.66 17.66 1.41 1.41"
-                />
-                <path
-                  d="M2 12h2"
-                />
-                <path
-                  d="M20 12h2"
-                />
-                <path
-                  d="m6.34 17.66-1.41 1.41"
-                />
-                <path
-                  d="m19.07 4.93-1.41 1.41"
-                />
-              </svg>
-            </span>
+              <circle
+                cx="12"
+                cy="12"
+                r="4"
+              />
+              <path
+                d="M12 2v2"
+              />
+              <path
+                d="M12 20v2"
+              />
+              <path
+                d="m4.93 4.93 1.41 1.41"
+              />
+              <path
+                d="m17.66 17.66 1.41 1.41"
+              />
+              <path
+                d="M2 12h2"
+              />
+              <path
+                d="M20 12h2"
+              />
+              <path
+                d="m6.34 17.66-1.41 1.41"
+              />
+              <path
+                d="m19.07 4.93-1.41 1.41"
+              />
+            </svg>
           </button>
           <button
             aria-label="Queue"
-            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 relative md:hidden"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 relative md:hidden"
             data-headlessui-state=""
             type="button"
           >
@@ -387,7 +336,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
     >
       <div
         animate="[object Object]"
-        class="border-border relative flex flex-col overflow-hidden surface-sidebar-left border-r-(length:--border-width) p-2"
+        class="border-border relative flex flex-col overflow-hidden surface-sidebar-left border-r-(length:--border-width) col-start-1 row-start-1 p-2"
         data-testid="sidebar-left"
         transition="[object Object]"
       >
@@ -854,7 +803,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
         />
       </div>
       <main
-        class="surface-muted max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
+        class="surface-muted col-start-2 row-start-1 max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
         data-testid="player-workspace-main"
       >
         <div
@@ -1267,7 +1216,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                                           data-headlessui-state=""
                                           data-state="closed"
                                           data-testid="track-context-menu-button"
-                                          id="radix-:rh:"
+                                          id="radix-:rg:"
                                           type="button"
                                         >
                                           <svg
@@ -1472,7 +1421,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
                                   aria-expanded="false"
                                   class="cursor-pointer"
                                   data-headlessui-state=""
-                                  id="headlessui-popover-button-:rf:"
+                                  id="headlessui-popover-button-:re:"
                                 >
                                   <button
                                     aria-label="More actions"
@@ -1554,7 +1503,7 @@ exports[`Artist view > with bio provider > (Snapshot) renders the artist view 1`
       </main>
       <div
         animate="[object Object]"
-        class="border-border relative flex flex-col overflow-hidden surface-sidebar-right border-l-(length:--border-width)"
+        class="border-border relative flex flex-col overflow-hidden surface-sidebar-right border-l-(length:--border-width) col-start-3 row-start-1"
         data-testid="sidebar-right"
         transition="[object Object]"
       >
@@ -1881,7 +1830,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
         >
           <button
             aria-label="Menu"
-            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 md:hidden"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 md:hidden"
             data-headlessui-state=""
             type="button"
           >
@@ -1911,7 +1860,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
           </button>
           <button
             aria-label="Back"
-            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 md:hidden"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 md:hidden"
             data-headlessui-state=""
             type="button"
           >
@@ -2024,9 +1973,6 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
               </button>
             </div>
           </div>
-          <div
-            class="hidden md:flex"
-          />
         </div>
         <form
           class="relative w-full"
@@ -2063,7 +2009,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
               data-headlessui-state=""
               data-testid="search-box"
               enterkeyhint="search"
-              id="input-:r93:"
+              id="input-:r8o:"
               placeholder="Search"
               type="text"
               value="test artist"
@@ -2103,108 +2049,60 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
           <div
             class="hidden md:flex"
           />
-          <div
-            class="hidden md:flex"
-          >
-            <div
-              class="relative"
-            >
-              <button
-                aria-label="Connect Devices"
-                class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 relative"
-                data-headlessui-state=""
-                title="Sonarium Connect (Switch Device / Remote Control)"
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  class="lucide lucide-smartphone"
-                  fill="none"
-                  height="16"
-                  stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  viewBox="0 0 24 24"
-                  width="16"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect
-                    height="20"
-                    rx="2"
-                    ry="2"
-                    width="14"
-                    x="5"
-                    y="2"
-                  />
-                  <path
-                    d="M12 18h.01"
-                  />
-                </svg>
-              </button>
-            </div>
-          </div>
           <button
-            aria-checked="false"
             aria-label="Toggle theme"
-            class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
+            aria-pressed="false"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 relative justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
             data-headlessui-state=""
-            id="headlessui-switch-:r95:"
-            role="switch"
-            tabindex="0"
             type="button"
           >
-            <span
-              class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-sun"
+              fill="none"
+              height="18"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="18"
+              xmlns="http://www.w3.org/2000/svg"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide lucide-sun text-foreground"
-                fill="none"
-                height="12"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="12"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <circle
-                  cx="12"
-                  cy="12"
-                  r="4"
-                />
-                <path
-                  d="M12 2v2"
-                />
-                <path
-                  d="M12 20v2"
-                />
-                <path
-                  d="m4.93 4.93 1.41 1.41"
-                />
-                <path
-                  d="m17.66 17.66 1.41 1.41"
-                />
-                <path
-                  d="M2 12h2"
-                />
-                <path
-                  d="M20 12h2"
-                />
-                <path
-                  d="m6.34 17.66-1.41 1.41"
-                />
-                <path
-                  d="m19.07 4.93-1.41 1.41"
-                />
-              </svg>
-            </span>
+              <circle
+                cx="12"
+                cy="12"
+                r="4"
+              />
+              <path
+                d="M12 2v2"
+              />
+              <path
+                d="M12 20v2"
+              />
+              <path
+                d="m4.93 4.93 1.41 1.41"
+              />
+              <path
+                d="m17.66 17.66 1.41 1.41"
+              />
+              <path
+                d="M2 12h2"
+              />
+              <path
+                d="M20 12h2"
+              />
+              <path
+                d="m6.34 17.66-1.41 1.41"
+              />
+              <path
+                d="m19.07 4.93-1.41 1.41"
+              />
+            </svg>
           </button>
           <button
             aria-label="Queue"
-            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-muted border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none size-10 justify-center max-md:size-11 relative md:hidden"
+            class="inline-flex cursor-pointer items-center rounded-md whitespace-nowrap transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 size-10 justify-center max-md:size-11 relative md:hidden"
             data-headlessui-state=""
             type="button"
           >
@@ -2254,7 +2152,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
     >
       <div
         animate="[object Object]"
-        class="border-border relative flex flex-col overflow-hidden surface-sidebar-left border-r-(length:--border-width) p-2"
+        class="border-border relative flex flex-col overflow-hidden surface-sidebar-left border-r-(length:--border-width) col-start-1 row-start-1 p-2"
         data-testid="sidebar-left"
         transition="[object Object]"
       >
@@ -2721,7 +2619,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
         />
       </div>
       <main
-        class="surface-muted max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
+        class="surface-muted col-start-2 row-start-1 max-w-full min-w-0 overflow-x-hidden overflow-y-auto"
         data-testid="player-workspace-main"
       >
         <div
@@ -3313,7 +3211,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
                                           data-headlessui-state=""
                                           data-state="closed"
                                           data-testid="track-context-menu-button"
-                                          id="radix-:r9g:"
+                                          id="radix-:r94:"
                                           type="button"
                                         >
                                           <svg
@@ -3482,7 +3380,7 @@ exports[`Artist view > with social stats provider > (Snapshot) renders the artis
       </main>
       <div
         animate="[object Object]"
-        class="border-border relative flex flex-col overflow-hidden surface-sidebar-right border-l-(length:--border-width)"
+        class="border-border relative flex flex-col overflow-hidden surface-sidebar-right border-l-(length:--border-width) col-start-3 row-start-1"
         data-testid="sidebar-right"
         transition="[object Object]"
       >

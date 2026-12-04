@@ -340,12 +340,6 @@
       }
     }
   },
-  "updater": {
-    "updateAvailable": "有可用更新",
-    "clickToUpdate": "点击更新",
-    "downloading": "下载中…… {{progress}}%",
-    "clickToRestart": "点击重启"
-  },
   "flatpak": {
     "sandboxWarning": "你正在 Flatpak 沙盒中运行 Sonarium。部分功能可能无法正常工作。如果遇到问题，请改用 .deb 或 AppImage 版本。",
     "dismiss": "知道了"
@@ -453,14 +447,6 @@
         "description": "推荐内容与你当前收听内容的差异程度。数值越低，越接近当前收听内容。",
         "startLabel": "更稳妥",
         "endLabel": "更大胆"
-      },
-      "streamVerification": {
-        "title": "音频流验证",
-        "description": "Sonarium 会播放你验证过的音频流，并显示验证条。关闭此设置后，Sonarium 将忽略所有验证。"
-      },
-      "streamVerificationService": {
-        "title": "在线验证",
-        "description": "Sonarium 会将你的验证结果发送到验证服务，并获取其他用户验证过的音频流。关闭音频流验证时，此设置不生效。"
       }
     },
     "history": {
@@ -472,17 +458,6 @@
     },
     "layout": {
       "title": "布局"
-    },
-    "updates": {
-      "title": "更新",
-      "checkForUpdates": {
-        "title": "检查更新",
-        "description": "启动时自动检查新版本"
-      },
-      "autoInstall": {
-        "title": "自动安装更新",
-        "description": "有可用更新时自动下载并安装"
-      }
     },
     "integrations": {
       "title": "集成",
@@ -535,19 +510,6 @@
     "candidates": {
       "empty": "没有候选音频流",
       "failed": "失败"
-    },
-    "streamVerification": {
-      "unverified": "未验证",
-      "weaklyVerified": "初步验证",
-      "verified": "已验证",
-      "verifiedByUser": "由你验证",
-      "verify": "验证",
-      "unverify": "取消验证",
-      "failed": "验证音频流失败",
-      "notShared": "音频流已在本地验证，但 Sonarium 无法连接到验证服务。",
-      "help": "音频流验证的工作原理",
-      "explanation": "Sonarium 有时可能会播放错误版本的歌曲。要修正这一点，请右键点击队列中的条目，选择正确的音频流，然后点击“验证”。Sonarium 会将你的验证结果保存在你的电脑上，之后对该曲目始终播放该音频流。\n\n如果已开启在线验证，Sonarium 还会与其他用户共享你的验证结果，使他们优先获取该音频流。对于你未验证的每首曲目，Sonarium 会向验证服务请求得票最多的音频流。发送的内容包括艺术家、标题和一个随机 ID。",
-      "learnMore": "了解更多"
     }
   },
   "track": {

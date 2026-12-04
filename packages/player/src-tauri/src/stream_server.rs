@@ -56,8 +56,30 @@ fn decode_stream_url(encoded: &str) -> Result<String, String> {
     Ok(url)
 }
 
-fn cors_headers(headers: &mut HeaderMap) {
-    headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*".parse().unwrap());
+const ALLOWED_ORIGINS: &[&str] = &["tauri://localhost", "http://tauri.localhost"];
+
+fn is_allowed_origin(origin: &str) -> bool {
+    if ALLOWED_ORIGINS.contains(&origin) {
+        return true;
+    }
+
+    // Local playback and the dev webview run on loopback. Accept loopback
+    // origins regardless of port so the stream proxy keeps working there.
+    reqwest::Url::parse(origin).is_ok_and(|parsed| {
+        parsed.scheme() == "http"
+            && matches!(parsed.host_str(), Some("127.0.0.1") | Some("localhost"))
+    })
+}
+
+fn cors_headers(headers: &mut HeaderMap, request_headers: &HeaderMap) {
+    headers.insert(header::VARY, "Origin".parse().unwrap());
+    if let Some(origin) = request_headers
+        .get(header::ORIGIN)
+        .and_then(|value| value.to_str().ok())
+        .filter(|origin| is_allowed_origin(origin))
+    {
+        headers.insert(header::ACCESS_CONTROL_ALLOW_ORIGIN, origin.parse().unwrap());
+    }
     headers.insert(
         header::ACCESS_CONTROL_ALLOW_METHODS,
         "GET, OPTIONS, HEAD".parse().unwrap(),
@@ -74,12 +96,16 @@ fn cors_headers(headers: &mut HeaderMap) {
     );
 }
 
-fn error_response(status: StatusCode, message: String) -> Response<Body> {
+fn error_response(
+    status: StatusCode,
+    message: String,
+    request_headers: &HeaderMap,
+) -> Response<Body> {
     let mut response = Response::builder()
         .status(status)
         .body(Body::from(message))
         .unwrap();
-    cors_headers(response.headers_mut());
+    cors_headers(response.headers_mut(), request_headers);
     response
 }
 
@@ -99,9 +125,43 @@ async fn proxy_stream(
         Ok(url) => url,
         Err(message) => {
             log::error!("[StreamServer] {message}");
-            return error_response(StatusCode::BAD_REQUEST, message);
+            return error_response(StatusCode::BAD_REQUEST, message, &headers);
         }
     };
+
+    let target_url = match reqwest::Url::parse(&url) {
+        Ok(parsed) => parsed,
+        Err(err) => {
+            log::error!("[StreamServer] Invalid target URL: {err}");
+            return error_response(
+                StatusCode::BAD_REQUEST,
+                format!("Invalid URL: {err}"),
+                &headers,
+            );
+        }
+    };
+
+    if target_url.scheme() == "http"
+        && !crate::net::is_allowed_cleartext_host(target_url.host_str())
+    {
+        let host = target_url.host_str().unwrap_or("<unknown>");
+        log::warn!("[StreamServer] Blocked cleartext HTTP outside loopback: {host}");
+        return error_response(
+            StatusCode::FORBIDDEN,
+            format!("Blocked cleartext HTTP outside loopback: {host}"),
+            &headers,
+        );
+    }
+
+    if crate::adblock::is_blocked_host(&target_url) {
+        let host = target_url.host_str().unwrap_or_default();
+        log::warn!("[StreamServer] Blocked by built-in adblocker: {host}");
+        return error_response(
+            StatusCode::FORBIDDEN,
+            format!("Blocked by built-in adblocker: {host}"),
+            &headers,
+        );
+    }
 
     log::debug!(
         "[StreamServer] Proxying request, range: {:?}",
@@ -119,7 +179,11 @@ async fn proxy_stream(
         Ok(response) => response,
         Err(err) => {
             log::error!("[StreamServer] Request failed: {err:?}");
-            return error_response(StatusCode::BAD_GATEWAY, format!("Failed to fetch: {err}"));
+            return error_response(
+                StatusCode::BAD_GATEWAY,
+                format!("Failed to fetch: {err}"),
+                &headers,
+            );
         }
     };
 
@@ -129,6 +193,7 @@ async fn proxy_stream(
         return error_response(
             StatusCode::from_u16(upstream_status.as_u16()).unwrap_or(StatusCode::BAD_GATEWAY),
             format!("Streaming service returned error: {upstream_status}"),
+            &headers,
         );
     }
 
@@ -146,16 +211,16 @@ async fn proxy_stream(
         }
     }
 
-    cors_headers(response.headers_mut());
+    cors_headers(response.headers_mut(), &headers);
     response
 }
 
-async fn options_handler() -> Response<Body> {
+async fn options_handler(headers: HeaderMap) -> Response<Body> {
     let mut response = Response::builder()
         .status(StatusCode::NO_CONTENT)
         .body(Body::empty())
         .unwrap();
-    cors_headers(response.headers_mut());
+    cors_headers(response.headers_mut(), &headers);
     response
 }
 
@@ -241,13 +306,19 @@ async fn serve_dir_file(
         .and_then(|s| s.to_str())
         .unwrap_or("");
     if safe_name.is_empty() {
-        return error_response(StatusCode::BAD_REQUEST, "Invalid filename".to_string());
+        return error_response(
+            StatusCode::BAD_REQUEST,
+            "Invalid filename".to_string(),
+            headers,
+        );
     }
 
     let file_path = base_dir.join(safe_name);
     let mut file = match tokio::fs::File::open(&file_path).await {
         Ok(f) => f,
-        Err(_) => return error_response(StatusCode::NOT_FOUND, "File not found".to_string()),
+        Err(_) => {
+            return error_response(StatusCode::NOT_FOUND, "File not found".to_string(), headers)
+        }
     };
 
     let meta = match file.metadata().await {
@@ -256,12 +327,13 @@ async fn serve_dir_file(
             return error_response(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 "Metadata error".to_string(),
+                headers,
             )
         }
     };
     let total_len = meta.len();
     if total_len == 0 {
-        return error_response(StatusCode::NOT_FOUND, "Empty file".to_string());
+        return error_response(StatusCode::NOT_FOUND, "Empty file".to_string(), headers);
     }
 
     let content_type = audio_content_type(safe_name);
@@ -277,7 +349,7 @@ async fn serve_dir_file(
                 .header(header::CONTENT_RANGE, format!("bytes */{total_len}"))
                 .body(Body::empty())
                 .unwrap();
-            cors_headers(resp.headers_mut());
+            cors_headers(resp.headers_mut(), headers);
             return resp;
         }
         Some(ByteRange::Partial(start, end)) => (StatusCode::PARTIAL_CONTENT, start, end),
@@ -285,7 +357,11 @@ async fn serve_dir_file(
     };
 
     if start > 0 && file.seek(std::io::SeekFrom::Start(start)).await.is_err() {
-        return error_response(StatusCode::INTERNAL_SERVER_ERROR, "Seek error".to_string());
+        return error_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Seek error".to_string(),
+            headers,
+        );
     }
 
     let length = end - start + 1;
@@ -303,7 +379,7 @@ async fn serve_dir_file(
         );
     }
     let mut resp = builder.body(Body::from_stream(stream)).unwrap();
-    cors_headers(resp.headers_mut());
+    cors_headers(resp.headers_mut(), headers);
     resp
 }
 
@@ -431,6 +507,17 @@ mod tests {
             user_agent_for_url("https://example.com/audio.mp3?c=IOS"),
             USER_AGENT
         );
+    }
+
+    #[test]
+    fn restricts_cors_to_tauri_and_loopback_origins() {
+        assert!(is_allowed_origin("tauri://localhost"));
+        assert!(is_allowed_origin("http://tauri.localhost"));
+        assert!(is_allowed_origin("http://127.0.0.1:9100"));
+        assert!(is_allowed_origin("http://localhost:1420"));
+        assert!(!is_allowed_origin("https://127.0.0.1:9100"));
+        assert!(!is_allowed_origin("https://evil.example"));
+        assert!(!is_allowed_origin("http://127.0.0.1.evil.example"));
     }
 
     #[test]

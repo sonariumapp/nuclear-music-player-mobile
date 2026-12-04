@@ -1,5 +1,19 @@
 import type { ChangelogEntry } from '../../types/changelog';
 
+export const TEST_SONARIUM_CHANGELOG: ChangelogEntry[] = [
+  {
+    date: '2026-03-03T12:00',
+    description: 'Sonarium playback engine moved to media3',
+    type: 'feature',
+    tags: [{ label: 'Playback', color: 'green' }],
+  },
+  {
+    date: '2026-03-02T12:00',
+    description: 'Fixed offline downloads losing artwork',
+    type: 'fix',
+  },
+];
+
 export const TEST_CHANGELOG: ChangelogEntry[] = [
   {
     date: '2026-03-01T22:00',
