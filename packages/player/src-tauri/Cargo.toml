@@ -74,3 +74,6 @@ tower = { version = "0.5", features = ["util"] }
 default = []
 seed-user-data = []
 
+
+[profile.release]
+strip = "symbols"

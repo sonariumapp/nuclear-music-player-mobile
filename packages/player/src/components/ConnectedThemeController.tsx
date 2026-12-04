@@ -1,16 +1,26 @@
-import { FC } from 'react';
+import { FC, useEffect } from 'react';
 
 import { ThemeController } from '@nuclearplayer/ui';
 
 import { useEffectiveDarkMode } from '../hooks/useEffectiveDarkMode';
 
 export const ConnectedThemeController: FC = () => {
-  const { effectiveIsDark, setExplicitMode } = useEffectiveDarkMode();
+  const { mode, effectiveIsDark, setMode } = useEffectiveDarkMode();
+
+  useEffect(() => {
+    try {
+      window.SonariumAndroid?.setLightSystemBars?.(!effectiveIsDark);
+    } catch {
+      // Native bridge can be missing during reload; the bars keep their
+      // previous appearance instead of taking the app down.
+    }
+  }, [effectiveIsDark]);
 
   return (
     <ThemeController
+      mode={mode}
+      onModeChange={setMode}
       isDark={effectiveIsDark}
-      onThemeChange={setExplicitMode}
       className="relative justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
     />
   );

@@ -75,9 +75,31 @@ export const useEffectiveDarkMode = () => {
   const effectiveIsDark =
     resolvedMode === 'system' ? systemDark : resolvedMode === 'dark';
 
+  useEffect(() => {
+    try {
+      if (resolvedMode === 'system') {
+        localStorage.removeItem('sonarium.theme');
+      } else {
+        localStorage.setItem('sonarium.theme', resolvedMode);
+      }
+    } catch {
+      // localStorage can be unavailable; the inline pre-paint script just
+      // falls back to the system preference.
+    }
+  }, [resolvedMode]);
+
   const setExplicitMode = (isDark: boolean) => {
     setExplicitThemeMode(isDark);
   };
 
-  return { mode: resolvedMode, effectiveIsDark, setExplicitMode };
+  const setMode = (next: ThemeMode) => {
+    if (next === 'system') {
+      void setSetting(`core.${THEME_MODE_SETTING}`, 'system');
+      void setSetting(`core.${LEGACY_DARK_SETTING}`, getSystemPrefersDark());
+      return;
+    }
+    setExplicitThemeMode(next === 'dark');
+  };
+
+  return { mode: resolvedMode, effectiveIsDark, setExplicitMode, setMode };
 };

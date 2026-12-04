@@ -23,12 +23,6 @@ import { WhatsNew } from '../views/WhatsNew';
 
 const APP_TABS = [
   {
-    id: 'shortcuts',
-    labelKey: 'shortcuts.title',
-    icon: <KeyboardIcon />,
-    view: <KeyboardShortcuts />,
-  },
-  {
     id: 'app-plugins',
     labelKey: 'plugins.title',
     icon: <BlocksIcon />,
@@ -39,6 +33,12 @@ const APP_TABS = [
     labelKey: 'themes.title',
     icon: <PaletteIcon />,
     view: <Themes />,
+  },
+  {
+    id: 'whats-new',
+    labelKey: 'whats-new.title',
+    icon: <SparklesIcon />,
+    view: <WhatsNew />,
   },
   {
     id: 'logs',
@@ -53,10 +53,10 @@ const APP_TABS = [
     view: <LibraryHealth />,
   },
   {
-    id: 'whats-new',
-    labelKey: 'whats-new.title',
-    icon: <SparklesIcon />,
-    view: <WhatsNew />,
+    id: 'shortcuts',
+    labelKey: 'shortcuts.title',
+    icon: <KeyboardIcon />,
+    view: <KeyboardShortcuts />,
   },
 ];
 

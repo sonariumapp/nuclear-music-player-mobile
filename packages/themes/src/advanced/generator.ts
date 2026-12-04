@@ -13,7 +13,7 @@ export function generateAdvancedThemeCSS(theme: AdvancedTheme): string {
 
   const parts: string[] = [];
   if (light) {
-    parts.push(`:root{${light}}`);
+    parts.push(`:root:not([data-theme='dark']){${light}}`);
   }
   if (dark) {
     parts.push(`[data-theme='dark']{${dark}}`);

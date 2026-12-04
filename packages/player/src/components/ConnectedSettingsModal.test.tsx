@@ -23,9 +23,9 @@ describe('ConnectedSettingsModal', () => {
     expect(ConnectedSettingsModalWrapper.categoryLabels).toEqual([
       'Appearance',
       'General',
+      'Playback',
       'History',
       'Integrations',
-      'Playback',
       'Plugins',
     ]);
     expect(

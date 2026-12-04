@@ -16,7 +16,7 @@ use serde_json::{json, Value};
 use tokio::sync::broadcast;
 
 use super::access::{restrict_to, Audience};
-use super::{actions, lyrics, navigation, search, views, RemoteEvent};
+use super::{actions, lyrics, navigation, search, RemoteEvent};
 use crate::bridge::{bridge::Bridge, types::BridgeError};
 
 #[derive(Clone)]
@@ -207,15 +207,8 @@ pub fn router(bridge: Bridge, events_tx: broadcast::Sender<RemoteEvent>) -> Rout
         .route("/api/navigation/back", post(navigation::back))
         .route("/api/navigation/forward", post(navigation::forward))
         .route("/api/navigation/current", get(navigation::current))
-        .merge(views_router())
         .fallback(super::frontend::serve_frontend)
         .layer(from_fn_with_state(Audience::LocalNetwork, restrict_to))
         .with_state(state)
 }
 
-fn views_router() -> Router<AppState> {
-    Router::new()
-        .route("/api/views/register", post(views::register))
-        .route("/api/views/unregister", post(views::unregister))
-        .route_layer(from_fn_with_state(Audience::ThisComputer, restrict_to))
-}

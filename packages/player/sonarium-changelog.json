@@ -1,6 +1,119 @@
 [
   {
     "date": "2026-12-04",
+    "description": "fixed the app becoming unresponsive to touch after the keyboard opened or after returning from the background",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "searching from the dashboard no longer opens a blank page; empty search shows a prompt and focuses the field",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Search",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "clearing the search box now clears the url and the old results too",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Search",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the top bar theme control now cycles system, light and dark instead of permanently opting out of the system setting",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Theme",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the saved theme is applied before the first paint, and the status and navigation bar icons now follow the app theme",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Theme",
+        "color": "purple"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the native splash now has a light and a dark background instead of always being dark",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Theme",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "removed the jam view registration endpoint that compiled untrusted code from a loopback request, and removed the unscoped upload capability",
+    "type": "security",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Security",
+        "color": "red"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "description": "notification, lock screen, bluetooth and headset transport controls now drive the webview player, the media session mirrors the real playing state, and unplugging headphones pauses playback",
     "type": "fix",
     "tags": [

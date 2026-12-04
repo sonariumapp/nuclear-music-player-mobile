@@ -19,6 +19,7 @@ import { initMpdHandler } from './services/mpd';
 import { initPlaybackEventBridge } from './services/playbackEventBridge';
 import { hydratePluginsFromRegistry } from './services/plugins/pluginBootstrap';
 import { providersHost } from './services/providersHost';
+import { getEffectiveDark } from './services/themePreference';
 import { ytdlpHost } from './services/ytdlpHost';
 import { initializeDownloadStore } from './stores/downloadStore';
 import { initializeFavoritesStore } from './stores/favoritesStore';
@@ -143,6 +144,13 @@ export const initPlayerApp = async (
     .then(() => initLanguage())
     .then(() => initThemes())
     .then(() => startBackgroundTasks());
+
+  // Apply the persisted mode before the first React paint so explicit light
+  // or dark users do not see the opposite theme flash in.
+  document.documentElement.setAttribute(
+    'data-theme',
+    getEffectiveDark() ? 'dark' : 'light',
+  );
 
   root.render(
     <React.StrictMode>

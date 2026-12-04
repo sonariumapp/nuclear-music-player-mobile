@@ -25,6 +25,7 @@ import org.json.JSONObject
 class SonariumAndroidBridge(
   private val context: Context,
   private val onShakeConfig: (Boolean, String) -> Unit,
+  private val onLightSystemBars: (Boolean) -> Unit,
 ) {
   @JavascriptInterface
   fun isPowerSaveMode(): Boolean {
@@ -98,6 +99,11 @@ class SonariumAndroidBridge(
   @JavascriptInterface
   fun setShakeToSkip(enabled: Boolean, sensitivity: String) {
     onShakeConfig(enabled, sensitivity)
+  }
+
+  @JavascriptInterface
+  fun setLightSystemBars(light: Boolean) {
+    onLightSystemBars(light)
   }
 
   /** Opens the native Android Share Sheet for sharing a song or playlist link/text. */
@@ -249,9 +255,24 @@ class SonariumAndroidBridge(
   @JavascriptInterface
   fun exportToPublicDownloads(sourcePath: String, displayName: String, mimeType: String): String {
     return try {
-      val srcFile = File(sourcePath)
+      val srcFile = try {
+        File(sourcePath).canonicalFile
+      } catch (_: Exception) {
+        return "ERROR: invalid source file"
+      }
       if (!srcFile.exists() || !srcFile.isFile) {
         return "ERROR: source file not found"
+      }
+      val appRoots = listOfNotNull(
+        context.filesDir,
+        context.cacheDir,
+        context.noBackupFilesDir,
+        context.getExternalFilesDir(null),
+      ).map { it.canonicalPath }
+      if (appRoots.none { root ->
+          srcFile.path == root || srcFile.path.startsWith(root + File.separator)
+        }) {
+        return "ERROR: source outside app storage"
       }
       val safeName = displayName
         .replace(Regex("[/\\\\:*?\"<>|]"), "_")

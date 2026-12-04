@@ -15,12 +15,12 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.os.SystemClock
-import android.view.View
 import android.webkit.WebView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import kotlin.math.sqrt
 
 class MainActivity : TauriActivity() {
@@ -124,6 +124,7 @@ class MainActivity : TauriActivity() {
       window.isStatusBarContrastEnforced = false
       window.isNavigationBarContrastEnforced = false
     }
+    applyLightSystemBars(false)
     applyRefreshRate()
     ContextCompat.registerReceiver(
       this,
@@ -170,6 +171,7 @@ class MainActivity : TauriActivity() {
         onShakeConfig = { enabled, sensitivity ->
           updateShakeSensor(enabled, sensitivity)
         },
+        onLightSystemBars = { light -> applyLightSystemBars(light) },
       ),
       "SonariumAndroid",
     )
@@ -191,19 +193,36 @@ class MainActivity : TauriActivity() {
     }
   }
 
+  private fun applyLightSystemBars(light: Boolean) {
+    runOnUiThread {
+      WindowInsetsControllerCompat(window, window.decorView).apply {
+        isAppearanceLightStatusBars = light
+        isAppearanceLightNavigationBars = light
+      }
+    }
+  }
+
+  override fun onResume() {
+    super.onResume()
+    appWebView?.onResume()
+    appWebView?.resumeTimers()
+    appWebView?.requestFocus()
+  }
+
   override fun onPause() {
     super.onPause()
-    // Keep WebView audio and JS timers alive for background music playback and queue transitions
-    appWebView?.onResume()
+    // Keep JS timers alive for background audio and queue transitions. Do not
+    // call WebView.onResume() here: resuming a stopped view confuses the input
+    // dispatcher and has caused "no focused window" ANRs on OxygenOS.
     appWebView?.resumeTimers()
   }
 
   override fun onStop() {
     super.onStop()
-    // Prevent Android from suspending WebView audio decoding / JS timers when screen locks or app is backgrounded
-    appWebView?.onResume()
+    // Keep timers alive with the screen off. Never force the WebView window to
+    // VISIBLE here; that makes the window visible to SurfaceFlinger but not
+    // focusable to InputDispatcher.
     appWebView?.resumeTimers()
-    appWebView?.dispatchWindowVisibilityChanged(View.VISIBLE)
   }
 
   override fun onDestroy() {

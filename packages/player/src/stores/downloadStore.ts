@@ -26,6 +26,7 @@ const getCachedAppDataDir = (): Promise<string> => {
 declare global {
   interface Window {
     SonariumAndroid?: {
+      setLightSystemBars?: (light: boolean) => void;
       exportToPublicDownloads: (
         sourcePath: string,
         displayName: string,

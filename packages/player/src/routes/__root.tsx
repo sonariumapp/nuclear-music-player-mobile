@@ -187,6 +187,11 @@ const RootComponent = () => {
                   label={t('dashboard')}
                 />
                 <SidebarNavigationItem
+                  to="/playlists"
+                  icon={<ListMusicIcon />}
+                  label={t('playlists')}
+                />
+                <SidebarNavigationItem
                   to="/favorites/albums"
                   icon={<DiscIcon />}
                   label={t('favoriteAlbums')}
@@ -200,11 +205,6 @@ const RootComponent = () => {
                   to="/favorites/artists"
                   icon={<UserIcon />}
                   label={t('favoriteArtists')}
-                />
-                <SidebarNavigationItem
-                  to="/playlists"
-                  icon={<ListMusicIcon />}
-                  label={t('playlists')}
                 />
                 <SidebarNavigationItem
                   to="/history"

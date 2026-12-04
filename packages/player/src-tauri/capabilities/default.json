@@ -167,7 +167,6 @@
       ]
     },
     "store:default",
-    "upload:default",
     "opener:default",
     {
       "identifier": "opener:allow-reveal-item-in-dir",

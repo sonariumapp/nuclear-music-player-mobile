@@ -98,63 +98,6 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                   class="scrollbar-hide flex min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-col md:flex-wrap md:overflow-visible md:pb-0"
                 >
                   <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
-                    data-headlessui-state=""
-                    data-testid="settings-navigation-item-shortcuts"
-                    type="button"
-                  >
-                    <span
-                      class="shrink-0"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        class="lucide lucide-keyboard"
-                        fill="none"
-                        height="24"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        viewBox="0 0 24 24"
-                        width="24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M10 8h.01"
-                        />
-                        <path
-                          d="M12 12h.01"
-                        />
-                        <path
-                          d="M14 8h.01"
-                        />
-                        <path
-                          d="M16 12h.01"
-                        />
-                        <path
-                          d="M18 8h.01"
-                        />
-                        <path
-                          d="M6 8h.01"
-                        />
-                        <path
-                          d="M7 16h10"
-                        />
-                        <path
-                          d="M8 12h.01"
-                        />
-                        <rect
-                          height="16"
-                          rx="2"
-                          width="20"
-                          x="2"
-                          y="4"
-                        />
-                      </svg>
-                    </span>
-                    Key Shortcuts
-                  </button>
-                  <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary border-border shadow-shadow border-(length:--border-width) hover:translate-x-shadow-x hover:translate-y-shadow-y hover:shadow-none active:translate-x-shadow-x active:translate-y-shadow-y active:shadow-none max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
                     data-testid="settings-navigation-item-app-plugins"
@@ -246,6 +189,46 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
+                    data-testid="settings-navigation-item-whats-new"
+                    type="button"
+                  >
+                    <span
+                      class="shrink-0"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="lucide lucide-sparkles"
+                        fill="none"
+                        height="24"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+                        />
+                        <path
+                          d="M20 2v4"
+                        />
+                        <path
+                          d="M22 4h-4"
+                        />
+                        <circle
+                          cx="4"
+                          cy="20"
+                          r="2"
+                        />
+                      </svg>
+                    </span>
+                    What's New
+                  </button>
+                  <button
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    data-headlessui-state=""
                     data-testid="settings-navigation-item-logs"
                     type="button"
                   >
@@ -313,7 +296,7 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
-                    data-testid="settings-navigation-item-whats-new"
+                    data-testid="settings-navigation-item-shortcuts"
                     type="button"
                   >
                     <span
@@ -321,7 +304,7 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                     >
                       <svg
                         aria-hidden="true"
-                        class="lucide lucide-sparkles"
+                        class="lucide lucide-keyboard"
                         fill="none"
                         height="24"
                         stroke="currentColor"
@@ -333,22 +316,39 @@ exports[`Plugin Store > (Snapshot) renders the plugin store with plugins from th
                         xmlns="http://www.w3.org/2000/svg"
                       >
                         <path
-                          d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+                          d="M10 8h.01"
                         />
                         <path
-                          d="M20 2v4"
+                          d="M12 12h.01"
                         />
                         <path
-                          d="M22 4h-4"
+                          d="M14 8h.01"
                         />
-                        <circle
-                          cx="4"
-                          cy="20"
-                          r="2"
+                        <path
+                          d="M16 12h.01"
+                        />
+                        <path
+                          d="M18 8h.01"
+                        />
+                        <path
+                          d="M6 8h.01"
+                        />
+                        <path
+                          d="M7 16h10"
+                        />
+                        <path
+                          d="M8 12h.01"
+                        />
+                        <rect
+                          height="16"
+                          rx="2"
+                          width="20"
+                          x="2"
+                          y="4"
                         />
                       </svg>
                     </span>
-                    What's New
+                    Key Shortcuts
                   </button>
                 </div>
               </div>

@@ -237,7 +237,9 @@
     },
     "empty-state": "No metadata plugin installed",
     "empty-state-description": "Install a metadata plugin to search for music.",
-    "empty-state-action": "Browse plugins"
+    "empty-state-action": "Browse plugins",
+    "start-title": "Search for music",
+    "start-description": "Type an artist, album or track in the search bar above."
   },
   "artist": {
     "title": "Artist",

@@ -872,6 +872,22 @@ export const MobileAndroidShell: FC = () => {
 
           <button
             className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
+              offlineDrawerOpen ? 'text-primary' : 'text-foreground/60'
+            }`}
+            onClick={() => {
+              haptic('light');
+              setNowPlayingOpen(false);
+              setOfflineDrawerOpen(!offlineDrawerOpen);
+            }}
+          >
+            <FolderDown size={22} strokeWidth={offlineDrawerOpen ? 2.4 : 2} />
+            <span className="text-[11px] leading-none font-medium">
+              Downloads
+            </span>
+          </button>
+
+          <button
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
               nowPlayingOpen && nowPlayingTab === 'dsp'
                 ? 'text-primary'
                 : 'text-foreground/60'
@@ -888,22 +904,6 @@ export const MobileAndroidShell: FC = () => {
               strokeWidth={nowPlayingOpen && nowPlayingTab === 'dsp' ? 2.4 : 2}
             />
             <span className="text-[11px] leading-none font-medium">EQ</span>
-          </button>
-
-          <button
-            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 transition-colors active:scale-95 ${
-              offlineDrawerOpen ? 'text-primary' : 'text-foreground/60'
-            }`}
-            onClick={() => {
-              haptic('light');
-              setNowPlayingOpen(false);
-              setOfflineDrawerOpen(!offlineDrawerOpen);
-            }}
-          >
-            <FolderDown size={22} strokeWidth={offlineDrawerOpen ? 2.4 : 2} />
-            <span className="text-[11px] leading-none font-medium">
-              Downloads
-            </span>
           </button>
         </nav>
       </div>

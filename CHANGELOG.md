@@ -2,6 +2,34 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.7] - 2026-12-04
+
+hotfix for the beta.6 input, search and theme regressions.
+
+### fixed
+
+- the app could stop accepting touch input after the keyboard opened or after
+  returning from the background. the webview no longer forces its window
+  visible while the activity is stopped, and the activity now resizes for the
+  keyboard.
+- search from the dashboard opened a blank page. an empty search now shows a
+  prompt and focuses the search field.
+- clearing the search box now clears the url and the results instead of
+  leaving stale results behind.
+- the top bar theme control is now system, light, dark instead of a switch
+  that always opts out of the system setting.
+- the saved theme is applied before the first paint, and the status and
+  navigation bar icons follow the app theme.
+- the native splash has a light and a dark background instead of always dark.
+- marketplace themes without a dark block no longer produce light text on a
+  light background.
+- jam's `/api/views/register` endpoint is removed. it compiled untrusted tsx
+  from a loopback request.
+- the unscoped `upload:default` capability is removed.
+- `exportToPublicDownloads` is restricted to app data.
+- release builds strip native symbols, and the devtools packages are no
+  longer runtime dependencies.
+
 ## [1.0.0-beta.6] - 2026-12-04
 
 the cleanup and audio pass.
@@ -257,7 +285,8 @@ first beta. the rebrand release.
 - telemetry remnants, mpd and discord on android, onnx runtime
 - fake bank modal, vinyl mode, desktop leftovers in the bundle
 
-[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.6...HEAD
+[Unreleased]: https://github.com/sonariumapp/sonarium/compare/v1.0.0-beta.7...HEAD
+[1.0.0-beta.7]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.7
 [1.0.0-beta.6]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.6
 [1.0.0-beta.5]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.5
 [1.0.0-beta.4]: https://github.com/sonariumapp/sonarium/releases/tag/v1.0.0-beta.4

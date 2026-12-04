@@ -5,7 +5,6 @@ mod lyrics;
 mod navigation;
 mod routes;
 mod search;
-mod views;
 
 use std::{net::SocketAddr, sync::Arc, time::Duration};
 

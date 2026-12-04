@@ -103,6 +103,14 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
+                    data-testid="settings-navigation-item-playback"
+                    type="button"
+                  >
+                    Playback
+                  </button>
+                  <button
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    data-headlessui-state=""
                     data-testid="settings-navigation-item-history"
                     type="button"
                   >
@@ -115,14 +123,6 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     type="button"
                   >
                     Integrations
-                  </button>
-                  <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
-                    data-headlessui-state=""
-                    data-testid="settings-navigation-item-playback"
-                    type="button"
-                  >
-                    Playback
                   </button>
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
@@ -146,63 +146,6 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                 <div
                   class="scrollbar-hide flex min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1 md:flex-col md:flex-wrap md:overflow-visible md:pb-0"
                 >
-                  <button
-                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
-                    data-headlessui-state=""
-                    data-testid="settings-navigation-item-shortcuts"
-                    type="button"
-                  >
-                    <span
-                      class="shrink-0"
-                    >
-                      <svg
-                        aria-hidden="true"
-                        class="lucide lucide-keyboard"
-                        fill="none"
-                        height="24"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        viewBox="0 0 24 24"
-                        width="24"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M10 8h.01"
-                        />
-                        <path
-                          d="M12 12h.01"
-                        />
-                        <path
-                          d="M14 8h.01"
-                        />
-                        <path
-                          d="M16 12h.01"
-                        />
-                        <path
-                          d="M18 8h.01"
-                        />
-                        <path
-                          d="M6 8h.01"
-                        />
-                        <path
-                          d="M7 16h10"
-                        />
-                        <path
-                          d="M8 12h.01"
-                        />
-                        <rect
-                          height="16"
-                          rx="2"
-                          width="20"
-                          x="2"
-                          y="4"
-                        />
-                      </svg>
-                    </span>
-                    Key Shortcuts
-                  </button>
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
@@ -295,6 +238,46 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
+                    data-testid="settings-navigation-item-whats-new"
+                    type="button"
+                  >
+                    <span
+                      class="shrink-0"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        class="lucide lucide-sparkles"
+                        fill="none"
+                        height="24"
+                        stroke="currentColor"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        viewBox="0 0 24 24"
+                        width="24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+                        />
+                        <path
+                          d="M20 2v4"
+                        />
+                        <path
+                          d="M22 4h-4"
+                        />
+                        <circle
+                          cx="4"
+                          cy="20"
+                          r="2"
+                        />
+                      </svg>
+                    </span>
+                    What's New
+                  </button>
+                  <button
+                    class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
+                    data-headlessui-state=""
                     data-testid="settings-navigation-item-logs"
                     type="button"
                   >
@@ -362,7 +345,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                   <button
                     class="inline-flex cursor-pointer items-center rounded-md transition-all outline-none disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 h-11 shrink-0 justify-start gap-2 px-3 py-2 text-sm whitespace-nowrap md:h-10 md:w-full md:px-4 md:py-2 md:text-sm"
                     data-headlessui-state=""
-                    data-testid="settings-navigation-item-whats-new"
+                    data-testid="settings-navigation-item-shortcuts"
                     type="button"
                   >
                     <span
@@ -370,7 +353,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                     >
                       <svg
                         aria-hidden="true"
-                        class="lucide lucide-sparkles"
+                        class="lucide lucide-keyboard"
                         fill="none"
                         height="24"
                         stroke="currentColor"
@@ -382,22 +365,39 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                         xmlns="http://www.w3.org/2000/svg"
                       >
                         <path
-                          d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"
+                          d="M10 8h.01"
                         />
                         <path
-                          d="M20 2v4"
+                          d="M12 12h.01"
                         />
                         <path
-                          d="M22 4h-4"
+                          d="M14 8h.01"
                         />
-                        <circle
-                          cx="4"
-                          cy="20"
-                          r="2"
+                        <path
+                          d="M16 12h.01"
+                        />
+                        <path
+                          d="M18 8h.01"
+                        />
+                        <path
+                          d="M6 8h.01"
+                        />
+                        <path
+                          d="M7 16h10"
+                        />
+                        <path
+                          d="M8 12h.01"
+                        />
+                        <rect
+                          height="16"
+                          rx="2"
+                          width="20"
+                          x="2"
+                          y="4"
                         />
                       </svg>
                     </span>
-                    What's New
+                    Key Shortcuts
                   </button>
                 </div>
               </div>
@@ -826,6 +826,411 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                           class="border-foreground/10 my-10"
                         />
                         <div
+                          data-testid="settings-section-playback"
+                        >
+                          <section
+                            class="flex w-full flex-col items-start justify-start mb-0"
+                          >
+                            <h2
+                              class="mb-3 flex w-full flex-0 flex-row text-left text-2xl font-bold"
+                            >
+                              Playback
+                            </h2>
+                            <div
+                              class="flex w-full flex-1 flex-col"
+                            >
+                              <div
+                                class="flex flex-col gap-6"
+                              >
+                                <div
+                                  class="relative flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="select-:r10:"
+                                    id="select-:r10:-label"
+                                  >
+                                    Shuffle mode
+                                  </label>
+                                  <button
+                                    aria-expanded="false"
+                                    aria-haspopup="listbox"
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
+                                    data-headlessui-state=""
+                                    id="select-:r10:"
+                                    type="button"
+                                  >
+                                    <span
+                                      class="flex min-w-0 items-center gap-2"
+                                    >
+                                      <span
+                                        class="truncate"
+                                      >
+                                        Fully random
+                                      </span>
+                                    </span>
+                                    <span
+                                      class="flex items-center"
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        class="lucide lucide-chevron-down text-foreground transition-transform"
+                                        fill="none"
+                                        height="16"
+                                        stroke="currentColor"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        viewBox="0 0 24 24"
+                                        width="16"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="m6 9 6 6 6-6"
+                                        />
+                                      </svg>
+                                    </span>
+                                  </button>
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="select-:r10:-description"
+                                  >
+                                    How shuffled queues are ordered. Explore favors tracks you listen to less, balanced sits between the two.
+                                  </p>
+                                </div>
+                                <div
+                                  class="relative flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="select-:r17:"
+                                    id="select-:r17:-label"
+                                  >
+                                    ReplayGain
+                                  </label>
+                                  <button
+                                    aria-expanded="false"
+                                    aria-haspopup="listbox"
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
+                                    data-headlessui-state=""
+                                    id="select-:r17:"
+                                    type="button"
+                                  >
+                                    <span
+                                      class="flex min-w-0 items-center gap-2"
+                                    >
+                                      <span
+                                        class="truncate"
+                                      >
+                                        Off
+                                      </span>
+                                    </span>
+                                    <span
+                                      class="flex items-center"
+                                    >
+                                      <svg
+                                        aria-hidden="true"
+                                        class="lucide lucide-chevron-down text-foreground transition-transform"
+                                        fill="none"
+                                        height="16"
+                                        stroke="currentColor"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        viewBox="0 0 24 24"
+                                        width="16"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                      >
+                                        <path
+                                          d="m6 9 6 6 6-6"
+                                        />
+                                      </svg>
+                                    </span>
+                                  </button>
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="select-:r17:-description"
+                                  >
+                                    Normalize loudness from track or album ReplayGain tags (MP3, FLAC, OGG, OPUS, MP4). Off by default.
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex flex-col gap-2"
+                                >
+                                  <div
+                                    class="flex items-center gap-3"
+                                  >
+                                    <button
+                                      aria-checked="false"
+                                      aria-label="DSP bypass / external EQ"
+                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
+                                      data-headlessui-state=""
+                                      id="headlessui-switch-:r1e:"
+                                      role="switch"
+                                      tabindex="0"
+                                      type="button"
+                                    >
+                                      <span
+                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
+                                      />
+                                    </button>
+                                    <span
+                                      class="text-foreground text-sm font-semibold"
+                                    >
+                                      DSP bypass / external EQ
+                                    </span>
+                                  </div>
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                  >
+                                    Bypass Sonarium DSP so a USB DAC or system equalizer such as Wavelet handles the stream. WebView audio is still decoded and mixed by Android, so this is not a bit-perfect guarantee.
+                                  </p>
+                                </div>
+                                <div
+                                  class="px-2"
+                                >
+                                  <div
+                                    class="flex w-full flex-col gap-2"
+                                  >
+                                    <div
+                                      class="flex w-full items-center justify-between text-sm"
+                                    >
+                                      <label
+                                        class="text-foreground font-semibold"
+                                        for=":r1f:"
+                                        id=":r1f:-label"
+                                      >
+                                        Discovery variety
+                                      </label>
+                                      <span
+                                        class="text-foreground/60"
+                                      >
+                                        0.5
+                                      </span>
+                                    </div>
+                                    <p
+                                      class="text-foreground/60 text-xs"
+                                    >
+                                      How far recommendations deviate from your current listening. Lower is closer.
+                                    </p>
+                                    <div
+                                      class="relative h-6 w-full overscroll-contain"
+                                    >
+                                      <div
+                                        class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2"
+                                      >
+                                        <div
+                                          class="border-border surface-input relative h-3 w-full rounded-md border-(length:--border-width)"
+                                        >
+                                          <div
+                                            class="bg-primary absolute top-0 left-0 h-full rounded-l"
+                                            style="width: 50%;"
+                                          />
+                                          <div
+                                            class="border-border bg-input absolute top-1/2 -ml-2 h-5 w-5 -translate-y-1/2 rounded-full border-(length:--border-width)"
+                                            style="left: 50%;"
+                                          />
+                                        </div>
+                                      </div>
+                                      <input
+                                        aria-labelledby=":r1f:-label"
+                                        aria-valuemax="1"
+                                        aria-valuemin="0"
+                                        aria-valuenow="0.5"
+                                        aria-valuetext="0.5"
+                                        class="absolute inset-0 z-[1] h-6 w-full appearance-none opacity-0 cursor-pointer"
+                                        id=":r1f:"
+                                        max="1"
+                                        min="0"
+                                        step="0.05"
+                                        type="range"
+                                        value="0.5"
+                                      />
+                                    </div>
+                                    <div
+                                      class="text-foreground/60 flex w-full justify-between text-xs"
+                                    >
+                                      <span>
+                                        Less crazy
+                                      </span>
+                                      <span>
+                                        More crazy
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div
+                                  class="flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="input-:r1g:"
+                                    id="input-:r1g:-label"
+                                  >
+                                    Skip duration
+                                  </label>
+                                  <input
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                    data-headlessui-state=""
+                                    id="input-:r1g:"
+                                    inputmode="numeric"
+                                    type="number"
+                                    value="5"
+                                  />
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="input-:r1g:-description"
+                                  >
+                                    Number of seconds to skip forward/backward
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="input-:r1i:"
+                                    id="input-:r1i:-label"
+                                  >
+                                    Crossfade
+                                  </label>
+                                  <input
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                    data-headlessui-state=""
+                                    id="input-:r1i:"
+                                    inputmode="numeric"
+                                    type="number"
+                                    value="0"
+                                  />
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="input-:r1i:-description"
+                                  >
+                                    Crossfade duration between tracks in milliseconds
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="input-:r1k:"
+                                    id="input-:r1k:-label"
+                                  >
+                                    Stream expiry time
+                                  </label>
+                                  <input
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                    data-headlessui-state=""
+                                    id="input-:r1k:"
+                                    inputmode="numeric"
+                                    type="number"
+                                    value="3600000"
+                                  />
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="input-:r1k:-description"
+                                  >
+                                    How long before a resolved stream URL is considered expired and needs re-resolution
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex w-full flex-col gap-2"
+                                >
+                                  <label
+                                    class="text-foreground text-sm font-semibold"
+                                    for="input-:r1m:"
+                                    id="input-:r1m:-label"
+                                  >
+                                    Stream resolution retries
+                                  </label>
+                                  <input
+                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
+                                    data-headlessui-state=""
+                                    id="input-:r1m:"
+                                    inputmode="numeric"
+                                    type="number"
+                                    value="3"
+                                  />
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                    id="input-:r1m:-description"
+                                  >
+                                    Number of times to retry resolving a stream URL before moving to the next candidate
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex flex-col gap-2"
+                                >
+                                  <div
+                                    class="flex items-center gap-3"
+                                  >
+                                    <button
+                                      aria-checked="false"
+                                      aria-label="Auto-download played songs"
+                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
+                                      data-headlessui-state=""
+                                      id="headlessui-switch-:r1o:"
+                                      role="switch"
+                                      tabindex="0"
+                                      type="button"
+                                    >
+                                      <span
+                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
+                                      />
+                                    </button>
+                                    <span
+                                      class="text-foreground text-sm font-semibold"
+                                    >
+                                      Auto-download played songs
+                                    </span>
+                                  </div>
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                  >
+                                    Automatically save played songs for offline playback. Off by default to save storage space.
+                                  </p>
+                                </div>
+                                <div
+                                  class="flex flex-col gap-2"
+                                >
+                                  <div
+                                    class="flex items-center gap-3"
+                                  >
+                                    <button
+                                      aria-checked="false"
+                                      aria-label="Export downloads to Downloads folder"
+                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
+                                      data-headlessui-state=""
+                                      id="headlessui-switch-:r1p:"
+                                      role="switch"
+                                      tabindex="0"
+                                      type="button"
+                                    >
+                                      <span
+                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
+                                      />
+                                    </button>
+                                    <span
+                                      class="text-foreground text-sm font-semibold"
+                                    >
+                                      Export downloads to Downloads folder
+                                    </span>
+                                  </div>
+                                  <p
+                                    class="text-foreground/60 text-sm select-none"
+                                  >
+                                    Also save an extra copy of downloaded songs in your system Downloads/Sonarium folder.
+                                  </p>
+                                </div>
+                              </div>
+                            </div>
+                          </section>
+                        </div>
+                        <hr
+                          class="border-foreground/10 my-10"
+                        />
+                        <div
                           data-testid="settings-section-history"
                         >
                           <section
@@ -854,7 +1259,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-checked=""
                                       data-headlessui-state="checked"
-                                      id="headlessui-switch-:r10:"
+                                      id="headlessui-switch-:r1q:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -910,7 +1315,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Sonarium Jam"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r11:"
+                                      id="headlessui-switch-:r1r:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1050,7 +1455,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Enable MPD Server"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r12:"
+                                      id="headlessui-switch-:r1s:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1138,7 +1543,7 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                       aria-label="Discord Rich Presence"
                                       class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
                                       data-headlessui-state=""
-                                      id="headlessui-switch-:r13:"
+                                      id="headlessui-switch-:r1t:"
                                       role="switch"
                                       tabindex="0"
                                       type="button"
@@ -1157,411 +1562,6 @@ exports[`Settings view > (Snapshot) renders the settings view 1`] = `
                                     class="text-foreground/60 text-sm select-none"
                                   >
                                     Show what you're listening to on your Discord profile.
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          </section>
-                        </div>
-                        <hr
-                          class="border-foreground/10 my-10"
-                        />
-                        <div
-                          data-testid="settings-section-playback"
-                        >
-                          <section
-                            class="flex w-full flex-col items-start justify-start mb-0"
-                          >
-                            <h2
-                              class="mb-3 flex w-full flex-0 flex-row text-left text-2xl font-bold"
-                            >
-                              Playback
-                            </h2>
-                            <div
-                              class="flex w-full flex-1 flex-col"
-                            >
-                              <div
-                                class="flex flex-col gap-6"
-                              >
-                                <div
-                                  class="relative flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="select-:r14:"
-                                    id="select-:r14:-label"
-                                  >
-                                    Shuffle mode
-                                  </label>
-                                  <button
-                                    aria-expanded="false"
-                                    aria-haspopup="listbox"
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
-                                    data-headlessui-state=""
-                                    id="select-:r14:"
-                                    type="button"
-                                  >
-                                    <span
-                                      class="flex min-w-0 items-center gap-2"
-                                    >
-                                      <span
-                                        class="truncate"
-                                      >
-                                        Fully random
-                                      </span>
-                                    </span>
-                                    <span
-                                      class="flex items-center"
-                                    >
-                                      <svg
-                                        aria-hidden="true"
-                                        class="lucide lucide-chevron-down text-foreground transition-transform"
-                                        fill="none"
-                                        height="16"
-                                        stroke="currentColor"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        viewBox="0 0 24 24"
-                                        width="16"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          d="m6 9 6 6 6-6"
-                                        />
-                                      </svg>
-                                    </span>
-                                  </button>
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="select-:r14:-description"
-                                  >
-                                    How shuffled queues are ordered. Explore favors tracks you listen to less, balanced sits between the two.
-                                  </p>
-                                </div>
-                                <div
-                                  class="relative flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="select-:r1b:"
-                                    id="select-:r1b:-label"
-                                  >
-                                    ReplayGain
-                                  </label>
-                                  <button
-                                    aria-expanded="false"
-                                    aria-haspopup="listbox"
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted relative flex w-full items-center justify-between rounded-md border-(length:--border-width) text-left transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 surface-primary px-3 py-2 text-sm"
-                                    data-headlessui-state=""
-                                    id="select-:r1b:"
-                                    type="button"
-                                  >
-                                    <span
-                                      class="flex min-w-0 items-center gap-2"
-                                    >
-                                      <span
-                                        class="truncate"
-                                      >
-                                        Off
-                                      </span>
-                                    </span>
-                                    <span
-                                      class="flex items-center"
-                                    >
-                                      <svg
-                                        aria-hidden="true"
-                                        class="lucide lucide-chevron-down text-foreground transition-transform"
-                                        fill="none"
-                                        height="16"
-                                        stroke="currentColor"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        viewBox="0 0 24 24"
-                                        width="16"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                      >
-                                        <path
-                                          d="m6 9 6 6 6-6"
-                                        />
-                                      </svg>
-                                    </span>
-                                  </button>
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="select-:r1b:-description"
-                                  >
-                                    Normalize loudness from track or album ReplayGain tags (MP3, FLAC, OGG, OPUS, MP4). Off by default.
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex flex-col gap-2"
-                                >
-                                  <div
-                                    class="flex items-center gap-3"
-                                  >
-                                    <button
-                                      aria-checked="false"
-                                      aria-label="DSP bypass / external EQ"
-                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
-                                      data-headlessui-state=""
-                                      id="headlessui-switch-:r1i:"
-                                      role="switch"
-                                      tabindex="0"
-                                      type="button"
-                                    >
-                                      <span
-                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
-                                      />
-                                    </button>
-                                    <span
-                                      class="text-foreground text-sm font-semibold"
-                                    >
-                                      DSP bypass / external EQ
-                                    </span>
-                                  </div>
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                  >
-                                    Bypass Sonarium DSP so a USB DAC or system equalizer such as Wavelet handles the stream. WebView audio is still decoded and mixed by Android, so this is not a bit-perfect guarantee.
-                                  </p>
-                                </div>
-                                <div
-                                  class="px-2"
-                                >
-                                  <div
-                                    class="flex w-full flex-col gap-2"
-                                  >
-                                    <div
-                                      class="flex w-full items-center justify-between text-sm"
-                                    >
-                                      <label
-                                        class="text-foreground font-semibold"
-                                        for=":r1j:"
-                                        id=":r1j:-label"
-                                      >
-                                        Discovery variety
-                                      </label>
-                                      <span
-                                        class="text-foreground/60"
-                                      >
-                                        0.5
-                                      </span>
-                                    </div>
-                                    <p
-                                      class="text-foreground/60 text-xs"
-                                    >
-                                      How far recommendations deviate from your current listening. Lower is closer.
-                                    </p>
-                                    <div
-                                      class="relative h-6 w-full overscroll-contain"
-                                    >
-                                      <div
-                                        class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2"
-                                      >
-                                        <div
-                                          class="border-border surface-input relative h-3 w-full rounded-md border-(length:--border-width)"
-                                        >
-                                          <div
-                                            class="bg-primary absolute top-0 left-0 h-full rounded-l"
-                                            style="width: 50%;"
-                                          />
-                                          <div
-                                            class="border-border bg-input absolute top-1/2 -ml-2 h-5 w-5 -translate-y-1/2 rounded-full border-(length:--border-width)"
-                                            style="left: 50%;"
-                                          />
-                                        </div>
-                                      </div>
-                                      <input
-                                        aria-labelledby=":r1j:-label"
-                                        aria-valuemax="1"
-                                        aria-valuemin="0"
-                                        aria-valuenow="0.5"
-                                        aria-valuetext="0.5"
-                                        class="absolute inset-0 z-[1] h-6 w-full appearance-none opacity-0 cursor-pointer"
-                                        id=":r1j:"
-                                        max="1"
-                                        min="0"
-                                        step="0.05"
-                                        type="range"
-                                        value="0.5"
-                                      />
-                                    </div>
-                                    <div
-                                      class="text-foreground/60 flex w-full justify-between text-xs"
-                                    >
-                                      <span>
-                                        Less crazy
-                                      </span>
-                                      <span>
-                                        More crazy
-                                      </span>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div
-                                  class="flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="input-:r1k:"
-                                    id="input-:r1k:-label"
-                                  >
-                                    Skip duration
-                                  </label>
-                                  <input
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
-                                    data-headlessui-state=""
-                                    id="input-:r1k:"
-                                    inputmode="numeric"
-                                    type="number"
-                                    value="5"
-                                  />
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="input-:r1k:-description"
-                                  >
-                                    Number of seconds to skip forward/backward
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="input-:r1m:"
-                                    id="input-:r1m:-label"
-                                  >
-                                    Crossfade
-                                  </label>
-                                  <input
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
-                                    data-headlessui-state=""
-                                    id="input-:r1m:"
-                                    inputmode="numeric"
-                                    type="number"
-                                    value="0"
-                                  />
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="input-:r1m:-description"
-                                  >
-                                    Crossfade duration between tracks in milliseconds
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="input-:r1o:"
-                                    id="input-:r1o:-label"
-                                  >
-                                    Stream expiry time
-                                  </label>
-                                  <input
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
-                                    data-headlessui-state=""
-                                    id="input-:r1o:"
-                                    inputmode="numeric"
-                                    type="number"
-                                    value="3600000"
-                                  />
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="input-:r1o:-description"
-                                  >
-                                    How long before a resolved stream URL is considered expired and needs re-resolution
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex w-full flex-col gap-2"
-                                >
-                                  <label
-                                    class="text-foreground text-sm font-semibold"
-                                    for="input-:r1q:"
-                                    id="input-:r1q:-label"
-                                  >
-                                    Stream resolution retries
-                                  </label>
-                                  <input
-                                    class="border-border focus-visible:ring-ring focus-visible:ring-offset-muted w-full px-3 transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none surface-input placeholder:text-input-foreground/60 h-10 rounded-md border-(length:--border-width)"
-                                    data-headlessui-state=""
-                                    id="input-:r1q:"
-                                    inputmode="numeric"
-                                    type="number"
-                                    value="3"
-                                  />
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                    id="input-:r1q:-description"
-                                  >
-                                    Number of times to retry resolving a stream URL before moving to the next candidate
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex flex-col gap-2"
-                                >
-                                  <div
-                                    class="flex items-center gap-3"
-                                  >
-                                    <button
-                                      aria-checked="false"
-                                      aria-label="Auto-download played songs"
-                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
-                                      data-headlessui-state=""
-                                      id="headlessui-switch-:r1s:"
-                                      role="switch"
-                                      tabindex="0"
-                                      type="button"
-                                    >
-                                      <span
-                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
-                                      />
-                                    </button>
-                                    <span
-                                      class="text-foreground text-sm font-semibold"
-                                    >
-                                      Auto-download played songs
-                                    </span>
-                                  </div>
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                  >
-                                    Automatically save played songs for offline playback. Off by default to save storage space.
-                                  </p>
-                                </div>
-                                <div
-                                  class="flex flex-col gap-2"
-                                >
-                                  <div
-                                    class="flex items-center gap-3"
-                                  >
-                                    <button
-                                      aria-checked="false"
-                                      aria-label="Export downloads to Downloads folder"
-                                      class="border-border focus:ring-ring focus:ring-offset-muted relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full border-(length:--border-width) transition-all focus:ring-2 focus:ring-offset-2 focus:outline-none data-checked:surface-primary surface-input data-disabled:cursor-not-allowed data-disabled:opacity-50 group"
-                                      data-headlessui-state=""
-                                      id="headlessui-switch-:r1t:"
-                                      role="switch"
-                                      tabindex="0"
-                                      type="button"
-                                    >
-                                      <span
-                                        class="border-border bg-muted [&>svg]:fill-muted pointer-events-none flex h-4 w-4 items-center justify-center rounded-full border-(length:--border-width) ring-0 transition-transform translate-x-1 group-data-checked:translate-x-5"
-                                      />
-                                    </button>
-                                    <span
-                                      class="text-foreground text-sm font-semibold"
-                                    >
-                                      Export downloads to Downloads folder
-                                    </span>
-                                  </div>
-                                  <p
-                                    class="text-foreground/60 text-sm select-none"
-                                  >
-                                    Also save an extra copy of downloaded songs in your system Downloads/Sonarium folder.
                                   </p>
                                 </div>
                               </div>

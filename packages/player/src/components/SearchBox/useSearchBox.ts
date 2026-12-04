@@ -1,4 +1,4 @@
-import { useNavigate } from '@tanstack/react-router';
+import { useLocation, useNavigate } from '@tanstack/react-router';
 import { KeyboardEvent, RefObject, useRef, useState } from 'react';
 
 import { maybeTriggerSearchEasterEgg } from '../../services/searchEasterEggs';
@@ -11,6 +11,7 @@ export const useSearchBox = () => {
   const addRecentSearch = useRecentSearches((state) => state.addRecentSearch);
   const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
+  const location = useLocation();
   const [isPopoverOpen, setIsPopoverOpen] = useState(false);
 
   const openPopover = () => setIsPopoverOpen(true);
@@ -42,6 +43,11 @@ export const useSearchBox = () => {
 
   const clear = () => {
     updateQuery('');
+    // Clearing the box must also drop the ?q= param, otherwise the old
+    // results stay on screen and come back on reload/back.
+    if (location.pathname.startsWith('/search')) {
+      void navigate({ to: '/search', search: { q: '' } });
+    }
     inputRef.current?.focus();
     closePopover();
   };
