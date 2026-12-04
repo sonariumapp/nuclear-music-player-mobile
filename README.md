@@ -1,23 +1,23 @@
 <div align="center">
   <img src="assets/sonarium.svg" width="120" alt="sonarium logo" />
   <h1>sonarium</h1>
-  <p>a fork based on nuclear music player</p>
+  <p>a mobile-first music player built on the nuclear backend</p>
 </div>
 
 built on the [Nuclear](https://github.com/nukeop/nuclear) backend and API ecosystem.
 
-## What It Is
+## what it is
 
-Sonarium is an Android-only fork of Nuclear. It uses the Nuclear backend and API ecosystem, rebuilt as a mobile-first app.
+sonarium is an android music player built on the nuclear backend and api ecosystem.
 
-- **Android-first playback:** a flat UI with a foreground media service for lock screen, notification, Bluetooth/headset buttons and audio focus. Audio itself plays through the WebView so local EQ and ReplayGain stay available.
-- **Lightweight:** Runs well on older and newer Android phones. It should also work on Waydroid.
-- **Your music:** Local files, offline downloads, playlists, lyrics, and plugins.
-- **Nuclear ecosystem:** Uses Nuclear-related backends and APIs. No unrelated third-party services.
-- **Private by default:** no telemetry, no tracking, no accounts, no Google Play, no microtransactions. a small built in host blocklist drops known ad and tracker requests.
-- **Hardened:** no in app APK sideloading, no p2p or spotify sync server, scoped file access, and stream verification removed.
-- **HiFi aware:** replaygain for local files, a bit perfect/external EQ mode, and output device info for USB DACs. native DSD is on the roadmap.
-- **Works with VPN/proxy:** built to work well on restricted networks.
+- **android-first playback:** a flat ui with a foreground media service for lock screen, notification, bluetooth/headset buttons and audio focus. audio plays through the webview so local eq and replaygain stay available.
+- **built for phones:** designed for older and newer android devices, with queue and player updates isolated from playback ticks. measurements live in `docs/resource-measurements.md`.
+- **your music:** local files, offline downloads, playlists, lyrics and plugins.
+- **nuclear backend:** uses the nuclear backend and api packages. no unrelated third-party services.
+- **private by default:** no telemetry, no tracking, no accounts, no google play, no microtransactions. a small built-in host blocklist drops known ad and tracker requests.
+- **hardened:** no in-app apk sideloading, no p2p or spotify sync server, scoped file access, and stream verification removed.
+- **hifi aware:** replaygain for local files and downloads, a dsp bypass / external eq mode, and output device info for usb dacs. webview audio is still decoded and mixed by android, so this is not bit-perfect. native dsd is on the roadmap.
+- **works with vpn/proxy:** built to work well on restricted networks.
 
 ## screenshots
 
