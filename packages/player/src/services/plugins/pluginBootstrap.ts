@@ -14,6 +14,29 @@ import {
   setRegistryEntryWarnings,
 } from './pluginRegistry';
 
+const PLUGIN_LOAD_TIMEOUT_MS = 15_000;
+
+export const withTimeout = async <T>(
+  task: Promise<T>,
+  label: string,
+  timeoutMs = PLUGIN_LOAD_TIMEOUT_MS,
+): Promise<T> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`${label} timed out`)),
+      timeoutMs,
+    );
+  });
+  try {
+    return await Promise.race([task, timeout]);
+  } finally {
+    if (timer) {
+      clearTimeout(timer);
+    }
+  }
+};
+
 export const hydratePluginsFromRegistry = async (): Promise<void> => {
   useStartupStore.getState().startStartup();
   const now = Date.now();
@@ -37,7 +60,13 @@ export const hydratePluginsFromRegistry = async (): Promise<void> => {
       const loader = new PluginLoader(entry.path);
       const metadata = await loader.loadMetadata();
       const api = createPluginAPI(metadata.id, metadata.displayName);
-      const { instance } = await loader.load(api);
+      // A plugin with a broken entry can hang its TypeScript compile forever.
+      // Time it out so one bad plugin cannot block startup or the rest of the
+      // registry.
+      const { instance } = await withTimeout(
+        loader.load(api),
+        `Plugin ${entry.id}`,
+      );
       const warnings = entry.warnings ?? loader.getWarnings() ?? [];
       usePluginStore.setState((state) => ({
         plugins: {

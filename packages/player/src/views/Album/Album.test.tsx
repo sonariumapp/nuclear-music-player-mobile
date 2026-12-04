@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { providersHost } from '../../services/providersHost';
 import { useFavoritesStore } from '../../stores/favoritesStore';
 import { useQueueStore } from '../../stores/queue/queueStore';
+import { useStartupStore } from '../../stores/startupStore';
 import { MetadataProviderBuilder } from '../../test/builders/MetadataProviderBuilder';
 import { resetInMemoryTauriStore } from '../../test/utils/inMemoryTauriStore';
 import { AlbumWrapper } from './Album.test-wrapper';
@@ -12,6 +13,7 @@ describe('Album view', () => {
   beforeEach(() => {
     vi.setSystemTime(new Date('2026-01-30T12:00:00.000Z'));
     providersHost.clear();
+    useStartupStore.setState({ isStartingUp: false });
     resetInMemoryTauriStore();
     useFavoritesStore.setState({
       tracks: [],
@@ -308,6 +310,18 @@ describe('Album view', () => {
         'Going Solo',
         'King of California',
       ]);
+    });
+    it('waits for plugin startup before declaring the provider missing', async () => {
+      useStartupStore.setState({ isStartingUp: true });
+      await AlbumWrapper.mountDirectly('/album/missing-plugin/album-1');
+
+      expect(screen.queryByTestId('album-provider-missing')).toBeNull();
+
+      act(() => {
+        useStartupStore.setState({ isStartingUp: false });
+      });
+
+      expect(await screen.findByTestId('album-provider-missing')).toBeVisible();
     });
   });
 });

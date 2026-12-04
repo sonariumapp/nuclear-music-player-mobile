@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
-import { PackageX } from 'lucide-react';
+import { Loader2, PackageX } from 'lucide-react';
 import { FC } from 'react';
 
 import { Button, EmptyState, ScrollableArea } from '@nuclearplayer/ui';
 
 import { providersHost } from '../../services/providersHost';
+import { useStartupStore } from '../../stores/startupStore';
 import { isAndroidRuntime } from '../../utils/runtime';
 import { AlbumHeader } from './components/AlbumHeader';
 import { AlbumMobileHeader } from './components/AlbumMobileHeader';
@@ -27,7 +28,21 @@ export const Album: FC<AlbumProps> = () => {
   const navigate = useNavigate();
 
   const isMobile = isMobileViewport();
+  const isStartingUp = useStartupStore((state) => state.isStartingUp);
   const provider = providersHost.get(providerId, 'metadata');
+
+  if (!provider && isStartingUp) {
+    // Deep links render before plugins hydrate. Do not call the provider
+    // missing until startup has finished, otherwise a valid album shows the
+    // "plugin removed" state forever.
+    return (
+      <ScrollableArea className="surface-background" data-testid="album-view">
+        <div className="flex flex-1 items-center justify-center py-16">
+          <Loader2 className="size-6 animate-spin opacity-50" />
+        </div>
+      </ScrollableArea>
+    );
+  }
 
   if (!provider) {
     return (
