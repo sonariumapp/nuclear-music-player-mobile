@@ -30,9 +30,10 @@ in place with no uninstall.
 ## obtainium
 
 add `https://github.com/sonariumapp/sonarium` in
-[obtainium](https://obtainium.imranr.dev/), enable "include prereleases"
-while the app is in beta, and it will track the signed apk from github
-releases and update it in place. no account, no play store.
+[obtainium](https://obtainium.imranr.dev/). it tracks the latest signed
+apk from github releases and updates it in place. if a build is ever
+published as a pre-release, enable "include prereleases". no account,
+no play store.
 
 the release apk is signed with the sonarium release key, so updates
 install over the previous build. if you installed an early beta signed
