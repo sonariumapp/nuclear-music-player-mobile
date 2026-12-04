@@ -1,6 +1,55 @@
 [
   {
     "date": "2026-12-04",
+    "description": "the first track now fills the lock screen, notification and media session immediately, and artwork refreshes the notification when it loads",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "the wake lock is now held only while audio is playing instead of for the whole app session",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Performance",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "added subtle haptics to the top bar, search results, track actions, queue rows and settings tabs",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "description": "fixed the app becoming unresponsive to touch after the keyboard opened or after returning from the background",
     "type": "fix",
     "tags": [

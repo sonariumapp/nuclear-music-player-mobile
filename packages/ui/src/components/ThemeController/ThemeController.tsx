@@ -10,6 +10,7 @@ type ThemeControllerProps = {
   onModeChange?: (mode: ThemeMode) => void;
   isDark?: boolean;
   onThemeChange?: (isDark: boolean) => void;
+  onPointerDown?: () => void;
   disabled?: boolean;
   className?: string;
 };
@@ -36,6 +37,7 @@ export const ThemeController: FC<ThemeControllerProps> = ({
   onModeChange,
   isDark,
   onThemeChange,
+  onPointerDown,
   disabled,
   className,
 }) => {
@@ -74,6 +76,7 @@ export const ThemeController: FC<ThemeControllerProps> = ({
       type="button"
       variant="text"
       size="icon"
+      onPointerDown={onPointerDown}
       onClick={(e) => {
         e.stopPropagation();
         handleChange();

@@ -10,6 +10,7 @@ import {
 import { useQueueActions } from '../hooks/useQueueActions';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { useTrackTableLabels } from '../hooks/useTrackTableLabels';
+import { haptic } from '../services/androidMediaBridge';
 import { playbackManager } from '../services/playback';
 import { playbackSettings } from '../services/playbackSettings';
 import { useQueueStore } from '../stores/queue/queueStore';
@@ -37,8 +38,12 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
         ...restProps.display,
       }}
       actions={{
-        onAddToQueue: trackActions.addToQueue,
+        onAddToQueue: (track: Track) => {
+          haptic('light');
+          trackActions.addToQueue(track);
+        },
         onPlayNow: (track: Track) => {
+          haptic('light');
           const allTracks = restProps.tracks;
           const idx = Math.max(0, allTracks.indexOf(track));
           const before = allTracks.slice(0, idx);
@@ -53,14 +58,22 @@ export const ConnectedTrackTable: FC<ConnectedTrackTableProps> = (props) => {
           }
           playbackManager.play();
         },
-        onPlayNext: trackActions.addNext,
-        onToggleFavorite: trackActions.toggleFavorite,
+        onPlayNext: (track: Track) => {
+          haptic('light');
+          trackActions.addNext(track);
+        },
+        onToggleFavorite: (track: Track) => {
+          haptic('light');
+          trackActions.toggleFavorite(track);
+        },
         onRemove: externalActions?.onRemove,
         onReorder: externalActions?.onReorder,
         onPlayAll: () => {
+          haptic('medium');
           playbackManager.playTracks(restProps.tracks);
         },
         onAddAllToQueue: () => {
+          haptic('light');
           queueActions.addToQueue(restProps.tracks);
         },
       }}

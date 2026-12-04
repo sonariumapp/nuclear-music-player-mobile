@@ -12,6 +12,15 @@ hotfix for the beta.6 input, search and theme regressions.
   returning from the background. the webview no longer forces its window
   visible while the activity is stopped, and the activity now resizes for the
   keyboard.
+- the first track now fills the media session, lock screen and notification
+  immediately, and artwork refreshes the notification when it arrives.
+- the foreground notification carries the media session token, and a
+  null-intent service restart no longer leaves a permanent ghost notification.
+- the partial wake lock is held only while audio is playing, not for the
+  activity lifetime.
+- artwork loading is serialized, cancellable and capped at 8 mb.
+- haptics on the top bar, search results, track actions, queue rows and
+  settings tabs.
 - search from the dashboard opened a blank page. an empty search now shows a
   prompt and focuses the search field.
 - clearing the search box now clears the url and the results instead of

@@ -137,6 +137,31 @@ describe('Providers service', () => {
   });
 
   describe('resolveActiveOnBootstrap', () => {
+    it('prefers spotify metadata, monochrome streaming and deezer dashboard on first boot', () => {
+      providersHost.register(createProvider('first-meta', 'metadata', 'First'));
+      providersHost.register(createProvider('spotify', 'metadata', 'Spotify'));
+      providersHost.register(
+        createProvider('first-stream', 'streaming', 'First'),
+      );
+      providersHost.register(
+        createProvider('monochrome', 'streaming', 'Monochrome'),
+      );
+      providersHost.register(
+        createProvider('first-dash', 'dashboard', 'First'),
+      );
+      providersHost.register(
+        createProvider('deezer-charts', 'dashboard', 'Deezer'),
+      );
+
+      providersHost.resolveActiveOnBootstrap();
+
+      expect(useProvidersStore.getState().active.metadata).toBe('spotify');
+      expect(useProvidersStore.getState().active.streaming).toBe('monochrome');
+      expect(useProvidersStore.getState().active.dashboard).toBe(
+        'deezer-charts',
+      );
+    });
+
     it('falls back to the first available provider when the persisted id is not registered', () => {
       useProvidersStore.setState({ active: { metadata: 'ghost' } });
       providersHost.register(createProvider('real', 'metadata', 'Real'));

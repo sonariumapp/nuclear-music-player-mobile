@@ -14,6 +14,7 @@ import { useAppVersion } from '../hooks/useAppVersion';
 import { useCanGoForward } from '../hooks/useCanGoForward';
 import { useCoreSetting } from '../hooks/useCoreSetting';
 import { useFramelessWindow } from '../hooks/useFramelessWindow';
+import { haptic } from '../services/androidMediaBridge';
 import { useMobileEnhancementsStore } from '../services/mobileEnhancements';
 import { useLayoutStore } from '../stores/layoutStore';
 import { useQueueStore } from '../stores/queue/queueStore';
@@ -65,7 +66,10 @@ export const ConnectedTopBar: FC = () => {
           size="icon"
           variant="text"
           className={isAndroid ? 'size-11' : 'md:hidden'}
-          onClick={toggleLeftSidebar}
+          onClick={() => {
+            haptic('light');
+            toggleLeftSidebar();
+          }}
           aria-label="Menu"
         >
           <Menu size={16} />
@@ -74,7 +78,10 @@ export const ConnectedTopBar: FC = () => {
           size="icon"
           variant="text"
           className={isAndroid ? 'size-11' : 'md:hidden'}
-          onClick={handleMobileBack}
+          onClick={() => {
+            haptic('light');
+            handleMobileBack();
+          }}
           aria-label="Back"
         >
           <ArrowLeft size={16} />
@@ -113,7 +120,10 @@ export const ConnectedTopBar: FC = () => {
           size="icon"
           variant="text"
           className={isAndroid ? 'relative size-11' : 'relative md:hidden'}
-          onClick={openQueue}
+          onClick={() => {
+            haptic('light');
+            openQueue();
+          }}
           aria-label="Queue"
         >
           <ListMusic size={16} />

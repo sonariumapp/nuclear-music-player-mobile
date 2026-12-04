@@ -9,6 +9,7 @@ import { Button } from '@nuclearplayer/ui';
 import { ConnectedFavoriteButton } from '../../../components/ConnectedFavoriteButton';
 import { useQueueActions } from '../../../hooks/useQueueActions';
 import { albumToTracks, useAlbumDetails } from '../../../queries/albumDetails';
+import { haptic } from '../../../services/androidMediaBridge';
 import { playbackManager } from '../../../services/playback';
 import { AlbumHeaderSkeleton } from './AlbumHeaderSkeleton';
 
@@ -100,8 +101,11 @@ export const AlbumMobileHeader: FC<AlbumMobileHeaderProps> = ({
       <div className="flex items-center gap-3">
         <Button
           data-testid="album-play-button"
-          className="flex-1"
-          onClick={() => playbackManager.playTracks(tracks)}
+          className="flex-1 justify-center gap-2"
+          onClick={() => {
+            haptic('medium');
+            playbackManager.playTracks(tracks);
+          }}
         >
           <Play size={16} strokeWidth={3} />
           {tTrackTable('playAll')}
@@ -118,7 +122,10 @@ export const AlbumMobileHeader: FC<AlbumMobileHeaderProps> = ({
           size="icon"
           data-testid="add-all-to-queue-button"
           aria-label={tTrackTable('addAllToQueue')}
-          onClick={() => queueActions.addToQueue(tracks)}
+          onClick={() => {
+            haptic('light');
+            queueActions.addToQueue(tracks);
+          }}
         >
           <Plus size={16} strokeWidth={3} />
         </Button>

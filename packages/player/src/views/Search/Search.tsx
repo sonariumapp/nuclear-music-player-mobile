@@ -21,6 +21,7 @@ import {
 
 import { ConnectedTrackTable } from '../../components/ConnectedTrackTable';
 import { useActiveProvider } from '../../hooks/useActiveProvider';
+import { haptic } from '../../services/androidMediaBridge';
 import { metadataHost } from '../../services/metadataHost';
 import { SearchEmptyState } from './SearchEmptyState';
 
@@ -68,9 +69,10 @@ const SearchContent: FC<{
               key={item.source.id}
               title={item.title}
               src={pickArtwork(item.artwork, 'cover', 300)?.url}
-              onClick={() =>
-                navigate({ to: `/album/${provider.id}/${item.source.id}` })
-              }
+              onClick={() => {
+                haptic('light');
+                navigate({ to: `/album/${provider.id}/${item.source.id}` });
+              }}
             />
           ))}
         </CardGrid>
@@ -86,9 +88,10 @@ const SearchContent: FC<{
               key={item.source.id}
               title={item.name}
               src={pickArtwork(item.artwork, 'cover', 300)?.url}
-              onClick={() =>
-                navigate({ to: `/artist/${provider.id}/${item.source.id}` })
-              }
+              onClick={() => {
+                haptic('light');
+                navigate({ to: `/artist/${provider.id}/${item.source.id}` });
+              }}
             />
           ))}
         </CardGrid>

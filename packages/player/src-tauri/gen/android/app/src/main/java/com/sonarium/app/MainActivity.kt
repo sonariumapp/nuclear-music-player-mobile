@@ -25,7 +25,6 @@ import kotlin.math.sqrt
 
 class MainActivity : TauriActivity() {
   private var appWebView: WebView? = null
-  private var wakeLock: PowerManager.WakeLock? = null
   private var sensorManager: SensorManager? = null
   private var shakeEnabled = false
   private var shakeThresholdG = 2.6f
@@ -137,12 +136,6 @@ class MainActivity : TauriActivity() {
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
       }
     }
-    val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
-    wakeLock = pm?.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sonarium::AudioPlaybackWakeLock")?.apply {
-      setReferenceCounted(false)
-      acquire()
-    }
-
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {
         val wv = appWebView
@@ -238,11 +231,6 @@ class MainActivity : TauriActivity() {
     SonariumMediaService.actionListener = null
     SonariumMediaService.eventListener = null
     SonariumMediaService.stop(applicationContext)
-    wakeLock?.let {
-      if (it.isHeld) {
-        it.release()
-      }
-    }
     super.onDestroy()
   }
 }

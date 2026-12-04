@@ -16,6 +16,7 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -26,6 +27,7 @@ import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.MediaStyleNotificationHelper
+import androidx.core.app.NotificationCompat
 import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
@@ -34,6 +36,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
+import java.util.concurrent.Executors
 import kotlin.concurrent.thread
 
 /**
@@ -67,7 +70,7 @@ class SonariumMediaService : MediaSessionService() {
     private const val ARTWORK_MAX_DIMENSION = 512
     // Refuse anything above this: real covers compress far smaller, so hitting
     // the cap means the body is not a cover we should spend memory on.
-    private const val ARTWORK_MAX_BYTES = 20 * 1024 * 1024
+    private const val ARTWORK_MAX_BYTES = 8 * 1024 * 1024
     const val ACTION_PLAY = "com.sonarium.app.media.PLAY"
     const val ACTION_PAUSE = "com.sonarium.app.media.PAUSE"
     const val ACTION_NEXT = "com.sonarium.app.media.NEXT"
@@ -155,6 +158,9 @@ class SonariumMediaService : MediaSessionService() {
   }
 
   private val mainHandler = Handler(Looper.getMainLooper())
+  private val artworkExecutor = Executors.newSingleThreadExecutor()
+  @Volatile private var artworkRequestId = 0
+  private var wakeLock: PowerManager.WakeLock? = null
   private lateinit var session: MediaSession
   private lateinit var player: MirrorPlayer
   private var current: NowPlaying? = null
@@ -363,6 +369,11 @@ class SonariumMediaService : MediaSessionService() {
     createChannel()
 
     player = MirrorPlayer(Looper.getMainLooper())
+    val powerManager = getSystemService(Context.POWER_SERVICE) as? PowerManager
+    wakeLock = powerManager?.newWakeLock(
+      PowerManager.PARTIAL_WAKE_LOCK,
+      "Sonarium::Playback",
+    )?.apply { setReferenceCounted(false) }
     registerNoisy()
 
     session = MediaSession.Builder(this, player)
@@ -379,22 +390,22 @@ class SonariumMediaService : MediaSessionService() {
     when (intent?.action) {
       ACTION_PLAY -> {
         dispatch("play")
-        goForeground(buildNotification(nowPlayingFromPlayer()))
+        goForeground(buildNotification(nowPlayingFromPlayer(), session))
         return START_NOT_STICKY
       }
       ACTION_PAUSE -> {
         dispatch("pause")
-        goForeground(buildNotification(nowPlayingFromPlayer()))
+        goForeground(buildNotification(nowPlayingFromPlayer(), session))
         return START_NOT_STICKY
       }
       ACTION_NEXT -> {
         dispatch("next")
-        goForeground(buildNotification(nowPlayingFromPlayer()))
+        goForeground(buildNotification(nowPlayingFromPlayer(), session))
         return START_NOT_STICKY
       }
       ACTION_PREVIOUS -> {
         dispatch("previous")
-        goForeground(buildNotification(nowPlayingFromPlayer()))
+        goForeground(buildNotification(nowPlayingFromPlayer(), session))
         return START_NOT_STICKY
       }
       ACTION_STOP -> {
@@ -404,12 +415,17 @@ class SonariumMediaService : MediaSessionService() {
       }
       else -> {
         // Started via startForegroundService (metadata update) or a media
-        // button press: call startForeground promptly, then let Media3 handle
-        // media button routing.
+        // button press. Apply the first snapshot so the session is not left
+        // empty, but never invent a playing state for a null-intent restart.
         val state = pending ?: current
         pending = null
-        goForeground(buildNotification(state ?: defaultNowPlaying()))
-        return super.onStartCommand(intent, flags, startId)
+        if (state == null) {
+          stopSelf()
+          return START_NOT_STICKY
+        }
+        apply(state)
+        super.onStartCommand(intent, flags, startId)
+        return START_NOT_STICKY
       }
     }
   }
@@ -417,6 +433,8 @@ class SonariumMediaService : MediaSessionService() {
   override fun onDestroy() {
     instance = null
     mainHandler.removeCallbacks(detachForegroundRunnable)
+    artworkExecutor.shutdownNow()
+    releaseWakeLock()
     unregisterNoisy()
     // release the session so media3's unique-id registry frees it; without
     // this the next onCreate throws "Session ID must be unique" and kills
@@ -452,18 +470,27 @@ class SonariumMediaService : MediaSessionService() {
 
     metadataState = mediaMetadataFrom(state)
     player.update(state)
+    if (state.isPlaying) acquireWakeLock() else releaseWakeLock()
 
     try {
       SonariumWidgetProvider.updateAll(this, state.title, state.artist, state.isPlaying, artwork)
     } catch (_: Exception) {}
     if (state.isPlaying) {
       mainHandler.removeCallbacks(detachForegroundRunnable)
-      goForeground(buildNotification(nowPlayingFromPlayer()))
+      goForeground(buildNotification(nowPlayingFromPlayer(), session))
     } else {
-      notificationManager().notify(NOTIFICATION_ID, buildNotification(nowPlayingFromPlayer()))
+      notificationManager().notify(NOTIFICATION_ID, buildNotification(nowPlayingFromPlayer(), session))
       mainHandler.removeCallbacks(detachForegroundRunnable)
       mainHandler.postDelayed(detachForegroundRunnable, 60_000L)
     }
+  }
+
+  private fun acquireWakeLock() {
+    wakeLock?.let { if (!it.isHeld) it.acquire() }
+  }
+
+  private fun releaseWakeLock() {
+    wakeLock?.let { if (it.isHeld) it.release() }
   }
 
   private fun mediaMetadataFrom(state: NowPlaying): MediaMetadata =
@@ -536,12 +563,18 @@ class SonariumMediaService : MediaSessionService() {
   // ---- Service plumbing ---------------------------------------------------
 
   private fun goForeground(notification: Notification) {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
-    } else {
-      startForeground(NOTIFICATION_ID, notification)
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+      } else {
+        startForeground(NOTIFICATION_ID, notification)
+      }
+      isForeground = true
+    } catch (_: Exception) {
+      // Background-start restriction or a bad notification; do not keep a
+      // phantom foreground service alive without a client.
+      stopSelf()
     }
-    isForeground = true
   }
 
   private fun dispatch(action: String, positionMs: Long = 0) {
@@ -577,27 +610,41 @@ class SonariumMediaService : MediaSessionService() {
   }
 
   private fun loadArtwork(url: String) {
-    thread(name = "sonarium-artwork") {
-      val bmp = try {
+    val requestId = ++artworkRequestId
+    artworkExecutor.execute {
+      var bmp: Bitmap? = null
+      try {
         val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 8000
-        conn.readTimeout = 8000
-        conn.setRequestProperty("User-Agent", "Mozilla/5.0 Sonarium")
-        conn.inputStream.use { decodeBounded(it) }
+        try {
+          conn.connectTimeout = 8000
+          conn.readTimeout = 8000
+          conn.setRequestProperty("User-Agent", "Mozilla/5.0 Sonarium")
+          conn.inputStream.use { bmp = decodeBounded(it) }
+        } finally {
+          conn.disconnect()
+        }
       } catch (_: Throwable) {
         // Throwable, not Exception: OutOfMemoryError is an Error, and one
         // escaping this thread kills the whole process.
-        null
+        bmp = null
       }
-      if (bmp != null) {
-        mainHandler.post {
-          if (artworkUrl == url) {
-            artwork = bmp
-            current?.let {
-              SonariumWidgetProvider.updateAll(this, it.title, it.artist, it.isPlaying, bmp)
-            }
-          }
+      val decoded = bmp
+      if (decoded == null) return@execute
+      mainHandler.post {
+        if (artworkUrl != url || artworkRequestId != requestId) {
+          decoded.recycle()
+          return@post
         }
+        artwork = decoded
+        current?.let {
+          try {
+            SonariumWidgetProvider.updateAll(this, it.title, it.artist, it.isPlaying, decoded)
+          } catch (_: Exception) {}
+        }
+        notificationManager().notify(
+          NOTIFICATION_ID,
+          buildNotification(nowPlayingFromPlayer(), session),
+        )
       }
     }
   }
@@ -684,14 +731,14 @@ class SonariumMediaService : MediaSessionService() {
     actionFactory: MediaNotification.ActionFactory? = null,
   ): Notification {
     val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      Notification.Builder(this, CHANNEL_ID)
+      NotificationCompat.Builder(this, CHANNEL_ID)
     } else {
-      @Suppress("DEPRECATION") Notification.Builder(this)
+      @Suppress("DEPRECATION") NotificationCompat.Builder(this)
     }
 
     val playPause = if (actionFactory != null && mediaSession != null) {
-      Notification.Action.Builder(
-        Icon.createWithResource(this, if (state.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play),
+      NotificationCompat.Action.Builder(
+        if (state.isPlaying) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play,
         if (state.isPlaying) "Pause" else "Play",
         actionFactory.createMediaActionPendingIntent(
           mediaSession,
@@ -706,10 +753,11 @@ class SonariumMediaService : MediaSessionService() {
       )
     }
 
-    val style: Notification.Style = mediaSession?.let {
-      MediaStyleNotificationHelper.MediaStyle(it).setShowActionsInCompactView(0, 1, 2) as Notification.Style
-    } ?: Notification.MediaStyle()
+    val style: NotificationCompat.Style? = mediaSession?.let {
+      MediaStyleNotificationHelper.MediaStyle(it).setShowActionsInCompactView(0, 1, 2)
+    }
 
+    style?.let { builder.setStyle(it) }
     return builder
       .setSmallIcon(R.drawable.ic_stat_sonarium)
       .setContentTitle(state.title)
@@ -731,18 +779,17 @@ class SonariumMediaService : MediaSessionService() {
       .addAction(previousAction(actionFactory, mediaSession))
       .addAction(playPause)
       .addAction(nextAction(actionFactory, mediaSession))
-      .setStyle(style)
       .build()
   }
 
   private fun previousAction(
     actionFactory: MediaNotification.ActionFactory?,
     mediaSession: MediaSession?,
-  ): Notification.Action = if (actionFactory != null && mediaSession != null) {
-    Notification.Action.Builder(
-      Icon.createWithResource(this, android.R.drawable.ic_media_previous),
+  ): NotificationCompat.Action = if (actionFactory != null && mediaSession != null) {
+    NotificationCompat.Action.Builder(
+      android.R.drawable.ic_media_previous,
       "Previous",
-            actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_PREVIOUS.toLong()),
+      actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_PREVIOUS.toLong()),
     ).build()
   } else {
     serviceAction(
@@ -755,11 +802,11 @@ class SonariumMediaService : MediaSessionService() {
   private fun nextAction(
     actionFactory: MediaNotification.ActionFactory?,
     mediaSession: MediaSession?,
-  ): Notification.Action = if (actionFactory != null && mediaSession != null) {
-    Notification.Action.Builder(
-      Icon.createWithResource(this, android.R.drawable.ic_media_next),
+  ): NotificationCompat.Action = if (actionFactory != null && mediaSession != null) {
+    NotificationCompat.Action.Builder(
+      android.R.drawable.ic_media_next,
       "Next",
-            actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_NEXT.toLong()),
+      actionFactory.createMediaActionPendingIntent(mediaSession, Player.COMMAND_SEEK_TO_NEXT.toLong()),
     ).build()
   } else {
     serviceAction(
@@ -769,12 +816,8 @@ class SonariumMediaService : MediaSessionService() {
     )
   }
 
-  private fun serviceAction(iconRes: Int, title: String, intent: PendingIntent): Notification.Action =
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-      Notification.Action.Builder(Icon.createWithResource(this, iconRes), title, intent).build()
-    } else {
-      @Suppress("DEPRECATION") Notification.Action.Builder(iconRes, title, intent).build()
-    }
+  private fun serviceAction(iconRes: Int, title: String, intent: PendingIntent): NotificationCompat.Action =
+    NotificationCompat.Action.Builder(iconRes, title, intent).build()
 
   private fun serviceIntent(action: String, requestCode: Int): PendingIntent {
     val i = Intent(this, SonariumMediaService::class.java).setAction(action)

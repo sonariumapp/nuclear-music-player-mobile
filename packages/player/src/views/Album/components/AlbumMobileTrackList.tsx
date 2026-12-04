@@ -9,6 +9,7 @@ import { ConnectedTrackContextMenu } from '../../../components/ConnectedTrackCon
 import { useQueueActions } from '../../../hooks/useQueueActions';
 import { useTrackTableLabels } from '../../../hooks/useTrackTableLabels';
 import { albumToTracks, useAlbumDetails } from '../../../queries/albumDetails';
+import { haptic } from '../../../services/androidMediaBridge';
 import { playbackManager } from '../../../services/playback';
 import { playbackSettings } from '../../../services/playbackSettings';
 import { useQueueStore } from '../../../stores/queue/queueStore';
@@ -77,6 +78,7 @@ export const AlbumMobileTrackList: FC<AlbumMobileTrackListProps> = ({
   // Same queue semantics as ConnectedTrackTable.onPlayNow: tap a row and the
   // album plays from that track, honoring shuffle like the desktop table does.
   const playFromTrack = (track: Track) => {
+    haptic('light');
     const idx = Math.max(0, tracks.indexOf(track));
     const before = tracks.slice(0, idx);
     const fromClicked = tracks.slice(idx);

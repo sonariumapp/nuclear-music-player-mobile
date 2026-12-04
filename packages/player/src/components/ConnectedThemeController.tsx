@@ -3,6 +3,7 @@ import { FC, useEffect } from 'react';
 import { ThemeController } from '@nuclearplayer/ui';
 
 import { useEffectiveDarkMode } from '../hooks/useEffectiveDarkMode';
+import { haptic } from '../services/androidMediaBridge';
 
 export const ConnectedThemeController: FC = () => {
   const { mode, effectiveIsDark, setMode } = useEffectiveDarkMode();
@@ -21,6 +22,7 @@ export const ConnectedThemeController: FC = () => {
       mode={mode}
       onModeChange={setMode}
       isDark={effectiveIsDark}
+      onPointerDown={() => haptic('light')}
       className="relative justify-self-end after:absolute after:-inset-x-1 after:-inset-y-2.5 after:rounded-full after:content-['']"
     />
   );

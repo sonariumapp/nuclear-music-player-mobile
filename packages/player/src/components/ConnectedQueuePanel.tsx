@@ -8,6 +8,7 @@ import { Button, Dialog, Input, Popover, QueuePanel } from '@nuclearplayer/ui';
 import { useCurrentQueueItem } from '../hooks/useCurrentQueueItem';
 import { useQueue } from '../hooks/useQueue';
 import { useQueueActions } from '../hooks/useQueueActions';
+import { haptic } from '../services/androidMediaBridge';
 import { useDownloadStore } from '../stores/downloadStore';
 import { usePlaylistStore } from '../stores/playlistStore';
 
@@ -24,10 +25,12 @@ export const ConnectedQueuePanel: FC<ConnectedQueuePanelProps> = ({
   const actions = useQueueActions();
 
   const handleSelectItem = (itemId: string) => {
+    haptic('light');
     actions.goToId(itemId);
   };
 
   const handleRemoveItem = (itemId: string) => {
+    haptic('medium');
     actions.removeByIds([itemId]);
   };
 

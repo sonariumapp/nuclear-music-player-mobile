@@ -11,6 +11,7 @@ import { ReactNode } from 'react';
 import { useTranslation } from '@nuclearplayer/i18n';
 import { SettingsNavigationSection } from '@nuclearplayer/ui';
 
+import { haptic } from '../services/androidMediaBridge';
 import { useSettingsModalStore } from '../stores/settingsModalStore';
 import { KeyboardShortcuts } from '../views/KeyboardShortcuts';
 import { LibraryHealth } from '../views/LibraryHealth/LibraryHealth';
@@ -82,6 +83,10 @@ export const useSettingsNavigation = (): SettingsNavigation => {
 
   const activeTab = visibleAppTabs.find((tab) => tab.id === activeItemId);
   const highlightedItemId = activeItemId ?? navigationGroups[0]?.name ?? null;
+  const selectItemWithHaptic = (id: string) => {
+    haptic('light');
+    selectItem(id);
+  };
 
   return {
     sections: [
@@ -93,7 +98,7 @@ export const useSettingsNavigation = (): SettingsNavigation => {
           label: t(`${group.name}.title`, group.name),
         })),
         activeItemId: highlightedItemId,
-        onSelect: selectItem,
+        onSelect: selectItemWithHaptic,
       },
       {
         id: 'app',
@@ -104,7 +109,7 @@ export const useSettingsNavigation = (): SettingsNavigation => {
           icon: tab.icon,
         })),
         activeItemId: highlightedItemId,
-        onSelect: selectItem,
+        onSelect: selectItemWithHaptic,
       },
     ],
     content: activeTab?.view ?? <Settings />,

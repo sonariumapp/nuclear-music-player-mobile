@@ -211,4 +211,3 @@ pub fn router(bridge: Bridge, events_tx: broadcast::Sender<RemoteEvent>) -> Rout
         .layer(from_fn_with_state(Audience::LocalNetwork, restrict_to))
         .with_state(state)
 }
-
