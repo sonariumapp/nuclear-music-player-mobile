@@ -23,6 +23,11 @@ the cleanup and audio pass.
 
 ### playback and ui
 
+- notification, lock screen, bluetooth and headset transport controls now
+  drive the webview player; the media session mirrors the real playing
+  state and unplugging headphones pauses playback
+- a fresh install seeds a metadata and a streaming plugin, so search and
+  playback work without opening the plugin store first
 - play next now queues the track after the current item instead of
   starting it when the queue is empty
 - the phone queue button opens the full queue tab instead of the

@@ -4,7 +4,10 @@ import {
   SonariumJamConnecting,
   SonariumJamConnectingLabels,
 } from './SonariumJamConnecting';
-import { SonariumJamContent, SonariumJamContentProps } from './SonariumJamContent';
+import {
+  SonariumJamContent,
+  SonariumJamContentProps,
+} from './SonariumJamContent';
 import {
   SonariumJamControls,
   SonariumJamControlsProps,
@@ -83,7 +86,8 @@ type SonariumJamSearchDrawerComponent = typeof SonariumJamSearchDrawer & {
   Results: typeof SonariumJamSearchDrawerResults;
 };
 
-const SearchDrawer = SonariumJamSearchDrawer as SonariumJamSearchDrawerComponent;
+const SearchDrawer =
+  SonariumJamSearchDrawer as SonariumJamSearchDrawerComponent;
 SearchDrawer.Empty = SonariumJamSearchDrawerEmpty;
 SearchDrawer.Error = SonariumJamSearchDrawerError;
 SearchDrawer.Results = SonariumJamSearchDrawerResults;

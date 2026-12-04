@@ -16,18 +16,20 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import androidx.media3.common.AudioAttributes
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.common.SimpleBasePlayer
 import androidx.media3.session.MediaNotification
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.MediaStyleNotificationHelper
 import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.Futures
+import com.google.common.util.concurrent.ListenableFuture
 import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URL
@@ -35,12 +37,14 @@ import java.util.UUID
 import kotlin.concurrent.thread
 
 /**
- * Media3 (ExoPlayer + MediaSessionService) playback service.
+ * Media3 media session service.
  *
- * ExoPlayer owns actual audio playback: background survival, audio focus,
- * wake/wifi locks, headphone-unplug pause. The web UI mirrors track metadata
- * into [update] and receives transport actions + playback events back through
- * [actionListener] / [eventListener] (wired to the WebView by MainActivity).
+ * Audio stays in the WebView (hifi <audio> + Web Audio DSP). This service is
+ * the system-facing mirror: it owns the foreground notification, lock screen,
+ * Bluetooth/headset transport, widgets and media buttons, and forwards every
+ * transport command to the WebView through [actionListener]. It deliberately
+ * has no audio source of its own, so it never competes with the WebView for
+ * audio focus or output.
  */
 class SonariumMediaService : MediaSessionService() {
 
@@ -59,7 +63,7 @@ class SonariumMediaService : MediaSessionService() {
   companion object {
     private const val CHANNEL_ID = "sonarium_playback"
     private const val NOTIFICATION_ID = 4242
-    private const val POSITION_TICK_MS = 250L
+    private const val MEDIA_ID = "sonarium-current"
     private const val ARTWORK_MAX_DIMENSION = 512
     // Refuse anything above this: real covers compress far smaller, so hitting
     // the cap means the body is not a cover we should spend memory on.
@@ -105,24 +109,28 @@ class SonariumMediaService : MediaSessionService() {
     }
 
     fun setSource(context: Context, url: String, startPositionMs: Long) {
-      val svc = ensureStarted(context)
-      svc?.mainHandler?.post { svc.applySource(url, startPositionMs) }
+      // Audio is owned by the WebView. Kept for bridge compatibility.
     }
 
     fun play(context: Context) {
-      instance?.mainHandler?.post { instance?.player?.play() } ?: start(context, true)
+      val svc = instance
+      if (svc != null) {
+        svc.mainHandler.post { svc.dispatch("play") }
+      } else {
+        start(context, true)
+      }
     }
 
     fun pause(context: Context) {
-      instance?.mainHandler?.post { instance?.player?.pause() }
+      instance?.mainHandler?.post { instance?.dispatch("pause") }
     }
 
     fun seekTo(context: Context, positionMs: Long) {
-      instance?.mainHandler?.post { instance?.player?.seekTo(positionMs) }
+      instance?.mainHandler?.post { instance?.dispatch("seek", positionMs) }
     }
 
     fun setVolume(context: Context, volume: Float) {
-      instance?.mainHandler?.post { instance?.player?.volume = volume.coerceIn(0f, 1f) }
+      // Volume is applied by the WebView audio element / DSP chain.
     }
 
     fun stopPlayback(context: Context) {
@@ -130,9 +138,9 @@ class SonariumMediaService : MediaSessionService() {
       svc.mainHandler.post { svc.stopPlaybackInternal() }
     }
 
-    fun positionMs(): Long = instance?.player?.currentPosition ?: 0L
+    fun positionMs(): Long = instance?.mirrorPositionNow() ?: 0L
 
-    fun durationMs(): Long = instance?.player?.duration?.takeIf { it != C.TIME_UNSET } ?: 0L
+    fun durationMs(): Long = instance?.currentDurationMs() ?: 0L
 
     fun stop(context: Context) {
       instance?.let { svc -> svc.mainHandler.post { svc.shutdown() } }
@@ -148,18 +156,22 @@ class SonariumMediaService : MediaSessionService() {
 
   private val mainHandler = Handler(Looper.getMainLooper())
   private lateinit var session: MediaSession
-  private lateinit var player: ExoPlayer
+  private lateinit var player: MirrorPlayer
   private var current: NowPlaying? = null
   private var artworkUrl: String? = null
   private var artwork: Bitmap? = null
   private var widgetHasNext = true
   private var widgetHasPrevious = true
-  private var ticking = false
-  private var awaitingReady = false
   private var isForeground = false
   private var metadataState: MediaMetadata? = null
+
+  private var mirrorPlaying = false
+  private var mirrorPositionMs = 0L
+  private var mirrorDurationMs = 0L
+  private var mirrorPositionSetAt = SystemClock.elapsedRealtime()
+
   private val detachForegroundRunnable = Runnable {
-    if (player.isPlaying.not() && isForeground) {
+    if (current?.isPlaying != true && isForeground) {
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
         stopForeground(STOP_FOREGROUND_DETACH)
       } else {
@@ -171,75 +183,132 @@ class SonariumMediaService : MediaSessionService() {
 
   private val noisyReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
-      // Belt and braces: ExoPlayer already handles this via
-      // setHandleAudioBecomingNoisy(true); this catches any gap.
       if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
-        player.pause()
+        pauseFromSystem()
       }
     }
   }
   private var noisyRegistered = false
 
-  private val positionTicker = object : Runnable {
-    override fun run() {
-      if (!ticking) return
-      val p = player
-      if (p.isPlaying) {
-        emit(
-          "position",
-          "positionMs" to p.currentPosition,
-          "durationMs" to (p.duration.takeIf { it != C.TIME_UNSET } ?: 0L),
-        )
-        mainHandler.postDelayed(this, POSITION_TICK_MS)
+  /**
+   * State-only player. It never renders audio; it exists so Media3 exposes an
+   * accurate lock screen/notification transport state, and so every command
+   * from the system can be forwarded to the WebView player that actually owns
+   * the stream.
+   */
+  private inner class MirrorPlayer(looper: Looper) : SimpleBasePlayer(looper) {
+    fun update(state: NowPlaying) {      mirrorPlaying = state.isPlaying
+      mirrorPositionMs = state.positionMs.coerceAtLeast(0)
+      mirrorDurationMs = state.durationMs.coerceAtLeast(0)
+      mirrorPositionSetAt = SystemClock.elapsedRealtime()
+      invalidateState()
+    }
+
+    fun positionNow(): Long =
+      if (mirrorPlaying) {
+        mirrorPositionMs + (SystemClock.elapsedRealtime() - mirrorPositionSetAt)
       } else {
-        ticking = false
+        mirrorPositionMs
       }
+
+    override fun getState(): State {
+      val hasItem = current != null
+      val md = metadataState ?: MediaMetadata.EMPTY
+      val playlist = if (!hasItem) {
+        emptyList()
+      } else {
+        listOf(
+          MediaItemData.Builder(MEDIA_ID)
+            .setMediaItem(
+              MediaItem.Builder()
+                .setMediaId(MEDIA_ID)
+                .setMediaMetadata(md)
+                .build(),
+            )
+            .setMediaMetadata(md)
+            .setDurationUs(
+              if (mirrorDurationMs > 0) mirrorDurationMs * 1000 else C.TIME_UNSET,
+            )
+            .setIsSeekable(true)
+            .build(),
+        )
+      }
+
+      return State.Builder()
+        .setAvailableCommands(Player.Commands.Builder().addAllCommands().build())
+        .setPlayWhenReady(
+          mirrorPlaying,
+          Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST,
+        )
+        .setPlaybackState(if (hasItem) Player.STATE_READY else Player.STATE_IDLE)
+        .setPlaylist(playlist)
+        .setCurrentMediaItemIndex(0)
+        .setContentPositionMs(
+          SimpleBasePlayer.PositionSupplier.getExtrapolating(
+            mirrorPositionMs,
+            if (mirrorPlaying) 1f else 0f,
+          ),
+        )
+        .build()
+    }
+
+    override fun handleSetPlayWhenReady(playWhenReady: Boolean): ListenableFuture<*> {
+      mirrorPositionMs = positionNow()
+      mirrorPositionSetAt = SystemClock.elapsedRealtime()
+      mirrorPlaying = playWhenReady
+      invalidateState()
+      dispatch(if (playWhenReady) "play" else "pause")
+      return Futures.immediateFuture(null)
+    }
+
+    override fun handleSeek(
+      mediaItemIndex: Int,
+      positionMs: Long,
+      seekCommand: Int,
+    ): ListenableFuture<*> {
+      when (seekCommand) {
+        // next/previous are dispatched by sessionCallback below; seeking the
+        // single-item mirror would only fight the queue that lives in JS.
+        Player.COMMAND_SEEK_TO_NEXT,
+        Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+        Player.COMMAND_SEEK_TO_PREVIOUS,
+        Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> Unit
+        else -> {
+          mirrorPositionMs = positionMs.coerceAtLeast(0)
+          mirrorPositionSetAt = SystemClock.elapsedRealtime()
+          invalidateState()
+          dispatch("seek", positionMs)
+        }
+      }
+      return Futures.immediateFuture(null)
+    }
+
+    override fun handleStop(): ListenableFuture<*> {
+      pauseNow()
+      return Futures.immediateFuture(null)
+    }
+
+    override fun handleRelease(): ListenableFuture<*> = Futures.immediateFuture(null)
+
+    fun pauseNow() {
+      mirrorPositionMs = positionNow()
+      mirrorPositionSetAt = SystemClock.elapsedRealtime()
+      mirrorPlaying = false
+      invalidateState()
+      dispatch("pause")
+    }
+
+    fun refresh() {
+      invalidateState()
     }
   }
 
-  private val playerListener = object : Player.Listener {
-    override fun onPlaybackStateChanged(playbackState: Int) {
-      when (playbackState) {
-        Player.STATE_READY -> {
-          awaitingReady = false
-          emit("ready")
-        }
-        Player.STATE_ENDED -> {
-          ticking = false
-          emit("ended")
-        }
-        else -> {}
-      }
-    }
+  private fun mirrorPositionNow(): Long = player.positionNow()
 
-    override fun onIsPlayingChanged(isPlaying: Boolean) {
-      if (isPlaying) {
-        startTicking()
-        registerNoisy()
-        goForeground(buildNotification(nowPlayingFromPlayer()))
-      } else {
-        emit("position", "positionMs" to player.currentPosition, "durationMs" to durationMsSafe())
-        stopTicking()
-        unregisterNoisy()
-        // Keep foreground protection for 60s on pause so brief track
-        // transitions (next stream resolution) never let Android freeze us.
-        notificationManager().notify(
-          NOTIFICATION_ID,
-          buildNotification(nowPlayingFromPlayer()),
-        )
-        mainHandler.removeCallbacks(detachForegroundRunnable)
-        mainHandler.postDelayed(detachForegroundRunnable, 60_000L)
-      }
-    }
+  private fun currentDurationMs(): Long = mirrorDurationMs
 
-    override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
-      ticking = false
-      emit(
-        "error",
-        "code" to (error.errorCodeName ?: "PLAYBACK_FAILED"),
-        "message" to (error.message ?: "Playback error"),
-      )
-    }
+  private fun pauseFromSystem() {
+    player.pauseNow()
   }
 
   private val sessionCallback = object : MediaSession.Callback {
@@ -293,19 +362,8 @@ class SonariumMediaService : MediaSessionService() {
     instance = this
     createChannel()
 
-    player = ExoPlayer.Builder(this)
-      .setAudioAttributes(
-        AudioAttributes.Builder()
-          .setUsage(C.USAGE_MEDIA)
-          .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
-          .build(),
-        /* handleAudioFocus = */ true,
-      )
-      .setHandleAudioBecomingNoisy(true)
-      // ExoPlayer acquires its own wake/wifi locks while playing.
-      .setWakeMode(C.WAKE_MODE_LOCAL)
-      .build()
-    player.addListener(playerListener)
+    player = MirrorPlayer(Looper.getMainLooper())
+    registerNoisy()
 
     session = MediaSession.Builder(this, player)
       // media3 1.8 requires unique session ids; a per-instance uuid keeps
@@ -359,9 +417,7 @@ class SonariumMediaService : MediaSessionService() {
   override fun onDestroy() {
     instance = null
     mainHandler.removeCallbacks(detachForegroundRunnable)
-    stopTicking()
     unregisterNoisy()
-    player.removeListener(playerListener)
     // release the session so media3's unique-id registry frees it; without
     // this the next onCreate throws "Session ID must be unique" and kills
     // the whole app.
@@ -372,22 +428,13 @@ class SonariumMediaService : MediaSessionService() {
 
   // ---- Playback source ---------------------------------------------------
 
-  private fun applySource(url: String, startPositionMs: Long) {
-    val item = MediaItem.fromUri(url)
-    if (startPositionMs > 0) {
-      player.setMediaItem(item, startPositionMs)
-    } else {
-      player.setMediaItem(item)
-    }
-    awaitingReady = true
-    player.prepare()
-    syncSessionMetadata()
-  }
-
   private fun stopPlaybackInternal() {
-    stopTicking()
+    current = null
+    metadataState = null
+    artwork = null
+    artworkUrl = null
     player.stop()
-    player.clearMediaItems()
+    player.refresh()
   }
 
   // ---- Metadata / notification mirror ------------------------------------
@@ -404,7 +451,7 @@ class SonariumMediaService : MediaSessionService() {
     }
 
     metadataState = mediaMetadataFrom(state)
-    syncSessionMetadata()
+    player.update(state)
 
     try {
       SonariumWidgetProvider.updateAll(this, state.title, state.artist, state.isPlaying, artwork)
@@ -419,15 +466,6 @@ class SonariumMediaService : MediaSessionService() {
     }
   }
 
-  private fun syncSessionMetadata() {
-    val md = metadataState ?: return
-    if (player.mediaItemCount == 0) return
-    val index = player.currentMediaItemIndex
-    val item = player.getMediaItemAt(index)
-    val updated = item.buildUpon().setMediaMetadata(md).build()
-    player.replaceMediaItem(index, updated)
-  }
-
   private fun mediaMetadataFrom(state: NowPlaying): MediaMetadata =
     MediaMetadata.Builder()
       .setTitle(state.title)
@@ -439,15 +477,14 @@ class SonariumMediaService : MediaSessionService() {
 
   private fun nowPlayingFromPlayer(): NowPlaying {
     val current = current
-    val p = player
     return NowPlaying(
       title = current?.title ?: "Sonarium",
       artist = current?.artist ?: "",
       album = current?.album ?: "",
       artworkUrl = current?.artworkUrl ?: "",
-      isPlaying = current?.isPlaying ?: p.isPlaying,
-      positionMs = p.currentPosition,
-      durationMs = durationMsSafe(),
+      isPlaying = mirrorPlaying,
+      positionMs = player.positionNow(),
+      durationMs = current?.durationMs ?: 0L,
       hasPrevious = widgetHasPrevious,
       hasNext = widgetHasNext,
     )
@@ -455,9 +492,6 @@ class SonariumMediaService : MediaSessionService() {
 
   private fun defaultNowPlaying() =
     NowPlaying("Sonarium", "", "", "", true, 0, 0, false, false)
-
-  private fun durationMsSafe(): Long =
-    player.duration.takeIf { it != C.TIME_UNSET } ?: (current?.durationMs ?: 0L)
 
   // ---- JS event pump ------------------------------------------------------
 
@@ -492,14 +526,11 @@ class SonariumMediaService : MediaSessionService() {
   }
 
   private fun startTicking() {
-    if (ticking) return
-    ticking = true
-    mainHandler.post(positionTicker)
+    // Native position events are no longer needed: the WebView owns the
+    // clock and pushes its own position with updateMediaSession.
   }
 
   private fun stopTicking() {
-    ticking = false
-    mainHandler.removeCallbacks(positionTicker)
   }
 
   // ---- Service plumbing ---------------------------------------------------

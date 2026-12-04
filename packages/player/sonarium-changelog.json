@@ -1,6 +1,40 @@
 [
   {
     "date": "2026-12-04",
+    "description": "notification, lock screen, bluetooth and headset transport controls now drive the webview player, the media session mirrors the real playing state, and unplugging headphones pauses playback",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Playback",
+        "color": "green"
+      },
+      {
+        "label": "Android",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "a fresh install seeds a metadata and a streaming plugin, so search and playback work without opening the plugin store first",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.6",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "description": "replaygain 2.0 tags are read from local mp3, flac, ogg, opus and mp4 files and from finished downloads, then applied with peak clamping in track or album mode",
     "type": "feature",
     "tags": [

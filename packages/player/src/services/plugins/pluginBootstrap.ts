@@ -5,6 +5,7 @@ import { isAndroidRuntime } from '../../utils/runtime';
 import { providersHost } from '../providersHost';
 import { createPluginAPI } from './createPluginAPI';
 import { checkAndUpdatePlugins } from './pluginAutoUpdate';
+import { ensureDefaultPlugins } from './pluginDefaults';
 import { isManagedPluginPath } from './pluginDir';
 import { PluginLoader } from './PluginLoader';
 import {
@@ -83,5 +84,6 @@ export const hydratePluginsFromRegistry = async (): Promise<void> => {
   const startupFinishTime = Date.now();
   useStartupStore.getState().finishStartup(startupFinishTime - now);
 
+  void ensureDefaultPlugins();
   void checkAndUpdatePlugins();
 };
