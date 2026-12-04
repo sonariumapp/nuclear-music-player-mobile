@@ -39,7 +39,7 @@ percent-encoding = "2.3"
 tauri-plugin-opener = "2"
 fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs" }
 async-stream = "0.3"
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query"] }
 rust-embed = "8"
 mime_guess = "2"
 tokio-util = { version = "0.7", features = ["rt", "io"] }
@@ -51,6 +51,7 @@ specta = { version = "=2.0.0-rc.28", features = ["derive"] }
 specta-typescript = "0.0.15"
 tauri-specta = { version = "=2.0.0-rc.29", features = ["derive", "typescript"] }
 sha2 = "0.11"
+rand = "0.8"
 pgp = { version = "0.21", default-features = false }
 
 [target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
@@ -66,7 +67,6 @@ windows-core = "0.62"
 glib = "0.22"
 
 [dev-dependencies]
-rand = "0.8"
 tempfile = "3.10"
 tower = { version = "0.5", features = ["util"] }
 

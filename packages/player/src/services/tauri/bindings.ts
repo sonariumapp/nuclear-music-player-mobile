@@ -139,10 +139,12 @@ export type HttpApiStartResult =
 export type HttpApiStartResult_Deserialize = {
   port: number;
   lan_address?: string | null;
+  pairing_code: string;
 };
 
 export type HttpApiStartResult_Serialize = {
   port: number;
+  pairing_code: string;
   lan_address: string | null;
 };
 

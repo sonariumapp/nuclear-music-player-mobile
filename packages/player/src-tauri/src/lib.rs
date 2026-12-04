@@ -59,6 +59,7 @@ macro_rules! specta_commands {
                 logging::get_startup_logs,
                 http_api::http_api_start,
                 http_api::http_api_stop,
+                http_api::http_api_clear_tokens,
                 stream_server::stream_server_port,
                 ytdlp_setup::ytdlp_ensure_installed,
                 bridge::bridge_respond,

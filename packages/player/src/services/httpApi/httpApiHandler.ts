@@ -22,6 +22,7 @@ const JAM_API_URL_SETTING = 'core.integrations.jam.apiUrl';
 type HttpApiStartResult = {
   port: number;
   lan_address: string | null;
+  pairing_code: string;
 };
 
 type Unsubscribe = () => void;
@@ -77,10 +78,14 @@ const startServer = async () => {
   const host = result.lan_address ?? '127.0.0.1';
   const apiBaseUrl = `http://${host}:${result.port}`;
   const remotePort = import.meta.env.DEV ? DEV_VITE_PORT : result.port;
-  const remoteUrl = `http://${host}:${remotePort}`;
+  // The QR/code pairs a browser with this server instance. Existing paired
+  // devices keep their own tokens across restarts.
+  const remoteUrl = `http://${host}:${remotePort}/?pair=${encodeURIComponent(
+    result.pairing_code,
+  )}`;
 
   await setSetting(JAM_REMOTE_URL_SETTING, remoteUrl);
-  await setSetting(JAM_API_URL_SETTING, `${apiBaseUrl}/api`);
+  await setSetting(JAM_API_URL_SETTING, `${apiBaseUrl}/api/v1`);
 
   Logger['http-api'].info(`HTTP API server started on ${apiBaseUrl}`);
   activeUnsubscribers = [
