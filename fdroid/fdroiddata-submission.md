@@ -46,7 +46,7 @@ Repo: https://github.com/sonariumapp/sonarium.git
 Builds:
   - versionName: 1.0.0-beta.6
     versionCode: 1000011
-    commit: a798015cf5d96c06bfe13ac59da85a133ab7d50a
+    commit: 5d2b6c4929b41ac69ec4ce62418aebf8afd495a4
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
@@ -71,7 +71,7 @@ CurrentVersionCode: 1000011
 
 why the recipe looks the way it does:
 
-- `commit` is the exact `v1.0.0-beta.5` tag sha (`git rev-parse v1.0.0-beta.5`).
+- `commit` is the exact `v1.0.0-beta.6` tag sha (`git rev-parse v1.0.0-beta.6`).
   f-droid rejects placeholder pins like `<pin-at-...>`, and there is no v1.0.0
   tag, so the old 1.0.0 build entry was dropped instead of pinned.
 - node 24 + corepack/pnpm comes from the repo (`packageManager: pnpm@12.0.0`,
