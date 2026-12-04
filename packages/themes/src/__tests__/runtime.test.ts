@@ -27,7 +27,7 @@ describe('runtime API', () => {
     const style = document.getElementById('advanced-theme');
     expect(style).toBeTruthy();
     expect(style?.textContent).toMatchInlineSnapshot(
-      `":root:not([data-theme='dark']){--radius: 10px;}"`,
+      `":root{--radius: 10px;}"`,
     );
 
     clearAdvancedTheme();

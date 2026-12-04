@@ -10,7 +10,7 @@ class ThemeRegistryApi extends ApiClient {
     // jsDelivr caches the master branch for ~12h at the edge, which delays
     // theme updates; raw.githubusercontent revalidates in ~5 minutes.
     super(
-      'https://raw.githubusercontent.com/sonariumapp/theme-registry/master',
+      'https://raw.githubusercontent.com/sonariumapp/sonarium-themes/master',
     );
   }
 

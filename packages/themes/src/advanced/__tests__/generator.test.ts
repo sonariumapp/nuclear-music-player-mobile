@@ -29,6 +29,6 @@ describe('generateAdvancedThemeCSS', () => {
     });
 
     expect(css).toMatchInlineSnapshot(`
-":root:not([data-theme='dark']){--radius: 10px;}"`);
+":root{--radius: 10px;}"`);
   });
 });

@@ -7,6 +7,7 @@ import { initBridgeHandler } from './services/bridge/bridgeHandler';
 import { registerBuiltInCoreSettings } from './services/coreSettings';
 import { initDiscordHandler } from './services/discordHandler';
 import { initDiscoveryService } from './services/discoveryService';
+import { installDynamicStyleAdoption } from './services/dynamicStyles';
 import { initHistoryService } from './services/history';
 import { initHttpApiHandler } from './services/httpApi';
 import {
@@ -151,6 +152,10 @@ export const initPlayerApp = async (
     'data-theme',
     getEffectiveDark() ? 'dark' : 'light',
   );
+
+  // Themes, Sonner and plugins inject <style> tags. Some Android WebViews do
+  // not attach a stylesheet to those, so adopt them as constructed sheets.
+  installDynamicStyleAdoption();
 
   root.render(
     <React.StrictMode>

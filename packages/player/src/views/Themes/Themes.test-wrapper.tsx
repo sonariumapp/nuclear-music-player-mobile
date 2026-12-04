@@ -19,7 +19,7 @@ import { FetchMock } from '../../test/mocks/fetch';
 import { PluginFsMock } from '../../test/mocks/plugin-fs';
 
 const REGISTRY_BASE_URL =
-  'https://raw.githubusercontent.com/sonariumapp/theme-registry/master';
+  'https://raw.githubusercontent.com/sonariumapp/sonarium-themes/master';
 
 class ThemeStoreItemWrapper {
   constructor(private element: HTMLElement) {}
