@@ -506,11 +506,11 @@
       "jam": {
         "enabled": {
           "title": "Sonarium Jam",
-          "description": "Sonarium Jam opens a local HTTP server so other devices on the same Wi-Fi can see your queue and control playback. It has no password: anyone who can reach this device while it is on can read and control what you play. Keep it off unless you need it, and never enable it on public Wi-Fi."
+          "description": "Sonarium Jam opens a local HTTP server so other devices on the same Wi-Fi can control playback. Each browser pairs with a QR code and a 6-digit code, and you can revoke paired devices at any time. Keep it off on public Wi-Fi."
         },
         "remoteUrl": {
           "title": "Remote URL",
-          "description": "Open this URL on another device to control Sonarium."
+          "description": "Open this URL on another device and enter the pairing code to connect."
         },
         "apiUrl": {
           "title": "API URL",
@@ -710,8 +710,8 @@
     },
     "qrCode": {
       "tooltip": "Sonarium Jam remote control",
-      "instructions": "Scan the QR code or copy the address below to connect to Sonarium Jam",
-      "warning": "No password. Anyone who can reach this device on the network can see your queue and control playback while Jam is on.",
+      "instructions": "Scan the QR code or open the address and enter the pairing code.",
+      "warning": "Pairing required. Only devices with a valid token can control playback. Revoke devices you no longer use.",
       "pairingCode": "Pairing code",
       "revokeDevices": "Revoke paired devices",
       "revoked": "Paired Jam devices revoked"
