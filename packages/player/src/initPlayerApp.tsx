@@ -95,15 +95,17 @@ const initializeStores = () =>
 const initRemoteControl = () => {
   if (isAndroidRuntime()) {
     // Sonarium Jam is opt-in and only starts its local server when the user
-    // turns it on. MPD and Discord stay desktop-only.
-    return initHttpApiHandler()
+    // turns it on. MPD and Discord stay desktop-only. The bridge must be ready
+    // before the server starts because it loads paired device tokens through
+    // the bridge during startup.
+    return initBridgeHandler()
       .catch(() => {})
-      .then(() => initBridgeHandler().catch(() => {}));
+      .then(() => initHttpApiHandler().catch(() => {}));
   }
   return initMpdHandler()
     .catch(() => {})
-    .then(() => initHttpApiHandler().catch(() => {}))
-    .then(() => initBridgeHandler().catch(() => {}));
+    .then(() => initBridgeHandler().catch(() => {}))
+    .then(() => initHttpApiHandler().catch(() => {}));
 };
 
 const initLanguage = () =>
