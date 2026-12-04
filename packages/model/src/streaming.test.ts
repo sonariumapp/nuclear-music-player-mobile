@@ -3,10 +3,7 @@ import { stripResolutionState } from './streaming';
 
 const source = { provider: 'local', id: 'local-track' };
 
-const candidate = (
-  url: string,
-  provider = 'local',
-): StreamCandidate => ({
+const candidate = (url: string, provider = 'local'): StreamCandidate => ({
   id: url,
   title: 'Track',
   failed: false,

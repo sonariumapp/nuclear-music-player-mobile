@@ -26,7 +26,9 @@ describe('runtime API', () => {
     applyAdvancedTheme({ version: 2, name: 'X', vars: { radius: '10px' } });
     const style = document.getElementById('advanced-theme');
     expect(style).toBeTruthy();
-    expect(style?.textContent).toMatchInlineSnapshot(`":root:not([data-theme='dark']){--radius: 10px;}"`);
+    expect(style?.textContent).toMatchInlineSnapshot(
+      `":root:not([data-theme='dark']){--radius: 10px;}"`,
+    );
 
     clearAdvancedTheme();
     expect(document.getElementById('advanced-theme')).toBeNull();
