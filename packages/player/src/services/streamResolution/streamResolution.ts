@@ -17,7 +17,11 @@ const isPlayableLocalUrl = (url: string): boolean =>
   url.startsWith('data:') ||
   url.startsWith('file:') ||
   url.startsWith('tauri:') ||
-  url.startsWith('asset:');
+  url.startsWith('asset:') ||
+  // Imported local files are copied into app storage and served by the
+  // in-process stream server, so they survive a restart.
+  url.startsWith('http://127.0.0.1:') ||
+  url.startsWith('http://localhost:');
 
 export type ResolveOptions = {
   autoPlay: boolean;
@@ -156,7 +160,18 @@ export class StreamResolution {
 
     // Imported local files carry their playable URL in localFile when the
     // queue item was rebuilt from disk or an M3U playlist.
-    const localFileUrl = item.track.localFile?.fileUri;
+    let localFileUrl = item.track.localFile?.fileUri;
+    if (localFileUrl?.startsWith('http://127.0.0.1:')) {
+      // The stream server can bind a different port on the next launch.
+      try {
+        const port = await invoke<number>('stream_server_port');
+        const parsed = new URL(localFileUrl);
+        parsed.port = String(port);
+        localFileUrl = parsed.toString();
+      } catch {
+        // Keep the persisted URL; the candidate may still be reachable.
+      }
+    }
     if (localFileUrl && isPlayableLocalUrl(localFileUrl)) {
       updateItemState(item.id, { status: 'success' });
       this.activeItemId = null;
@@ -164,7 +179,7 @@ export class StreamResolution {
         item,
         {
           url: localFileUrl,
-          protocol: 'file',
+          protocol: localFileUrl.startsWith('http') ? 'http' : 'file',
           startPositionSeconds: options.startPositionSeconds,
         },
         { autoPlay: options.autoPlay },

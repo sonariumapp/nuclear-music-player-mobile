@@ -14,6 +14,7 @@ import {
   clearOfflineBypass,
 } from '../../../services/streamResolution/offlineBypass';
 import { revokeRemovedQueueItemBlobUrls } from '../../../utils/blobUrls';
+import { deleteOrphanedLocalFiles } from '../../../utils/localFiles';
 import { useSoundStore } from '../../soundStore';
 import { withPersistence } from '../persistence';
 import { PlayOrder } from '../playOrder';
@@ -138,6 +139,7 @@ export const createEditingSlice: StateCreator<
       useSoundStore.getState().stop();
     }
     revokeRemovedQueueItemBlobUrls(removedItems, get().items);
+    void deleteOrphanedLocalFiles(removedItems, get().items);
     for (const id of ids) {
       clearOfflineBypass(id);
     }
@@ -167,6 +169,7 @@ export const createEditingSlice: StateCreator<
     // tracks (blob URLs included), so revoke only what stays unqueued.
     window.setTimeout(() => {
       revokeRemovedQueueItemBlobUrls(items, get().items);
+      void deleteOrphanedLocalFiles(items, get().items);
     }, 2000);
     Logger.queue.info(`Cleared queue (${itemCount} items removed)`);
   }),

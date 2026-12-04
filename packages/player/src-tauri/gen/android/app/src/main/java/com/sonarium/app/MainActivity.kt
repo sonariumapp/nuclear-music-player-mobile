@@ -131,10 +131,25 @@ class MainActivity : TauriActivity() {
       IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
       ContextCompat.RECEIVER_NOT_EXPORTED,
     )
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1001)
+    val mediaPermission =
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        Manifest.permission.READ_MEDIA_AUDIO
+      } else {
+        Manifest.permission.READ_EXTERNAL_STORAGE
       }
+    val missing = buildList {
+      if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+      ) {
+        add(Manifest.permission.POST_NOTIFICATIONS)
+      }
+      if (checkSelfPermission(mediaPermission) != PackageManager.PERMISSION_GRANTED) {
+        add(mediaPermission)
+      }
+    }
+    if (missing.isNotEmpty()) {
+      requestPermissions(missing.toTypedArray(), 1001)
     }
     onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
       override fun handleOnBackPressed() {

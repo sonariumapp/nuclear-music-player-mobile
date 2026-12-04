@@ -44,6 +44,12 @@
         },
         {
           "path": "$APPDATA/plugins/.downloads/**/*"
+        },
+        {
+          "path": "$APPDATA/downloads"
+        },
+        {
+          "path": "$APPDATA/downloads/**/*"
         }
       ]
     },
@@ -87,6 +93,12 @@
         },
         {
           "path": "$APPDATA/plugins/.downloads/**/*"
+        },
+        {
+          "path": "$APPDATA/downloads"
+        },
+        {
+          "path": "$APPDATA/downloads/**/*"
         }
       ]
     },
@@ -163,6 +175,9 @@
         },
         {
           "path": "$APPDATA/playlists/**/*"
+        },
+        {
+          "path": "$APPDATA/downloads"
         }
       ]
     },
@@ -176,6 +191,17 @@
         },
         {
           "path": "$APPLOG/**"
+        }
+      ]
+    },
+    {
+      "identifier": "fs:allow-write-file",
+      "allow": [
+        {
+          "path": "$APPDATA/downloads"
+        },
+        {
+          "path": "$APPDATA/downloads/**/*"
         }
       ]
     }

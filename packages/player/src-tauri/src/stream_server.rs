@@ -42,6 +42,17 @@ pub struct StreamServerState {
     port: u16,
 }
 
+fn decode_local_path(encoded: &str) -> Result<String, String> {
+    let bytes = URL_SAFE_NO_PAD
+        .decode(encoded)
+        .map_err(|err| format!("Invalid base64 path: {err}"))?;
+    let path = String::from_utf8(bytes).map_err(|err| format!("Invalid UTF-8 in path: {err}"))?;
+    if !path.starts_with('/') {
+        return Err("Invalid path. Expected an absolute path".to_string());
+    }
+    Ok(path)
+}
+
 fn decode_stream_url(encoded: &str) -> Result<String, String> {
     let bytes = URL_SAFE_NO_PAD
         .decode(encoded)
@@ -298,9 +309,6 @@ async fn serve_dir_file(
     filename: &str,
     headers: &HeaderMap,
 ) -> Response<Body> {
-    use tokio::io::{AsyncReadExt, AsyncSeekExt};
-    use tokio_util::io::ReaderStream;
-
     let safe_name = std::path::Path::new(filename)
         .file_name()
         .and_then(|s| s.to_str())
@@ -314,12 +322,71 @@ async fn serve_dir_file(
     }
 
     let file_path = base_dir.join(safe_name);
-    let mut file = match tokio::fs::File::open(&file_path).await {
+    let file = match tokio::fs::File::open(&file_path).await {
         Ok(f) => f,
         Err(_) => {
             return error_response(StatusCode::NOT_FOUND, "File not found".to_string(), headers)
         }
     };
+
+    serve_opened_file(file, safe_name, headers).await
+}
+
+fn is_allowed_media_path(path: &std::path::Path) -> bool {
+    let allowed_extensions = [
+        "mp3", "flac", "m4a", "aac", "ogg", "oga", "opus", "wav", "webm",
+    ];
+    let extension = path
+        .extension()
+        .and_then(|value| value.to_str())
+        .map(|value| value.to_ascii_lowercase());
+    let extension_ok = extension
+        .as_deref()
+        .is_some_and(|value| allowed_extensions.contains(&value));
+    let under_storage = path.starts_with("/storage");
+    extension_ok && under_storage
+}
+
+async fn serve_media_file(
+    Path(encoded_path): Path<String>,
+    headers: HeaderMap,
+) -> Response<Body> {
+    let decoded = match decode_local_path(&encoded_path) {
+        Ok(value) => value,
+        Err(message) => {
+            return error_response(StatusCode::BAD_REQUEST, message, &headers);
+        }
+    };
+    let canonical = match tokio::fs::canonicalize(&decoded).await {
+        Ok(path) => path,
+        Err(_) => {
+            return error_response(StatusCode::NOT_FOUND, "File not found".to_string(), &headers);
+        }
+    };
+    if !is_allowed_media_path(&canonical) {
+        return error_response(
+            StatusCode::FORBIDDEN,
+            "Only audio files on shared storage are served".to_string(),
+            &headers,
+        );
+    }
+    let display_name = canonical
+        .file_name()
+        .and_then(|value| value.to_str())
+        .unwrap_or("track");
+    match tokio::fs::File::open(&canonical).await {
+        Ok(file) => serve_opened_file(file, display_name, &headers).await,
+        Err(_) => error_response(StatusCode::NOT_FOUND, "File not found".to_string(), &headers),
+    }
+}
+
+async fn serve_opened_file(
+    mut file: tokio::fs::File,
+    display_name: &str,
+    headers: &HeaderMap,
+) -> Response<Body> {
+    use tokio::io::{AsyncReadExt, AsyncSeekExt};
+    use tokio_util::io::ReaderStream;
 
     let meta = match file.metadata().await {
         Ok(m) => m,
@@ -336,7 +403,7 @@ async fn serve_dir_file(
         return error_response(StatusCode::NOT_FOUND, "Empty file".to_string(), headers);
     }
 
-    let content_type = audio_content_type(safe_name);
+    let content_type = audio_content_type(display_name);
 
     let (status, start, end) = match headers
         .get(header::RANGE)
@@ -402,6 +469,10 @@ async fn start_server(ctx: ServerContext, ready: oneshot::Sender<Result<u16, Str
         .route(
             "/local/{filename}",
             get(serve_local_file).options(options_handler),
+        )
+        .route(
+            "/media/{encoded_path}",
+            get(serve_media_file).options(options_handler),
         )
         .with_state(ctx);
 
@@ -675,5 +746,42 @@ mod tests {
                 Some("bytes */4096")
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod media_path_tests {
+    use super::*;
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine as _};
+
+    #[test]
+    fn decodes_absolute_media_paths() {
+        let encoded = URL_SAFE_NO_PAD.encode("/storage/emulated/0/Music/a.flac");
+        assert_eq!(
+            decode_local_path(&encoded).unwrap(),
+            "/storage/emulated/0/Music/a.flac"
+        );
+    }
+
+    #[test]
+    fn rejects_relative_media_paths() {
+        let encoded = URL_SAFE_NO_PAD.encode("Music/a.flac");
+        assert!(decode_local_path(&encoded).is_err());
+    }
+
+    #[test]
+    fn allows_audio_under_shared_storage_only() {
+        assert!(is_allowed_media_path(std::path::Path::new(
+            "/storage/emulated/0/Music/a.flac"
+        )));
+        assert!(is_allowed_media_path(std::path::Path::new(
+            "/storage/1234-5678/Music/a.MP3"
+        )));
+        assert!(!is_allowed_media_path(std::path::Path::new(
+            "/data/user/0/com.sonarium.app/a.flac"
+        )));
+        assert!(!is_allowed_media_path(std::path::Path::new(
+            "/storage/emulated/0/Music/cover.jpg"
+        )));
     }
 }

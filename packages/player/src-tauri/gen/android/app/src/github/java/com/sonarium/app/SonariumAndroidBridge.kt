@@ -371,6 +371,67 @@ class SonariumAndroidBridge(
     }
   }
 
+
+  @JavascriptInterface
+  fun scanLocalMusic(): String {
+    return try {
+      val collection =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        } else {
+          @Suppress("DEPRECATION")
+          MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        }
+      val projection = arrayOf(
+        MediaStore.Audio.Media._ID,
+        MediaStore.Audio.Media.TITLE,
+        MediaStore.Audio.Media.ARTIST,
+        MediaStore.Audio.Media.ALBUM,
+        MediaStore.Audio.Media.DURATION,
+        MediaStore.Audio.Media.DISPLAY_NAME,
+        MediaStore.Audio.Media.MIME_TYPE,
+        MediaStore.Audio.Media.DATA,
+      )
+      val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
+      val items = org.json.JSONArray()
+      context.contentResolver.query(
+        collection,
+        projection,
+        selection,
+        null,
+        "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC",
+      )?.use { cursor ->
+        val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+        val titleColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TITLE)
+        val artistColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ARTIST)
+        val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM)
+        val durationColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
+        val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
+        val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.MIME_TYPE)
+        @Suppress("DEPRECATION")
+        val dataColumn = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+        while (cursor.moveToNext()) {
+          @Suppress("DEPRECATION")
+          val path = cursor.getString(dataColumn) ?: continue
+          val entry = org.json.JSONObject()
+          entry.put("id", cursor.getLong(idColumn).toString())
+          entry.put("path", path)
+          entry.put("title", cursor.getString(titleColumn) ?: "")
+          entry.put("artist", cursor.getString(artistColumn) ?: "")
+          entry.put("album", cursor.getString(albumColumn) ?: "")
+          entry.put("durationMs", cursor.getLong(durationColumn))
+          entry.put("fileName", cursor.getString(nameColumn) ?: "")
+          entry.put("mimeType", cursor.getString(mimeColumn) ?: "")
+          items.put(entry)
+        }
+      }
+      items.toString()
+    } catch (e: Exception) {
+      Log.w("SonariumBridge", "scanLocalMusic failed: ${e.message}")
+      "[]"
+    }
+  }
+
   /** Short haptic tick. kind: "light" | "medium" | "heavy" */
   @JavascriptInterface
   fun haptic(kind: String) {

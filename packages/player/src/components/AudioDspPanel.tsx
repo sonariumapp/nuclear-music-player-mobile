@@ -96,6 +96,13 @@ export const AudioDspPanel: FC<AudioDspPanelProps> = () => {
   const [outputInfo, setOutputInfo] = useState<AudioOutputInfo | null>(null);
   const currentItem = useQueueStore((state) => state.getCurrentItem());
   const stream = currentItem?.track.streamCandidates?.[0]?.stream;
+  const localFile = currentItem?.track.localFile;
+  const localFormat = localFile?.format === 'MPEG' ? 'MP3' : localFile?.format;
+  const sourceLabel = stream
+    ? [stream.codec, stream.container].filter(Boolean).join(' / ') ||
+      stream.protocol
+    : (localFormat ?? 'not resolved');
+  const bitrateKbps = stream?.bitrateKbps ?? localFile?.bitrateKbps;
   const gain = currentItem?.track.replayGain;
   const gainMode = typeof replayGainMode === 'string' ? replayGainMode : 'off';
   const gainDb =
@@ -170,19 +177,11 @@ export const AudioDspPanel: FC<AudioDspPanelProps> = () => {
         <dl className="mt-2 space-y-1.5 font-mono text-[11px]">
           <div className="flex justify-between gap-3">
             <dt className="opacity-60">Source</dt>
-            <dd className="truncate text-right">
-              {stream
-                ? [stream.codec, stream.container]
-                    .filter(Boolean)
-                    .join(' / ') || stream.protocol
-                : 'not resolved'}
-            </dd>
+            <dd className="truncate text-right">{sourceLabel}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="opacity-60">Bitrate</dt>
-            <dd>
-              {stream?.bitrateKbps ? `${stream.bitrateKbps} kbps` : 'unknown'}
-            </dd>
+            <dd>{bitrateKbps ? `${bitrateKbps} kbps` : 'unknown'}</dd>
           </div>
           <div className="flex justify-between gap-3">
             <dt className="opacity-60">Output</dt>

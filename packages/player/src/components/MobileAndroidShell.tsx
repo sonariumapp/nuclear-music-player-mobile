@@ -1,10 +1,13 @@
 import { useLocation, useNavigate } from '@tanstack/react-router';
+import { invoke } from '@tauri-apps/api/core';
+import { BaseDirectory, writeFile } from '@tauri-apps/plugin-fs';
 import {
   Check,
   ChevronDown,
   Disc,
   Download,
   FolderDown,
+  FolderSearch,
   Heart,
   Home,
   ListMusic,
@@ -35,6 +38,7 @@ import { MarqueeText } from '@nuclearplayer/ui';
 
 import { useCoreSetting } from '../hooks/useCoreSetting';
 import { useCurrentQueueItem } from '../hooks/useCurrentQueueItem';
+import { useLocalLibraryScan } from '../hooks/useLocalLibraryScan';
 import { useQueue } from '../hooks/useQueue';
 import { useTrackActions } from '../hooks/useTrackActions';
 import { haptic } from '../services/androidMediaBridge';
@@ -50,6 +54,7 @@ import { isOfflineBypassed } from '../services/streamResolution/offlineBypass';
 import { getTrackDownloadKey, useDownloadStore } from '../stores/downloadStore';
 import { useQueueStore } from '../stores/queue/queueStore';
 import { useSoundStore } from '../stores/soundStore';
+import { ensureDir } from '../utils/path';
 import { AudioDspPanel } from './AudioDspPanel';
 import { LiveLyricTicker } from './LiveLyricTicker';
 
@@ -316,6 +321,8 @@ export const MobileAndroidShell: FC = () => {
     null,
   );
   const localAudioInputRef = useRef<HTMLInputElement | null>(null);
+  const { scan: scanLocalLibrary, isScanning: isScanningLibrary } =
+    useLocalLibraryScan();
   const backupInputRef = useRef<HTMLInputElement | null>(null);
   const lastArtTapRef = useRef<number>(0);
   const autoSearchedStreamItemRef = useRef<string | null>(null);
@@ -453,6 +460,33 @@ export const MobileAndroidShell: FC = () => {
     return () => window.clearInterval(id);
   }, [sleepEndAt]);
 
+  // Copy a picked file into app storage and serve it through the local stream
+  // server. Blob URLs die with the WebView, so a restart used to leave local
+  // tracks unplayable.
+  const persistLocalFile = useCallback(
+    async (file: File, suffix = ''): Promise<string | null> => {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const digest = await crypto.subtle.digest('SHA-256', bytes);
+        const hash = Array.from(new Uint8Array(digest))
+          .map((byte) => byte.toString(16).padStart(2, '0'))
+          .join('')
+          .slice(0, 20);
+        const ext = (file.name.match(/\.[^.]+$/)?.[0] ?? '.bin').toLowerCase();
+        const fileName = `local-${hash}${suffix}${ext}`;
+        await ensureDir('downloads');
+        await writeFile(`downloads/${fileName}`, bytes, {
+          baseDir: BaseDirectory.AppData,
+        });
+        const port = await invoke<number>('stream_server_port');
+        return `http://127.0.0.1:${port}/local/${encodeURIComponent(fileName)}`;
+      } catch {
+        return null;
+      }
+    },
+    [],
+  );
+
   // Import local device audio files (.mp3, .flac, .m4a, .wav, .ogg) directly into queue!
   const handleLocalAudioFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) {
@@ -462,6 +496,8 @@ export const MobileAndroidShell: FC = () => {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       const blobUrl = URL.createObjectURL(file);
+      // Fall back to the session-only blob if copying into app storage fails.
+      const stableUrl = (await persistLocalFile(file)) ?? blobUrl;
       const baseName = file.name.replace(/\.[^.]+$/, '');
       let title = baseName;
       let artist = 'Local Audio';
@@ -501,7 +537,14 @@ export const MobileAndroidShell: FC = () => {
           const picBlob = new Blob([new Uint8Array(picture.data)], {
             type: picture.format || 'image/jpeg',
           });
-          artworkUrl = URL.createObjectURL(picBlob);
+          const picFile = new File(
+            [picBlob],
+            `cover.${picture.format?.includes('png') ? 'png' : 'jpg'}`,
+            { type: picture.format || 'image/jpeg' },
+          );
+          artworkUrl =
+            (await persistLocalFile(picFile, '-cover')) ??
+            URL.createObjectURL(picBlob);
         }
       } catch {
         // Fall back to filename parsing
@@ -531,7 +574,7 @@ export const MobileAndroidShell: FC = () => {
         durationMs,
         replayGain,
         localFile: {
-          fileUri: blobUrl,
+          fileUri: stableUrl,
           fileSize: file.size,
           format: audioFormat?.container ?? audioFormat?.codec,
           bitrateKbps: audioFormat?.bitrate
@@ -545,18 +588,18 @@ export const MobileAndroidShell: FC = () => {
               items: [{ url: artworkUrl, purpose: 'cover' as const }],
             }
           : undefined,
-        source: { provider: 'local', id: blobUrl },
+        source: { provider: 'local', id: stableUrl },
         streamCandidates: [
           {
-            id: blobUrl,
+            id: stableUrl,
             title: title.trim(),
             durationMs,
             failed: false,
             lastResolvedAtIso: new Date(Date.now() + 86400000).toISOString(),
-            source: { provider: 'local', id: blobUrl },
+            source: { provider: 'local', id: stableUrl },
             stream: {
-              url: blobUrl,
-              protocol: 'file',
+              url: stableUrl,
+              protocol: stableUrl.startsWith('blob:') ? 'file' : 'http',
               durationMs,
               bitrateKbps: audioFormat?.bitrate
                 ? Math.round(audioFormat.bitrate / 1000)
@@ -565,7 +608,7 @@ export const MobileAndroidShell: FC = () => {
               container: audioFormat?.container,
               mimeType: file.type || undefined,
               contentLengthBytes: file.size,
-              source: { provider: 'local', id: blobUrl },
+              source: { provider: 'local', id: stableUrl },
             },
           },
         ],
@@ -582,6 +625,34 @@ export const MobileAndroidShell: FC = () => {
     }
     playbackManager.play();
     toast.success(`Added ${localTracks.length} local audio file(s) to queue`);
+  };
+
+  const handleScanLocalLibrary = async () => {
+    const result = await scanLocalLibrary();
+    if (result.tracks.length === 0) {
+      return;
+    }
+    const queued = new Set(
+      useQueueStore
+        .getState()
+        .items.map((item) => item.track.localFile?.fileUri)
+        .filter((uri): uri is string => Boolean(uri)),
+    );
+    const fresh = result.tracks.filter(
+      (track) =>
+        !track.localFile?.fileUri || !queued.has(track.localFile.fileUri),
+    );
+    if (fresh.length === 0) {
+      toast.info('Local library is already in the queue');
+      return;
+    }
+    const before = useQueueStore.getState().items.length;
+    useQueueStore.getState().addToQueue(fresh);
+    const first = useQueueStore.getState().items[before];
+    if (first) {
+      useQueueStore.getState().goToId(first.id);
+    }
+    playbackManager.play();
   };
 
   const handleImportBackup = async (file: File | undefined) => {
@@ -1007,6 +1078,20 @@ export const MobileAndroidShell: FC = () => {
               >
                 <Download size={16} />
                 <span>Download queue</span>
+              </button>
+              <button
+                className="border-border surface-card col-span-2 flex min-h-[44px] items-center justify-center gap-2 rounded-lg border p-2.5 text-xs font-bold disabled:opacity-60"
+                disabled={isScanningLibrary}
+                onClick={() => void handleScanLocalLibrary()}
+              >
+                {isScanningLibrary ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : (
+                  <FolderSearch size={16} />
+                )}
+                <span>
+                  {isScanningLibrary ? 'Scanning device…' : 'Scan device music'}
+                </span>
               </button>
             </div>
 

@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core';
 import { useCallback, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -12,6 +13,17 @@ type LocalScanResult = {
 
 const isAndroid = () =>
   typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent);
+
+const base64Url = (value: string): string =>
+  btoa(unescape(encodeURIComponent(value)))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+
+const containerFromName = (name: string): string | undefined => {
+  const match = /\.([a-z0-9]+)$/i.exec(name);
+  return match?.[1]?.toLowerCase();
+};
 
 export const useLocalLibraryScan = () => {
   const [isScanning, setIsScanning] = useState(false);
@@ -35,30 +47,64 @@ export const useLocalLibraryScan = () => {
         try {
           const raw = bridge.scanLocalMusic();
           const parsed = JSON.parse(raw) as Array<Record<string, unknown>>;
-          tracks = parsed.map((entry) => ({
-            title: String(entry.title ?? 'Unknown Track'),
-            artists: [
-              {
-                name: String(entry.artist ?? 'Unknown Artist'),
-                roles: ['main'],
-              },
-            ],
-            album: entry.album
-              ? {
-                  title: String(entry.album),
-                  source: { provider: 'local', id: String(entry.album) },
-                }
-              : undefined,
-            durationMs:
-              typeof entry.durationMs === 'number'
-                ? entry.durationMs
-                : undefined,
-            source: {
-              provider: 'local',
-              id: String(entry.id ?? entry.path ?? crypto.randomUUID()),
-            },
-            localFile: entry.path ? { fileUri: String(entry.path) } : undefined,
-          }));
+          const port = await invoke<number>('stream_server_port');
+          tracks = parsed
+            .filter((entry) => typeof entry.path === 'string')
+            .map((entry) => {
+              const path = String(entry.path);
+              const fileName = String(entry.fileName ?? '');
+              const url = `http://127.0.0.1:${port}/media/${base64Url(path)}`;
+              const durationMs =
+                typeof entry.durationMs === 'number'
+                  ? entry.durationMs
+                  : undefined;
+              const container = containerFromName(fileName);
+              const mimeType =
+                typeof entry.mimeType === 'string' && entry.mimeType
+                  ? entry.mimeType
+                  : undefined;
+              return {
+                title: String(entry.title ?? 'Unknown Track'),
+                artists: [
+                  {
+                    name: String(entry.artist ?? 'Unknown Artist'),
+                    roles: ['main'],
+                  },
+                ],
+                album: entry.album
+                  ? {
+                      title: String(entry.album),
+                      source: { provider: 'local', id: String(entry.album) },
+                    }
+                  : undefined,
+                durationMs,
+                source: { provider: 'local', id: url },
+                localFile: {
+                  fileUri: url,
+                  format: container?.toUpperCase(),
+                },
+                streamCandidates: [
+                  {
+                    id: url,
+                    title: String(entry.title ?? 'Unknown Track'),
+                    durationMs,
+                    failed: false,
+                    lastResolvedAtIso: new Date(
+                      Date.now() + 86400000,
+                    ).toISOString(),
+                    source: { provider: 'local', id: url },
+                    stream: {
+                      url,
+                      protocol: 'http' as const,
+                      durationMs,
+                      container,
+                      mimeType,
+                      source: { provider: 'local', id: url },
+                    },
+                  },
+                ],
+              } satisfies Track;
+            });
         } catch {
           // Fall back to downloads below.
         }
