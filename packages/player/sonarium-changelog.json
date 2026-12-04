@@ -1,6 +1,6 @@
 [
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "Jam pairs each browser with a QR code and a revocable device token; the API is versioned under /api/v1",
     "type": "feature",
     "tags": [
@@ -15,7 +15,7 @@
     ]
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "community plugins and themes route through the curated registries with automated checks",
     "type": "feature",
     "tags": [
@@ -30,7 +30,7 @@
     ]
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "one broken plugin can no longer block startup, and album deep links wait for plugins to load",
     "type": "fix",
     "tags": [
@@ -45,7 +45,7 @@
     ]
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "marketplace themes, toasts and plugin styles now render on Android; the WebView was dropping runtime stylesheets",
     "type": "fix",
     "tags": [
@@ -60,7 +60,7 @@
     ]
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "local files are copied into app storage and keep playing after a restart, and removing a track deletes its copy",
     "type": "fix",
     "tags": [
@@ -75,7 +75,7 @@
     ]
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "scan device music imports the phone audio library through MediaStore",
     "type": "feature",
     "tags": [
@@ -90,7 +90,7 @@
     ]
   },
   {
-    "date": "2026-12-06",
+    "date": "2026-12-05",
     "description": "the plugin registry now ships mobile-capable plugins only",
     "type": "fix",
     "tags": [

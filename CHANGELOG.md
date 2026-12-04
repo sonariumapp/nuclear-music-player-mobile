@@ -2,7 +2,7 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
-## [1.0.0-beta.8] - 2026-12-06
+## [1.0.0-beta.8] - 2026-12-05
 
 theme and plugin reliability plus a real local library.
 
