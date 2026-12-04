@@ -27,8 +27,12 @@ const nextMode = (mode: ThemeMode, effectiveDark: boolean): ThemeMode => {
   // From system, go to the opposite of the current OS theme so the first
   // tap always produces a visible change. Then toggle explicit light/dark
   // and return to system on the third tap.
-  if (mode === 'system') return effectiveDark ? 'light' : 'dark';
-  if (mode === 'light') return 'dark';
+  if (mode === 'system') {
+    return effectiveDark ? 'light' : 'dark';
+  }
+  if (mode === 'light') {
+    return 'dark';
+  }
   return 'system';
 };
 

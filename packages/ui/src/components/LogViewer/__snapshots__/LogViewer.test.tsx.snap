@@ -524,7 +524,7 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(0px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-red"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm max-md:flex max-md:flex-col max-md:gap-1 border-l-[3px] border-l-accent-red"
         >
           <div
             class="flex items-center gap-2 md:contents"
@@ -608,7 +608,7 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(32px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-yellow bg-foreground/[0.03]"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm max-md:flex max-md:flex-col max-md:gap-1 border-l-[3px] border-l-accent-yellow bg-foreground/[0.03]"
         >
           <div
             class="flex items-center gap-2 md:contents"
@@ -692,7 +692,7 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(64px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-cyan"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm max-md:flex max-md:flex-col max-md:gap-1 border-l-[3px] border-l-accent-cyan"
         >
           <div
             class="flex items-center gap-2 md:contents"
@@ -776,7 +776,7 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(96px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-purple bg-foreground/[0.03]"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm max-md:flex max-md:flex-col max-md:gap-1 border-l-[3px] border-l-accent-purple bg-foreground/[0.03]"
         >
           <div
             class="flex items-center gap-2 md:contents"
@@ -860,7 +860,7 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(128px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-foreground/30"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm max-md:flex max-md:flex-col max-md:gap-1 border-l-[3px] border-l-foreground/30"
         >
           <div
             class="flex items-center gap-2 md:contents"
@@ -944,7 +944,7 @@ exports[`LogViewer > (Snapshot) renders with logs 1`] = `
         style="transform: translateY(160px);"
       >
         <div
-          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 max-md:flex max-md:flex-col max-md:gap-1 border-b px-2 py-2 font-mono text-sm border-l-[3px] border-l-accent-cyan bg-foreground/[0.03]"
+          class="group border-border/50 relative grid grid-cols-[auto_auto_auto_auto_1fr] items-start gap-2 border-b px-2 py-2 font-mono text-sm max-md:flex max-md:flex-col max-md:gap-1 border-l-[3px] border-l-accent-cyan bg-foreground/[0.03]"
         >
           <div
             class="flex items-center gap-2 md:contents"
