@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { Toaster as SonnerToaster } from 'sonner';
 
 type ToasterProps = {
@@ -14,17 +14,40 @@ type ToasterProps = {
   closeButton?: boolean;
 };
 
+const useIsPhone = () => {
+  const [isPhone, setIsPhone] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) {
+      return;
+    }
+    const query = window.matchMedia?.('(max-width: 767px)');
+    if (!query) {
+      return;
+    }
+    const update = () => setIsPhone(query.matches === true);
+    update();
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
+
+  return isPhone;
+};
+
 const ToasterImpl: FC<ToasterProps> = ({
   position = 'bottom-right',
   richColors = false,
   expand = false,
   closeButton = false,
 }) => {
+  const isPhone = useIsPhone();
+
   return (
     <SonnerToaster
       style={{ fontFamily: 'inherit', overflowWrap: 'anywhere' }}
-      position={position}
-      mobileOffset={{ bottom: 64 }}
+      position={isPhone ? 'top-center' : position}
+      offset={isPhone ? { top: 76 } : undefined}
+      mobileOffset={isPhone ? { top: 76 } : { bottom: 64 }}
       richColors={richColors}
       expand={expand}
       closeButton={closeButton}

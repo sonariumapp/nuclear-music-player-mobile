@@ -1,6 +1,7 @@
 import { pluginMarketplaceApi } from '../../apis/pluginMarketplaceApi';
 import { isAndroidRuntime } from '../../utils/runtime';
 import { Logger } from '../logger';
+import { providersHost } from '../providersHost';
 import { installMarketplacePlugin } from './pluginInstall';
 import { listRegistryEntries } from './pluginRegistry';
 
@@ -10,8 +11,9 @@ const SEEDED_KEY = 'sonarium.plugins.defaultsSeeded.v1';
 // provider is required before anything can play. Ship both as defaults so a
 // fresh install is usable without a trip through the plugin store.
 const DEFAULT_PLUGIN_IDS = [
-  'nuclear-plugin-discogs',
-  'nuclear-plugin-youtube',
+  'nuclear-plugin-monochrome',
+  'nuclear-plugin-something',
+  'nuclear-plugin-deezer-dashboard',
 ] as const;
 
 const hasSeeded = (): boolean => {
@@ -79,6 +81,9 @@ export const ensureDefaultPlugins = async (): Promise<void> => {
     if (DEFAULT_PLUGIN_IDS.every((id) => installed.has(id))) {
       markSeeded();
     }
+    // Defaults are installed after the first bootstrap pass; resolve again so
+    // metadata=Spotify, streaming=Monochrome and dashboard=Deezer win.
+    providersHost.resolveActiveOnBootstrap();
   } catch (error) {
     Logger.plugins.warn(
       `Default plugin seeding skipped: ${

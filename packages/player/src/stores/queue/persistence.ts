@@ -38,6 +38,23 @@ const loadPlayOrder = async (
   return { playOrder, playCursor };
 };
 
+// Blob URLs die with the WebView that created them. Keeping one in a queue
+// loaded from disk would either fail silently or resolve the same title from a
+// provider and play the wrong song.
+const dropDeadBlobSources = (track: QueueItem['track']): QueueItem['track'] => {
+  const next = { ...track };
+  next.streamCandidates = (track.streamCandidates ?? []).filter(
+    (candidate) => !candidate.stream?.url?.startsWith('blob:'),
+  );
+  if (!next.streamCandidates || next.streamCandidates.length === 0) {
+    delete next.streamCandidates;
+  }
+  if (next.localFile?.fileUri?.startsWith('blob:')) {
+    delete next.localFile;
+  }
+  return next;
+};
+
 const saveToDisk = async (get: () => QueueStore): Promise<void> => {
   try {
     const state = get();
@@ -83,7 +100,7 @@ export const createPersistenceSlice: StateCreator<
       ...item,
       status: 'idle' as const,
       error: undefined,
-      track: stripResolutionState(item.track),
+      track: dropDeadBlobSources(stripResolutionState(item.track)),
     }));
 
     const loadedQueue = { items: resetItems, currentIndex: sanitizedIndex };

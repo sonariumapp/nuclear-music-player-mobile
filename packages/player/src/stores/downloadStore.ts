@@ -27,6 +27,9 @@ declare global {
   interface Window {
     SonariumAndroid?: {
       setLightSystemBars?: (light: boolean) => void;
+      savePublicLog?: (fileName: string, content: string) => string;
+      openPublicLogsFolder?: () => string;
+      deletePublicLogs?: () => string;
       exportToPublicDownloads: (
         sourcePath: string,
         displayName: string,

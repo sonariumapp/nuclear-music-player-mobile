@@ -12,6 +12,13 @@ import { AudioSourceFactory } from './audioSource';
 import { candidatesForTrack } from './candidateSource';
 import { isOfflineBypassed } from './offlineBypass';
 
+const isPlayableLocalUrl = (url: string): boolean =>
+  url.startsWith('blob:') ||
+  url.startsWith('data:') ||
+  url.startsWith('file:') ||
+  url.startsWith('tauri:') ||
+  url.startsWith('asset:');
+
 export type ResolveOptions = {
   autoPlay: boolean;
   startPositionSeconds?: number;
@@ -144,6 +151,31 @@ export class StreamResolution {
         },
         { autoPlay: options.autoPlay },
       );
+      return;
+    }
+
+    // Imported local files carry their playable URL in localFile when the
+    // queue item was rebuilt from disk or an M3U playlist.
+    const localFileUrl = item.track.localFile?.fileUri;
+    if (localFileUrl && isPlayableLocalUrl(localFileUrl)) {
+      updateItemState(item.id, { status: 'success' });
+      this.activeItemId = null;
+      playbackManager.startTrack(
+        item,
+        {
+          url: localFileUrl,
+          protocol: 'file',
+          startPositionSeconds: options.startPositionSeconds,
+        },
+        { autoPlay: options.autoPlay },
+      );
+      return;
+    }
+
+    // A local track without a playable local URL must not be matched against
+    // streaming providers: that plays a different song with the same title.
+    if (item.track.source?.provider === 'local' || item.track.localFile) {
+      this.failItem(item.id, 'streaming:errors.localFileUnavailable');
       return;
     }
 

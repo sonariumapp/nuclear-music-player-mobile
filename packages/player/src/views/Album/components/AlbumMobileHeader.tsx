@@ -65,7 +65,7 @@ export const AlbumMobileHeader: FC<AlbumMobileHeaderProps> = ({
         <img
           src={cover.url}
           alt={album.title}
-          className="border-border shadow-shadow aspect-square w-full rounded-md border-(length:--border-width) object-cover select-none"
+          className="border-border shadow-shadow mx-auto aspect-square w-full max-w-[220px] rounded-md border-(length:--border-width) object-cover select-none"
         />
       )}
 

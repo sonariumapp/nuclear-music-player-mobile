@@ -1,5 +1,6 @@
 import { type MarketplacePlugin } from '../../apis/pluginMarketplaceApi';
 import { usePluginStore } from '../../stores/pluginStore';
+import { providersHost } from '../providersHost';
 import { cleanupDownload, downloadAndExtractPlugin } from './pluginDownloader';
 import { upsertRegistryEntry } from './pluginRegistry';
 
@@ -40,6 +41,7 @@ export const installMarketplacePlugin = async (
 
     await usePluginStore.getState().loadPluginFromPath(extractedPath);
     await usePluginStore.getState().enablePlugin(plugin.id);
+    providersHost.resolveActiveOnBootstrap();
   } finally {
     await cleanupDownload(plugin.id);
   }

@@ -610,7 +610,8 @@
         "unsupportedFormat": "The audio stream is not in a supported format. Try a different source for this track.",
         "mseUnavailable": "Streaming is not available because this system lacks MediaSource Extensions. Updating your system web engine may fix this.",
         "appendRejected": "The audio engine rejected the stream data. The codec may be unsupported. Try a different source for this track."
-      }
+      },
+      "localFileUnavailable": "This local file is no longer available. Add it again from Downloads → Play local files."
     }
   },
   "dsp": {
@@ -668,7 +669,13 @@
     "invalidRegexMessage": "Invalid regex pattern",
     "entryCount_one": "{{count}} entry",
     "entryCount_other": "{{count}} entries",
-    "exportSuccess": "Logs exported"
+    "exportSuccess": "Logs exported",
+    "publicLogsLabel": "Save logs to Documents/sonarium-logs",
+    "publicLogsDescription": "Off by default. When enabled, Sonarium keeps one plain-text log file outside the app so you can attach it to a bug report. Turn it off to remove that file.",
+    "saveNowButton": "Save now",
+    "publicLogsSaved": "Logs copied to Documents/sonarium-logs",
+    "publicLogsRemoved": "Public logs removed",
+    "publicLogsEnableHint": "Enable \"Save logs to Documents/sonarium-logs\" first to create the folder"
   },
   "remote": {
     "connecting": {

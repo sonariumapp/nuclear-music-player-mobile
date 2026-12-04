@@ -1,8 +1,10 @@
-import { useParams } from '@tanstack/react-router';
+import { useNavigate, useParams } from '@tanstack/react-router';
+import { PackageX } from 'lucide-react';
 import { FC } from 'react';
 
-import { ScrollableArea } from '@nuclearplayer/ui';
+import { Button, EmptyState, ScrollableArea } from '@nuclearplayer/ui';
 
+import { providersHost } from '../../services/providersHost';
 import { isAndroidRuntime } from '../../utils/runtime';
 import { AlbumHeader } from './components/AlbumHeader';
 import { AlbumMobileHeader } from './components/AlbumMobileHeader';
@@ -22,8 +24,33 @@ export const Album: FC<AlbumProps> = () => {
   const { providerId, albumId } = useParams({
     from: '/album/$providerId/$albumId',
   });
+  const navigate = useNavigate();
 
   const isMobile = isMobileViewport();
+  const provider = providersHost.get(providerId, 'metadata');
+
+  if (!provider) {
+    return (
+      <ScrollableArea className="surface-background" data-testid="album-view">
+        <EmptyState
+          data-testid="album-provider-missing"
+          icon={<PackageX size={48} />}
+          title="Album unavailable"
+          description="This album came from a plugin that is no longer installed. Search again or install the plugin."
+          className="flex-1"
+          action={
+            <Button
+              onClick={() => {
+                void navigate({ to: '/search' });
+              }}
+            >
+              Search again
+            </Button>
+          }
+        />
+      </ScrollableArea>
+    );
+  }
 
   return (
     <ScrollableArea className="surface-background" data-testid="album-view">

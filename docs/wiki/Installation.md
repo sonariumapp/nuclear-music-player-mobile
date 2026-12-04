@@ -27,6 +27,17 @@ android sees that as a different app than beta.1, so uninstall beta.1
 first, then install beta.3. after that, every future release upgrades
 in place with no uninstall.
 
+## obtainium
+
+add `https://github.com/sonariumapp/sonarium` in
+[obtainium](https://obtainium.imranr.dev/), enable "include prereleases"
+while the app is in beta, and it will track the signed apk from github
+releases and update it in place. no account, no play store.
+
+the release apk is signed with the sonarium release key, so updates
+install over the previous build. if you installed an early beta signed
+with a different key, uninstall it once first.
+
 ## f-droid
 
 not there yet. we want it on f-droid eventually. f-droid builds

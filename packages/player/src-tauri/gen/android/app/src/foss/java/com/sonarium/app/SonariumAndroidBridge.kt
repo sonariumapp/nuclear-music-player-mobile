@@ -1,5 +1,6 @@
 package com.sonarium.app
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -12,6 +13,7 @@ import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.JavascriptInterface
@@ -223,6 +225,152 @@ class SonariumAndroidBridge(
     SonariumMediaService.durationMs().toDouble()
   } catch (_: Throwable) {
     0.0
+  }
+
+
+  @JavascriptInterface
+  fun savePublicLog(fileName: String, content: String): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+      return "ERROR: android 10 or newer is required for the public log folder"
+    }
+    return try {
+      val relativePath = "${Environment.DIRECTORY_DOCUMENTS}/sonarium-logs/"
+      val resolver = context.contentResolver
+      val collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+      val projection = arrayOf(MediaStore.MediaColumns._ID)
+      val selection =
+        "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?"
+      val args = arrayOf(relativePath, fileName)
+      val existing = resolver.query(collection, projection, selection, args, null)?.use { cursor ->
+        if (cursor.moveToFirst()) {
+          ContentUris.withAppendedId(collection, cursor.getLong(0))
+        } else {
+          null
+        }
+      }
+      val bytes = content.toByteArray(Charsets.UTF_8)
+      if (existing != null) {
+        resolver.openOutputStream(existing, "wt")?.use { it.write(bytes) }
+          ?: return "ERROR: cannot write log"
+      } else {
+        val values = ContentValues().apply {
+          put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
+          put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+          put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+          put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(collection, values) ?: return "ERROR: cannot create log"
+        try {
+          resolver.openOutputStream(uri)?.use { it.write(bytes) }
+            ?: return "ERROR: cannot write log"
+          values.clear()
+          values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+          resolver.update(uri, values, null, null)
+        } catch (e: Exception) {
+          resolver.delete(uri, null, null)
+          return "ERROR: ${e.message}"
+        }
+      }
+      "OK"
+    } catch (e: Exception) {
+      "ERROR: ${e.message}"
+    }
+  }
+
+  @JavascriptInterface
+  fun openPublicLogsFolder(): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+      return "ERROR: android 10 or newer is required for the public log folder"
+    }
+    val docId = "primary:${Environment.DIRECTORY_DOCUMENTS}/sonarium-logs"
+    val uri = DocumentsContract.buildDocumentUri(
+      "com.android.externalstorage.documents",
+      docId,
+    )
+    val folderIntents = listOf(
+      Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(uri, DocumentsContract.Document.MIME_TYPE_DIR)
+      },
+      Intent(Intent.ACTION_VIEW).apply { setDataAndType(uri, "resource/folder") },
+    )
+    for (intent in folderIntents) {
+      intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      try {
+        context.startActivity(intent)
+        return "OK"
+      } catch (_: Exception) {
+        // Try the next viewer.
+      }
+    }
+
+    // Fall back to opening the log file itself, which many file managers do
+    // support even when folder URIs are rejected.
+    return try {
+      val collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+      val projection = arrayOf(MediaStore.MediaColumns._ID)
+      val selection =
+        "${MediaStore.MediaColumns.RELATIVE_PATH}=? AND ${MediaStore.MediaColumns.DISPLAY_NAME}=?"
+      val args = arrayOf(
+        "${Environment.DIRECTORY_DOCUMENTS}/sonarium-logs/",
+        "sonarium-logs.txt",
+      )
+      val fileUri = context.contentResolver.query(
+        collection,
+        projection,
+        selection,
+        args,
+        null,
+      )?.use { cursor ->
+        if (cursor.moveToFirst()) {
+          ContentUris.withAppendedId(collection, cursor.getLong(0))
+        } else {
+          null
+        }
+      }
+      if (fileUri == null) {
+        return "ERROR: no sonarium-logs folder yet"
+      }
+      val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(fileUri, "text/plain")
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+      }
+      context.startActivity(intent)
+      "OK"
+    } catch (e: Exception) {
+      "ERROR: ${e.message}"
+    }
+  }
+
+  @JavascriptInterface
+  fun deletePublicLogs(): String {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+      return "OK"
+    }
+    return try {
+      val relativePath = "${Environment.DIRECTORY_DOCUMENTS}/sonarium-logs/"
+      val resolver = context.contentResolver
+      val collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+      val selection = "${MediaStore.MediaColumns.RELATIVE_PATH}=?"
+      resolver.delete(collection, selection, arrayOf(relativePath))
+      // MediaStore tracks files, not folders. Remove the now-empty folder so
+      // opting out leaves nothing behind on devices that allow it.
+      try {
+        @Suppress("DEPRECATION")
+        val folder = File(
+          Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS),
+          "sonarium-logs",
+        )
+        if (folder.isDirectory && folder.list()?.isEmpty() == true) {
+          folder.delete()
+        }
+      } catch (_: Exception) {
+        // Scoped storage can refuse direct folder deletes; the empty folder is
+        // harmless and the log file itself is gone.
+      }
+      "OK"
+    } catch (e: Exception) {
+      "ERROR: ${e.message}"
+    }
   }
 
   /** Short haptic tick. kind: "light" | "medium" | "heavy" */

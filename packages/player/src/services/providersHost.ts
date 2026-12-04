@@ -205,9 +205,13 @@ const createProvidersHost = (): ProvidersHost => {
       const pairedStreamingProviderId = pairedStreamingProviderIdFor(
         store.getActive('metadata'),
       );
+      const preferredStreaming = findPreferred('streaming');
+      const keepPreferredStreaming =
+        preferredStreaming !== undefined && autoSelected.has('streaming');
       if (
         pairedStreamingProviderId &&
-        store.getActive('streaming') !== pairedStreamingProviderId
+        store.getActive('streaming') !== pairedStreamingProviderId &&
+        !keepPreferredStreaming
       ) {
         store.setActive('streaming', pairedStreamingProviderId);
       }

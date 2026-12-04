@@ -1,6 +1,81 @@
 [
   {
     "date": "2026-12-04",
+    "description": "imported local files start playing immediately and no longer fall back to a provider song with the same title",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "playback no longer stays silent after a track change, and logs can be saved to Documents/sonarium-logs with an opt-in toggle",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "local files now show their codec, container and bitrate in playback diagnostics",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "album artwork is smaller on phones and toasts now appear above the player instead of under the navigation",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
+    "description": "fresh installs seed Monochrome, Spotify metadata and the Deezer dashboard, and prefer them by default",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.7",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-04",
     "description": "the first track now fills the lock screen, notification and media session immediately, and artwork refreshes the notification when it loads",
     "type": "fix",
     "tags": [

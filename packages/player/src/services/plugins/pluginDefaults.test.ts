@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   installMarketplacePlugin: vi.fn(),
   listRegistryEntries: vi.fn(),
   isAndroidRuntime: vi.fn(() => true),
+  resolveActiveOnBootstrap: vi.fn(),
 }));
 
 vi.mock('../../apis/pluginMarketplaceApi', () => ({
@@ -17,39 +18,54 @@ vi.mock('./pluginInstall', () => ({
 vi.mock('./pluginRegistry', () => ({
   listRegistryEntries: mocks.listRegistryEntries,
 }));
+vi.mock('../providersHost', () => ({
+  providersHost: { resolveActiveOnBootstrap: mocks.resolveActiveOnBootstrap },
+}));
 vi.mock('../../utils/runtime', () => ({
   isAndroidRuntime: mocks.isAndroidRuntime,
 }));
 
-const discogs = new MarketplacePluginBuilder()
-  .withId('nuclear-plugin-discogs')
-  .withName('Discogs')
+const monochrome = new MarketplacePluginBuilder()
+  .withId('nuclear-plugin-monochrome')
+  .withName('Monochrome')
   .withVersion('0.2.0')
-  .withDownloadUrl('https://example.com/discogs.zip')
+  .withDownloadUrl('https://example.com/monochrome.zip')
   .build();
 
-const youtube = new MarketplacePluginBuilder()
-  .withId('nuclear-plugin-youtube')
-  .withName('YouTube')
+const spotify = new MarketplacePluginBuilder()
+  .withId('nuclear-plugin-something')
+  .withName('Spotify')
   .withVersion('0.1.3')
-  .withDownloadUrl('https://example.com/youtube.zip')
+  .withDownloadUrl('https://example.com/spotify.zip')
+  .build();
+
+const deezer = new MarketplacePluginBuilder()
+  .withId('nuclear-plugin-deezer-dashboard')
+  .withName('Deezer')
+  .withVersion('0.1.0')
+  .withDownloadUrl('https://example.com/deezer.zip')
   .build();
 
 describe('ensureDefaultPlugins', () => {
   beforeEach(() => {
     localStorage.clear();
-    mocks.getPlugins.mockReset().mockResolvedValue([discogs, youtube]);
+    mocks.getPlugins
+      .mockReset()
+      .mockResolvedValue([monochrome, spotify, deezer]);
     mocks.installMarketplacePlugin.mockReset().mockResolvedValue(undefined);
     mocks.listRegistryEntries.mockReset().mockResolvedValue([]);
     mocks.isAndroidRuntime.mockReset().mockReturnValue(true);
+    mocks.resolveActiveOnBootstrap.mockReset();
   });
 
-  it('installs metadata and streaming defaults on an empty install', async () => {
+  it('installs the streaming, metadata and dashboard defaults on an empty install', async () => {
     await ensureDefaultPlugins();
 
-    expect(mocks.installMarketplacePlugin).toHaveBeenCalledTimes(2);
-    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(discogs);
-    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(youtube);
+    expect(mocks.installMarketplacePlugin).toHaveBeenCalledTimes(3);
+    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(monochrome);
+    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(spotify);
+    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(deezer);
+    expect(mocks.resolveActiveOnBootstrap).toHaveBeenCalled();
     expect(localStorage.getItem('sonarium.plugins.defaultsSeeded.v1')).toBe(
       '1',
     );
@@ -85,14 +101,15 @@ describe('ensureDefaultPlugins', () => {
 
   it('retries a partial install on the next launch', async () => {
     mocks.listRegistryEntries.mockResolvedValue([
-      { id: 'nuclear-plugin-discogs' },
+      { id: 'nuclear-plugin-monochrome' },
+      { id: 'nuclear-plugin-something' },
     ]);
     mocks.installMarketplacePlugin.mockRejectedValue(new Error('offline'));
 
     await ensureDefaultPlugins();
 
     expect(mocks.installMarketplacePlugin).toHaveBeenCalledTimes(1);
-    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(youtube);
+    expect(mocks.installMarketplacePlugin).toHaveBeenCalledWith(deezer);
     expect(
       localStorage.getItem('sonarium.plugins.defaultsSeeded.v1'),
     ).toBeNull();

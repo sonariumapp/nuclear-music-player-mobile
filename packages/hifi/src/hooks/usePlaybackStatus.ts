@@ -2,11 +2,6 @@ import { RefObject, useEffect, useRef } from 'react';
 
 import { SoundStatus } from '../types';
 
-const HAVE_FUTURE_DATA = 3;
-
-const isReadyToPlay = (audio: HTMLAudioElement): boolean =>
-  audio.readyState >= HAVE_FUTURE_DATA;
-
 export const usePlaybackStatus = (
   audioRef: RefObject<HTMLAudioElement | null>,
   status: SoundStatus,
@@ -24,25 +19,31 @@ export const usePlaybackStatus = (
     }
 
     let cancelled = false;
-    const srcChanged = srcUrl !== activeSrcRef.current;
+    let playPending = false;
 
     const tryPlay = () => {
-      if (cancelled || !isReadyToPlay(audio)) {
+      if (cancelled || playPending) {
         return;
       }
       if (!audio.paused && !audio.ended) {
         return;
       }
       activeSrcRef.current = srcUrl;
+      // play() before readyState >= HAVE_FUTURE_DATA is valid: the browser
+      // waits for data. Gating this on srcChanged/readyState dropped the
+      // first play after a source swap because canplay had already fired.
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.then === 'function') {
+        playPending = true;
         playPromise.then(
           () => {
+            playPending = false;
             if (cancelled) {
               audio.pause();
             }
           },
           (err: DOMException) => {
+            playPending = false;
             if (
               cancelled ||
               err.name === 'AbortError' ||
@@ -58,9 +59,7 @@ export const usePlaybackStatus = (
 
     switch (status) {
       case 'playing': {
-        if (!srcChanged) {
-          tryPlay();
-        }
+        tryPlay();
         const onCanPlay = () => tryPlay();
         audio.addEventListener('canplay', onCanPlay);
         audio.addEventListener('loadeddata', onCanPlay);

@@ -130,6 +130,67 @@ describe('Stream Resolution Integration', () => {
     });
   });
 
+  describe('local files', () => {
+    const localTrack = (fileUri: string) => ({
+      ...createMockTrack('Imported'),
+      source: { provider: 'local', id: fileUri },
+      localFile: { fileUri, format: 'FLAC', bitrateKbps: 900 },
+    });
+
+    const addLocalToQueue = (fileUri: string) => {
+      useQueueStore.setState({
+        items: [
+          {
+            id: 'local-item',
+            track: localTrack(fileUri),
+            status: 'idle',
+            addedAtIso: new Date().toISOString(),
+          },
+        ],
+        currentIndex: 0,
+        isReady: true,
+        isLoading: false,
+      });
+      return useQueueStore.getState().getCurrentItem()!;
+    };
+
+    it('plays the local file without searching streaming providers', async () => {
+      const item = addLocalToQueue('blob:http://tauri.localhost/local-1');
+
+      await streamResolution.resolve(item, { autoPlay: true });
+
+      await waitFor(() => {
+        expect(useQueueStore.getState().getCurrentItem()?.status).toBe(
+          'success',
+        );
+      });
+      expect(useSoundStore.getState().src).toMatchObject({
+        url: 'blob:http://tauri.localhost/local-1',
+        protocol: 'file',
+      });
+    });
+
+    it('fails clearly instead of resolving a provider song with the same title', async () => {
+      setupMetadataProvider();
+      const streamingProvider = new StreamingProviderBuilder()
+        .withSearchForTrack(async (artist, title) => [
+          createMockCandidate('wrong-song', `${artist} - ${title}`),
+        ])
+        .build();
+      providersHost.register(streamingProvider);
+      const item = addLocalToQueue('https://example.com/not-local');
+
+      await streamResolution.resolve(item, { autoPlay: true });
+
+      await waitFor(() => {
+        expect(useQueueStore.getState().getCurrentItem()?.status).toBe('error');
+      });
+      expect(useQueueStore.getState().getCurrentItem()?.error).toBe(
+        'streaming:errors.localFileUnavailable',
+      );
+    });
+  });
+
   describe('when stream resolution fails', () => {
     it('shows error state when no streaming provider is available', async () => {
       setupMetadataProvider();

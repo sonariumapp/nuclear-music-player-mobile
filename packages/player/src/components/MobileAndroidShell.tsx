@@ -469,10 +469,20 @@ export const MobileAndroidShell: FC = () => {
       let durationMs: number | undefined;
       let artworkUrl: string | undefined;
       let replayGain: Track['replayGain'];
+      let audioFormat:
+        | {
+            bitrate?: number;
+            codec?: string;
+            container?: string;
+            sampleRate?: number;
+            numberOfChannels?: number;
+          }
+        | undefined;
 
       try {
         const metadata = await parseBlob(file);
         const common = metadata.common;
+        audioFormat = metadata.format;
         title = common.title?.trim() || title;
         artist = common.artist?.trim() || common.artists?.[0]?.trim() || artist;
         album = common.album?.trim();
@@ -520,6 +530,16 @@ export const MobileAndroidShell: FC = () => {
           : undefined,
         durationMs,
         replayGain,
+        localFile: {
+          fileUri: blobUrl,
+          fileSize: file.size,
+          format: audioFormat?.container ?? audioFormat?.codec,
+          bitrateKbps: audioFormat?.bitrate
+            ? Math.round(audioFormat.bitrate / 1000)
+            : undefined,
+          sampleRateHz: audioFormat?.sampleRate,
+          channels: audioFormat?.numberOfChannels,
+        },
         artwork: artworkUrl
           ? {
               items: [{ url: artworkUrl, purpose: 'cover' as const }],
@@ -538,13 +558,28 @@ export const MobileAndroidShell: FC = () => {
               url: blobUrl,
               protocol: 'file',
               durationMs,
+              bitrateKbps: audioFormat?.bitrate
+                ? Math.round(audioFormat.bitrate / 1000)
+                : undefined,
+              codec: audioFormat?.codec,
+              container: audioFormat?.container,
+              mimeType: file.type || undefined,
+              contentLengthBytes: file.size,
               source: { provider: 'local', id: blobUrl },
             },
           },
         ],
       });
     }
+    const before = useQueueStore.getState().items.length;
     useQueueStore.getState().addToQueue(localTracks);
+    // addToQueue only appends. Without jumping to the first imported item the
+    // player keeps the previous track, so "Play local files" looked like it
+    // did nothing (and could retry a dead item instead of the new file).
+    const firstImported = useQueueStore.getState().items[before];
+    if (firstImported) {
+      useQueueStore.getState().goToId(firstImported.id);
+    }
     playbackManager.play();
     toast.success(`Added ${localTracks.length} local audio file(s) to queue`);
   };

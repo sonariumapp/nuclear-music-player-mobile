@@ -67,7 +67,7 @@ describe('Sound', () => {
     restore();
   });
 
-  it('does not call play during a track switch until the new source is ready', () => {
+  it('requests play immediately when a playing source switch starts', () => {
     const { restore } = setupAudioContextMock();
     const sourceA: AudioSource = { url: '/a.mp3', protocol: 'http' };
     const sourceB: AudioSource = { url: '/b.mp3', protocol: 'http' };
@@ -89,7 +89,9 @@ describe('Sound', () => {
 
     rerender(<Sound src={sourceB} status="playing" />);
 
-    expect(playMock).not.toHaveBeenCalled();
+    // Do not wait for canplay: a source swap can arrive after canplay has
+    // already fired, which used to leave the queue stuck on a silent track.
+    expect(playMock).toHaveBeenCalled();
 
     act(() => {
       fireMediaCanPlay(audio);

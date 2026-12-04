@@ -21,6 +21,24 @@ hotfix for the beta.6 input, search and theme regressions.
 - artwork loading is serialized, cancellable and capped at 8 mb.
 - haptics on the top bar, search results, track actions, queue rows and
   settings tabs.
+- local files now show their codec/container and bitrate in playback
+  diagnostics.
+- playback no longer stays silent when a track changes after the new source
+  has already buffered.
+- "play local files" now starts the files you picked instead of leaving the
+  previous track selected, and imported files keep their own playable source
+  instead of being matched to a provider song with the same title.
+- logs can be saved to `Documents/sonarium-logs` with an opt-in toggle, and
+  "open log folder" now opens that folder (or the log file) on Android.
+- album artwork is smaller on phones, leaving room for the track list.
+- toasts now appear above the player on phones instead of under the bottom
+  navigation.
+- the album page explains when its source plugin was removed instead of
+  showing two load errors.
+- fresh installs seed Monochrome, the Spotify metadata plugin and the Deezer
+  dashboard, and prefer them by default.
+- Obtainium install and update instructions are in the README and installation
+  docs.
 - search from the dashboard opened a blank page. an empty search now shows a
   prompt and focuses the search field.
 - clearing the search box now clears the url and the results instead of

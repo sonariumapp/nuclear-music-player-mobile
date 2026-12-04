@@ -2443,7 +2443,7 @@ exports[`Album view > Mobile viewport > (Snapshot) renders the mobile album layo
                 >
                   <img
                     alt="Prism"
-                    class="border-border shadow-shadow aspect-square w-full rounded-md border-(length:--border-width) object-cover select-none"
+                    class="border-border shadow-shadow mx-auto aspect-square w-full max-w-[220px] rounded-md border-(length:--border-width) object-cover select-none"
                     src="https://img/album-cover.jpg"
                   />
                   <div
