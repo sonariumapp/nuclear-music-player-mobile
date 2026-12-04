@@ -44,15 +44,15 @@ RepoType: git
 Repo: https://github.com/sonariumapp/sonarium.git
 
 Builds:
-  - versionName: 1.0.0-beta.6
-    versionCode: 1000011
+  - versionName: 1.0.0-beta.7
+    versionCode: 1000013
     commit: 5a2e3ac0a3f784e2710f8a38929176628435f589
     subdir: packages/player/src-tauri
     sudo:
       - apt-get install -y curl ca-certificates gnupg
       - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
       - apt-get install -y nodejs
-    output: gen/android/app/build/outputs/apk/universalFoss/release/Sonarium-1.0.0-beta.6-universalFoss-release.apk
+    output: gen/android/app/build/outputs/apk/universalFoss/release/Sonarium-1.0.0-beta.7-universalFoss-release.apk
     build:
       - cd ../..
       - corepack pnpm install --frozen-lockfile
@@ -65,8 +65,8 @@ Builds:
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0-beta.6
-CurrentVersionCode: 1000011
+CurrentVersion: 1.0.0-beta.7
+CurrentVersionCode: 1000013
 ```
 
 why the recipe looks the way it does:
@@ -117,7 +117,7 @@ needs a gitlab.com account. nothing else.
 4. optional but recommended before the MR: install fdroidserver and run
    `fdroid lint com.sonarium.app` and `fdroid readmeta` against a local
    fdroiddata clone. if you have the buildserver tooling set up, a local
-   `fdroid build com.sonarium.app:1000011` is the only real proof the
+   `fdroid build com.sonarium.app:1000013` is the only real proof the
    recipe works — recommended, not required.
 5. open a merge request from your fork branch to `fdroid/fdroiddata` master.
    title: `New App: com.sonarium.app`.
@@ -140,7 +140,7 @@ needs a gitlab.com account. nothing else.
    > kotlin glue), so the checkout is gradle-buildable without
    > `tauri android init`.
    >
-   > current version 1.0.0-beta.6 (versionCode 1000011). future tags are
+   > current version 1.0.0-beta.7 (versionCode 1000013). future tags are
    > picked up automatically via AutoUpdateMode: Version v%v with
    > UpdateCheckMode: Tags.
 
