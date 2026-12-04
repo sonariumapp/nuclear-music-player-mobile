@@ -2,6 +2,45 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.8] - 2026-12-06
+
+theme and plugin reliability plus a real local library.
+
+### fixed
+
+- marketplace themes now actually render on Android. the WebView drops
+  stylesheets created at runtime, which silently ignored theme CSS, toast
+  layout and plugin CSS.
+- toasts appear at the top of the screen again instead of the bottom of the
+  page.
+- local files imported with "play local files" are copied into app storage and
+  keep playing after a restart.
+- removing a local track deletes the copied audio file.
+- playback starts as soon as a source arrives instead of waiting for a second
+  canplay event.
+- album deep links wait for plugin hydration instead of showing "album
+  unavailable" while plugins are still loading.
+- one broken plugin can no longer block startup; plugin load is capped at 15
+  seconds.
+
+### added
+
+- "scan device music" imports the device audio library through MediaStore.
+- a loopback media endpoint serves library files with range requests and only
+  allows audio files under shared storage.
+- marketplace themes apply immediately after installation.
+- every shipped theme defines light and dark tokens for the mobile shell.
+- jam pairs each browser with a QR code and a 6-digit code, keeps per-device
+  tokens hashed at rest, and revokes them from the same popover. the api is
+  versioned under `/api/v1` with stable error codes.
+- community plugins and themes route through the curated registries; the app
+  never fetches community submissions directly.
+
+### changed
+
+- the plugin registry ships mobile-capable plugins only. desktop-only and
+  broken entries are hidden.
+
 ## [1.0.0-beta.7] - 2026-12-04
 
 hotfix for the beta.6 input, search and theme regressions.

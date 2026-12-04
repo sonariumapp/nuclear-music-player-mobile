@@ -1,5 +1,110 @@
 [
   {
+    "date": "2026-12-06",
+    "description": "Jam pairs each browser with a QR code and a revocable device token; the API is versioned under /api/v1",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "Jam",
+        "color": "orange"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "description": "community plugins and themes route through the curated registries with automated checks",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "description": "one broken plugin can no longer block startup, and album deep links wait for plugins to load",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "description": "marketplace themes, toasts and plugin styles now render on Android; the WebView was dropping runtime stylesheets",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "UI",
+        "color": "green"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "description": "local files are copied into app storage and keep playing after a restart, and removing a track deletes its copy",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "Audio",
+        "color": "cyan"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "description": "scan device music imports the phone audio library through MediaStore",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "Library",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-06",
+    "description": "the plugin registry now ships mobile-capable plugins only",
+    "type": "fix",
+    "tags": [
+      {
+        "label": "beta.8",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
     "date": "2026-12-04",
     "description": "imported local files start playing immediately and no longer fall back to a provider song with the same title",
     "type": "fix",
