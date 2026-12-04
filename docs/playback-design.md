@@ -10,11 +10,15 @@ baseline: `packages/player` at `1.0.0-beta.6`. line numbers refer to the
 current tree. links point at the file and line they cite, for example
 [SonariumMediaService.kt:296](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L296).
 
-> **target vs current.** today the webview plays audible audio. media3 owns the
-> notification, lock screen, widget and session, but its exoplayer instance has
-> no source and does not render sound. the target decision is media3/exoplayer
-> as the authoritative player. that target is **not implemented** in this tree.
-> every target statement below is explicitly marked.
+> **target vs current.** today the webview plays audible audio. the media
+> session owns the notification, lock screen, widget and transport surfaces, but
+> it has no audio source: an inner `MirrorPlayer` extends `SimpleBasePlayer` and
+> mirrors the webview's `NowPlaying` snapshot. the transport commands it
+> receives (play, pause, seek, next, previous, stop) are forwarded to the
+> webview, so notification, lock-screen, bluetooth and headset play/pause, seek
+> and next/previous reach the audible stream. the target decision is media3/exoplayer as the authoritative player.
+> that target is **not implemented** in this tree. every target statement below
+> is explicitly marked.
 
 ## current path at a glance
 
@@ -29,14 +33,16 @@ react ui
                                       |
                                       v
                           SonariumMediaService
-                          MediaSession + notification + widget
+                          MediaSession + MirrorPlayer
+                          notification + widget
                                       |
-                    next / previous -> actionListener -> JS
-                    play / pause    -> ExoPlayer (idle today)
+              play / pause / seek / next / previous
+                          -> actionListener -> JS
 ```
 
-the audible path and the control path are separate. that split is the main
-thing the target migration has to remove.
+the audible path is the webview. the service mirrors its state and routes system
+transport commands back to it; the split the target migration has to remove is
+audio ownership, not the control loop.
 
 ## android service lifecycle
 
@@ -67,26 +73,26 @@ the service is declared `exported=false` with
 `foregroundServiceType="mediaPlayback"`
 ([AndroidManifest.xml:36](../packages/player/src-tauri/gen/android/app/src/main/AndroidManifest.xml#L36)).
 it is a `MediaSessionService`
-([SonariumMediaService.kt:45](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L45)).
+([SonariumMediaService.kt:49](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L49)).
 
 | stage | what happens | evidence |
 | --- | --- | --- |
-| start | `start()` only starts for playback, uses `startForegroundService` on api 26+, and swallows background-start failures | [SonariumMediaService.kt:82](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L82) |
-| metadata update before service exists | stores one `pending` snapshot in a static field and starts only if `state.isPlaying` | [SonariumMediaService.kt:97](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L97) |
-| `onCreate` | creates the notification channel, builds exoplayer, builds the media session, installs the custom notification provider | [SonariumMediaService.kt:291](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L291) |
-| `onStartCommand` | play, pause, next and previous are dispatched back to js; stop dispatches pause and shuts down; media-button starts fall through to `MediaSessionService` | [SonariumMediaService.kt:320](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L320) |
-| foreground | calls `startForeground` with `FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK` on api 29+ | [SonariumMediaService.kt:507](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L507) |
-| pause | updates the notification, keeps foreground protection for 60 seconds, then detaches | [SonariumMediaService.kt:215](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L215) |
-| `onDestroy` | clears the static instance, removes callbacks, unregisters the noisy receiver, releases the session and player | [SonariumMediaService.kt:359](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L359) |
+| start | `start()` only starts for playback, uses `startForegroundService` on api 26+, and swallows background-start failures | [SonariumMediaService.kt:86](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L86) |
+| metadata update before service exists | stores one `pending` snapshot in a static field and starts only if `state.isPlaying` | [SonariumMediaService.kt:101](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L101) |
+| `onCreate` | creates the notification channel, builds the `MirrorPlayer`, builds the media session, installs the custom notification provider | [SonariumMediaService.kt:360](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L360) |
+| `onStartCommand` | play, pause, next and previous are dispatched back to js; stop dispatches pause and shuts down; media-button starts fall through to `MediaSessionService` | [SonariumMediaService.kt:378](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L378) |
+| foreground | calls `startForeground` with `FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK` on api 29+ | [SonariumMediaService.kt:538](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L538) |
+| pause | updates the notification, keeps foreground protection for 60 seconds, then detaches | [SonariumMediaService.kt:442](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L442) |
+| `onDestroy` | clears the static instance, removes callbacks, unregisters the noisy receiver, releases the session and player | [SonariumMediaService.kt:417](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L417) |
 
 the notification channel is `sonarium_playback`, named `Now playing`, importance
 `IMPORTANCE_LOW`, no badge, public lock-screen visibility
-([SonariumMediaService.kt:628](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L628)).
+([SonariumMediaService.kt:659](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L659)).
 the notification id is `4242`
-([SonariumMediaService.kt:61](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L61)).
+([SonariumMediaService.kt:65](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L65)).
 the notification uses `MediaStyle`, previous, play/pause and next actions, an
 ongoing flag while playing, and `ACTION_STOP` as the delete intent
-([SonariumMediaService.kt:650](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L650)).
+([SonariumMediaService.kt:681](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L681)).
 
 ### process death and service recreation
 
@@ -95,13 +101,13 @@ default process and process death takes both. there is no `onTaskRemoved`
 override in `SonariumMediaService.kt`, and the service does not persist its
 source, queue, position or `NowPlaying` state.
 `instance` and `pending` are in-memory companion fields
-([SonariumMediaService.kt:79](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L79)).
+([SonariumMediaService.kt:83](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L83)).
 the explicit `onStartCommand` action branches return `START_NOT_STICKY`
-([SonariumMediaService.kt:325](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L325));
+([SonariumMediaService.kt:383](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L383));
 the metadata path defers to `MediaSessionService`'s own return value.
 
-if the process is recreated, `onCreate` builds an empty exoplayer and an empty
-media session. nothing restores the last track, position or queue. the js side
+if the process is recreated, `onCreate` builds an empty `MirrorPlayer` and an
+empty media session. nothing restores the last track, position or queue. the js side
 does restore the queue from `queue.json`, but the restored items are reset to
 `idle`, their resolved stream state is stripped, and nothing calls `startTrack`
 or `play`
@@ -130,12 +136,14 @@ and fmp4 handling.
 
 `src-tauri/Cargo.toml` declares tauri `2.7.0` and no media3 crate
 ([Cargo.toml:23](../packages/player/src-tauri/Cargo.toml#L23)). there is no
-cargo-side android audio engine. media3 1.8.0 is the whole native audio stack.
+cargo-side android audio engine. media3 1.8.0 provides the session,
+notification and media-button stack; it does not decode or output audio in this
+tree.
 
 the session id is a random uuid per service instance, with a comment that media3
 1.8 requires unique session ids so a restart cannot collide with a session that
 was not released
-([SonariumMediaService.kt:310](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L310)).
+([SonariumMediaService.kt:371](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L371)).
 
 ## current ownership
 
@@ -144,8 +152,8 @@ was not released
 | audible decode and output | webview `<audio>` | [SoundProvider.tsx:111](../packages/player/src/components/SoundProvider.tsx#L111), [Sound.tsx:123](../packages/hifi/src/Sound.tsx#L123) |
 | queue | zustand `queueStore` | [queueStore.ts:15](../packages/player/src/stores/queue/queueStore.ts#L15) |
 | playback status, position, duration | zustand `soundStore`, fed by html audio time updates | [SoundProvider.tsx:78](../packages/player/src/components/SoundProvider.tsx#L78), [soundStore.ts:35](../packages/player/src/stores/soundStore.ts#L35) |
-| notification, lock screen, widget, session metadata | `SonariumMediaService` | [SonariumMediaService.kt:395](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L395) |
-| native player | idle exoplayer, no source | [SonariumMediaService.kt:296](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L296), [SonariumMediaService.kt:375](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L375) |
+| notification, lock screen, widget, session metadata | `SonariumMediaService` | [SonariumMediaService.kt:442](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L442) |
+| native player | none; `MirrorPlayer` is a state-only `SimpleBasePlayer` with no audio output | [SonariumMediaService.kt:199](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L199), [SonariumMediaService.kt:365](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L365) |
 | dsp and replaygain | web audio graph attached to `<audio>` | [mobileEnhancements.ts:513](../packages/player/src/services/mobileEnhancements.ts#L513) |
 
 the audible owner is the webview. `SoundProvider` renders hifi's `Sound`, which
@@ -158,25 +166,31 @@ the control-surface owner is the service. `androidMediaBridge` subscribes to
 ([androidMediaBridge.ts:92](../packages/player/src/services/androidMediaBridge.ts#L92)).
 the bridge sends title, artist, album, artwork, playing state, position,
 duration, has-previous and has-next
-([androidMediaBridge.ts:141](../packages/player/src/services/androidMediaBridge.ts#L141)).
+([androidMediaBridge.ts:143](../packages/player/src/services/androidMediaBridge.ts#L143)).
 the java bridge forwards that to `SonariumMediaService.update`
 ([SonariumAndroidBridge.kt:127](../packages/player/src-tauri/gen/android/app/src/github/java/com/sonarium/app/SonariumAndroidBridge.kt#L127)).
 line numbers cite the github flavor; the foss flavor contains the same bridge
 method.
 
-native output plumbing exists but is not mounted:
+native playback plumbing still exists in the bridge, but it has no audio path:
 
 - the bridge exposes `playbackSetSource`, `playbackPlay`, `playbackPause`,
   `playbackSeek`, `playbackStop`, `playbackSetVolume`, `playbackPosition` and
   `playbackDuration`
   ([SonariumAndroidBridge.kt:175](../packages/player/src-tauri/gen/android/app/src/github/java/com/sonarium/app/SonariumAndroidBridge.kt#L175)).
+- `playbackSetSource` and `playbackSetVolume` are no-ops in the service, because
+  the service has no source and no output
+  ([SonariumMediaService.kt:111](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L111),
+  [SonariumMediaService.kt:132](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L132)).
+- `playbackPlay`, `playbackPause`, `playbackSeek` and `playbackStop` dispatch the
+  same webview commands as the media session
+  ([SonariumMediaService.kt:115](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L115)).
 - `NativeSound` implements the hifi `Sound` prop contract on top of those calls
   ([NativeSound.tsx:17](../packages/player/src/components/NativeSound.tsx#L17)).
-- no module imports `NativeSound`. `SoundProvider` renders hifi `Sound`, and the
-  only call to `playbackSetSource` is inside `NativeSound.tsx` itself.
+- no module imports `NativeSound`.
 
-so the native player is built, configured and exposed, but never receives a
-source in this tree.
+so the bridge names survive for compatibility, but nothing in the tree owns
+native audio.
 
 ## target ownership
 
@@ -209,7 +223,7 @@ reach the target.
 | dsp | web audio graph on `<audio>` | a media3 audio processor or sink-level stage, or an explicit decision to drop dsp for native playback |
 | replaygain | web audio gain node before preamp | applied inside the native audio pipeline, not in the webview |
 | metadata | js snapshot through the bridge | media items carry metadata and artwork; the session derives the notification from the player |
-| transport | play/pause hits the session player; next/previous dispatch to js | all transport commands operate the same media3 player and playlist |
+| transport | the mirror player forwards play/pause/seek to js; next/previous dispatch to the js queue | all transport commands operate the same media3 player and playlist |
 | error recovery | js sees html audio errors and re-resolves | media3 playback errors trigger the same resolver, then replace the media item and restore position |
 | persistence | queue store only | queue plus current item and position, enough to restore paused |
 
@@ -220,35 +234,26 @@ decision has to be explicit before the switch.
 
 ## audio focus and noisy routes
 
-exoplayer is configured with media usage, music content type, audio focus
-handling and becoming-noisy handling:
+the service has no audio output and does not request audio focus. there is no
+`AudioManager.requestAudioFocus` call in the android source. the audible stream
+is the webview `<audio>` element, so focus is whatever the webview/chromium
+audio element negotiates with the system; the service does not observe or react
+to focus changes.
 
-- `AudioAttributes` usage `C.USAGE_MEDIA`, content type
-  `C.AUDIO_CONTENT_TYPE_MUSIC`, `handleAudioFocus = true`
-  ([SonariumMediaService.kt:296](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L296)).
-- `setHandleAudioBecomingNoisy(true)`
-  ([SonariumMediaService.kt:304](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L304)).
-- wake mode `C.WAKE_MODE_LOCAL`, so exoplayer acquires wake and wifi locks while
-  playing
-  ([SonariumMediaService.kt:305](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L305)).
+the service does register a manual `ACTION_AUDIO_BECOMING_NOISY` receiver. it is
+registered once in `onCreate` and stays registered for the service lifetime
+([SonariumMediaService.kt:366](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L366),
+[SonariumMediaService.kt:562](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L562)).
+on a noisy event it calls `pauseFromSystem()`, which forwards `pause` through
+the same `actionListener` path as the other transport commands
+([SonariumMediaService.kt:184](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L184),
+[SonariumMediaService.kt:310](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L310)).
+so unplugging headphones or disconnecting the active route pauses the audible
+webview player, not a native one.
 
-there is also a manual `ACTION_AUDIO_BECOMING_NOISY` receiver. it is registered
-when exoplayer reports `isPlaying == true`, unregistered when it stops, and its
-`onReceive` pauses the exoplayer instance
-([SonariumMediaService.kt:172](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L172),
-[SonariumMediaService.kt:531](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L531)).
-the comment calls it belt and braces because exoplayer already handles noisy
-routes.
-
-there is no direct `AudioManager.requestAudioFocus` call in the android source.
-focus is delegated to exoplayer's `handleAudioFocus` setting.
-
-current-state caveat: because exoplayer has no source and never reports playing
-in normal use, neither the exoplayer focus handling nor the manual noisy
-receiver currently guards the audible webview stream. the receiver is only
-registered from exoplayer's `onIsPlayingChanged(true)`. audio focus for the html
-audio element is whatever the webview does internally; this tree does not
-control it. treat that as unverified until measured on a device.
+the receiver is best-effort and is not a focus policy. focus loss during calls
+and other interruptions still depends on webview/chromium behavior, which this
+tree does not control. treat that as unverified until measured on a device.
 
 ## queue ownership
 
@@ -263,47 +268,48 @@ the js queue is the only real queue today:
   `queue.playCursor` to `queue.json`
   ([persistence.ts:41](../packages/player/src/stores/queue/persistence.ts#L41)).
 
-the native service only mirrors one item. `applySource` calls
-`player.setMediaItem` followed by `prepare`, and metadata updates call
-`replaceMediaItem` on the current index
-([SonariumMediaService.kt:375](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L375),
-[SonariumMediaService.kt:422](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L422)).
+the native service has no queue. `MirrorPlayer.getState` exposes exactly one
+media item built from the last metadata snapshot
+([SonariumMediaService.kt:214](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L214)).
 there is no native playlist, repeat mode or shuffle state.
 
 the session callback deliberately intercepts next and previous and hands them to
-js, because the queue lives in the webview. play, pause and seek are left to the
-player:
+js, because the queue lives in the webview. play, pause, seek and stop are
+forwarded through the mirror player:
 
 - next commands dispatch `"next"`
 - previous commands dispatch `"previous"`
+- play and pause dispatch `"play"` / `"pause"` from `handleSetPlayWhenReady`
+- seek dispatches `"seek"` with the requested position from `handleSeek`
 - stop dispatches `"pause"` and returns `RESULT_INFO_SKIPPED`
 
-evidence: [SonariumMediaService.kt:245](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L245).
+evidence: [SonariumMediaService.kt:317](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L317),
+[SonariumMediaService.kt:255](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L255),
+[SonariumMediaService.kt:264](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L264).
 
 the bridge snapshot has two small mismatches worth knowing:
 
 - `hasPrevious` is hardcoded `true`
   ([androidMediaBridge.ts:110](../packages/player/src/services/androidMediaBridge.ts#L110)).
 - `hasNext` is `currentIndex < items.length - 1` or repeat-all
-  ([androidMediaBridge.ts:105](../packages/player/src/services/androidMediaBridge.ts#L105)).
+  ([androidMediaBridge.ts:111](../packages/player/src/services/androidMediaBridge.ts#L111)).
 
 transport routing as currently wired:
 
 | trigger | current route | reaches audible audio? |
 | --- | --- | --- |
 | notification or lock screen next/previous | media session callback -> `dispatch` -> `actionListener` -> `__NUCLEAR_MEDIA_ACTION__` -> js queue | yes, js changes the item and the webview resolves/plays it |
-| notification or lock screen play/pause | notification action factory -> media session -> exoplayer `play()` / `pause()` | no in the current wiring; exoplayer has no source |
+| notification or lock screen play/pause | notification action factory -> media session -> `MirrorPlayer.handleSetPlayWhenReady` -> dispatch `"play"` / `"pause"` -> js | yes, through the webview player |
 | service intent `ACTION_PLAY` / `ACTION_PAUSE` | `onStartCommand` -> `dispatch` -> js | only the fallback notification path uses these intents; the custom provider uses the session action factory |
-| lock-screen seek | media session -> exoplayer `seekTo` | no in the current wiring; exoplayer has no source |
+| lock-screen seek | media session -> `MirrorPlayer.handleSeek` -> dispatch `"seek"` -> js | yes, through the webview player |
 | physical keyboard media keys | `KeypadNavigation` -> `playbackManager` / queue | yes, when the webview receives keydown |
 | notification dismiss | delete intent `ACTION_STOP` -> dispatch pause and shutdown | pauses js audio and removes the service |
 
 evidence for the notification action factory:
-[SonariumMediaService.kt:661](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L661).
+[SonariumMediaService.kt:681](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L681).
 the fallback service-intent actions only run when `actionFactory` or
 `mediaSession` is null, which the custom provider does not do
-([SonariumMediaService.kt:269](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L269)).
-this is why play/pause from system surfaces is a known gap, not a working path.
+([SonariumMediaService.kt:692](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L692)).
 
 ## recovery behavior
 
@@ -361,30 +367,33 @@ duration, it retries the same item once before advancing
 
 ### native errors are not connected today
 
-exoplayer emits `ready`, `ended`, `position` and `error` json through
-`eventListener`
-([SonariumMediaService.kt:200](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L200)).
-`MainActivity` forwards that to `window.__NUCLEAR_NATIVE_PLAYBACK__`
-([MainActivity.kt:184](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/MainActivity.kt#L184)).
-the only code that defines that handler is `NativeSound`, which is not mounted.
-so in the current tree native errors are emitted to a handler that does not
-exist, and the js recovery path above only sees html audio errors.
+the service still exposes an `eventListener` and `MainActivity` still forwards
+its json to `window.__NUCLEAR_NATIVE_PLAYBACK__`
+([SonariumMediaService.kt:81](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L81),
+[MainActivity.kt:184](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/MainActivity.kt#L184)).
+but the exoplayer event pump is gone: `emit` exists and nothing calls it, and
+the tick helpers are no-ops
+([SonariumMediaService.kt:498](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L498),
+[SonariumMediaService.kt:528](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L528)).
+the only code that defines the window handler is `NativeSound`, which is not
+mounted. in the current tree audio errors come from the webview `<audio>`
+element, so the js recovery path above is the only one that runs.
 
 ## known gaps
 
 | id | gap | impact | evidence |
 | --- | --- | --- | --- |
-| g1 | two playback owners: audible webview audio and an idle exoplayer | state can disagree, and native controls cannot trust the player | [SoundProvider.tsx:111](../packages/player/src/components/SoundProvider.tsx#L111), [SonariumMediaService.kt:296](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L296) |
-| g2 | notification and lock-screen play/pause go to the session player, not js | on the current wiring they do not control the audible stream | [SonariumMediaService.kt:661](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L661) |
-| g3 | native service has no playlist | next/previous cannot be handled natively; they must round-trip through js | [SonariumMediaService.kt:422](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L422) |
+| g1 | audible audio is webview-owned; the media session is only a mirror | playback and system transport both stop if the webview is suspended or killed | [SoundProvider.tsx:111](../packages/player/src/components/SoundProvider.tsx#L111), [SonariumMediaService.kt:199](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L199) |
+| g2 | system transport commands round-trip through the webview | notification and lock-screen controls only work while the webview and `actionListener` are alive | [SonariumMediaService.kt:547](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L547), [MainActivity.kt:176](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/MainActivity.kt#L176) |
+| g3 | native service has no playlist | next/previous cannot be handled natively; they must round-trip through js | [SonariumMediaService.kt:214](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L214) |
 | g4 | `hasPrevious` is always true | previous control can be shown when there is no previous item | [androidMediaBridge.ts:110](../packages/player/src/services/androidMediaBridge.ts#L110) |
-| g5 | service starts only when the snapshot says playing | a paused metadata update does not create a session or notification | [SonariumMediaService.kt:97](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L97) |
-| g6 | focus and noisy config protects the idle exoplayer, not the webview stream | headphone unplug and focus loss are not app-controlled today | [SonariumMediaService.kt:304](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L304), [SonariumMediaService.kt:215](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L215) |
-| g7 | native position and duration are never authoritative | the session has no real playback clock; notification progress and lock-screen seek are weak | [SonariumMediaService.kt:133](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L133) |
-| g8 | dsp and replaygain are attached to the web audio graph | they cannot process exoplayer output | [mobileEnhancements.ts:513](../packages/player/src/services/mobileEnhancements.ts#L513) |
+| g5 | service starts only when the snapshot says playing | a paused metadata update does not create a session or notification | [SonariumMediaService.kt:101](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L101) |
+| g6 | audio focus is owned by the webview, not the app | focus loss and gain during calls follow webview/chromium behavior and are unverified; only noisy routes are forwarded | [SonariumMediaService.kt:310](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L310) |
+| g7 | session position is extrapolated from the last js snapshot | progress can drift between snapshots; it is not a measured native clock | [SonariumMediaService.kt:207](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L207) |
+| g8 | dsp and replaygain are attached to the web audio graph | they cannot process output from a native playback path | [mobileEnhancements.ts:513](../packages/player/src/services/mobileEnhancements.ts#L513) |
 | g9 | native playback plumbing is dead code | `NativeSound` and the `playback*` bridge calls are unused, so they can rot | [NativeSound.tsx:13](../packages/player/src/components/NativeSound.tsx#L13) |
-| g10 | native events are emitted to an unhandled window function | native errors never reach the js recovery path | [MainActivity.kt:184](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/MainActivity.kt#L184) |
-| g11 | no service state persistence and no resume | process death loses the source and position; the restored queue is paused | [SonariumMediaService.kt:79](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L79), [persistence.ts:82](../packages/player/src/stores/queue/persistence.ts#L82) |
+| g10 | native event plumbing is inert | `eventListener` is still forwarded but nothing emits, so there is no native playback event path | [MainActivity.kt:184](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/MainActivity.kt#L184) |
+| g11 | no service state persistence and no resume | process death loses the source and position; the restored queue is paused | [SonariumMediaService.kt:83](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/SonariumMediaService.kt#L83), [persistence.ts:82](../packages/player/src/stores/queue/persistence.ts#L82) |
 | g12 | background audio relies on forcing the webview resumed | nonstandard lifecycle workaround, device behavior varies by oem | [MainActivity.kt:194](../packages/player/src-tauri/gen/android/app/src/main/java/com/sonarium/app/MainActivity.kt#L194) |
 | g13 | no android instrumentation tests | service, notification, media session and usb paths are untested in ci | [ci.yml:40](../.github/workflows/ci.yml#L40) |
 

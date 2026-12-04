@@ -1,7 +1,8 @@
 # playback test matrix
 
 coverage for playback reliability on android. this is a coverage map, not a pass
-report: no physical-device pass was run while writing it. automated tests run in
+report: no full physical-device pass was run while writing it. one cold-start
+measurement on a Samsung S26 is recorded below. automated tests run in
 vitest + jsdom on the webview/js layer, not on a phone.
 
 - date: 2026-12-04
@@ -32,11 +33,26 @@ maintainer to run by hand.
 | Bluetooth A2DP                 | `M`        | `M`           | `M`               | `M`                    | `M` (disconnect) | `A/M`         | `A/M`             | `A` / `N`            | `A`              | `A/M`      | `A/M`        |
 | wired headset                  | `M`        | `M`           | `M`               | `N/A`                  | `M`              | `A/M`         | `A/M`             | `A` / `N`            | `A`              | `A/M`      | `A/M`        |
 
+## measured device data
+
+only the cell below was measured on a physical device. everything else in this
+matrix is automated at the js layer or still manual.
+
+| device | scenario | result | environment |
+| --- | --- | --- | --- |
+| Samsung S26 | fresh install, cold start | 446 ms | Android 17 / SDK 37, WebView 158.0.8127.92, 120 Hz panel with a 120 Hz layer request |
+
+the media session now mirrors the webview snapshot instead of running its own
+player. this data point covers launch and queue restore only: the service starts
+when the snapshot says playing, so a cold start that restores paused is not a
+transport test. screen off, bluetooth, headset, noisy route and process-death
+cells remain manual.
+
 ## scenario evidence and intended outcomes
 
 | scenario                | coverage | exact automated evidence | manual check and intended outcome |
 | ----------------------- | -------- | ------------------------ | --------------------------------- |
-| cold start              | `A/M`    | `packages/player/src/stores/queue/queueStore.test.ts` → `initializeQueueStore restores state from storage` and `restores items, currentIndex, and shuffle playOrder after a simulated process restart` | force-stop and relaunch while a queue exists. intended: queue, current item and shuffle order come back; playback stays stopped until the user presses play |
+| cold start              | `A/M`    | `packages/player/src/stores/queue/queueStore.test.ts` → `initializeQueueStore restores state from storage` and `restores items, currentIndex, and shuffle playOrder after a simulated process restart` | force-stop and relaunch while a queue exists. measured once on a Samsung S26: fresh install, 446 ms, Android 17 / SDK 37, WebView 158.0.8127.92, 120 Hz panel with a 120 Hz layer request (see measured device data). intended: queue, current item and shuffle order come back; playback stays stopped until the user presses play |
 | process death           | `A/M`    | same `loadFromDisk` test above (fresh store state, then `loadFromDisk`) | enable "don't keep activities" or background the app and run `adb shell am kill com.sonarium.app`, then reopen. intended: queue is restored from `queue.json`, no autoplay, no stale "playing" state |
 | screen off 30 min       | `M`      | none | play, lock the screen, leave it 30 minutes. intended: audio keeps going (or pauses only where the OS demands it), the media notification stays usable and no second audio stream starts. doze/audio-focus behavior is device-specific |
 | bluetooth route change  | `M`      | none | connect/disconnect A2DP during playback and switch output mid-track. intended: audio moves to the new route without resetting the queue or double-playing; a short gap is acceptable. route rows marked `N/A` do not apply |
