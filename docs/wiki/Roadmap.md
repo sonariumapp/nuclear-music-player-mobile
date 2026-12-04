@@ -14,7 +14,7 @@ app has to beat.
 keeping the nuclear backend also means the selective upstream sync
 stays relevant. we take playback, resolver, plugin and security fixes
 from nuclear and skip desktop only stuff. see
-[docs/upstream-sync-policy.md](https://github.com/sonariumapp/sonarium/blob/main/docs/upstream-sync-policy.md).
+[docs/upstream-sync-policy.md](https://github.com/sonariumapp/sonarium/blob/master/docs/upstream-sync-policy.md).
 
 ## one distribution
 
@@ -43,10 +43,9 @@ that path exists, so the app does not pretend to decode it today.
 
 ## jam hardening
 
-[[sonarium-jam]] works but has no auth. adding a pairing token is on
-the list. it is opt-in, never starts while disabled, and the ui now
-states that anyone who can reach the device can control playback while
-it is on.
+[[sonarium-jam]] pairs every browser with a revocable device token.
+remaining work is transport hardening: jam is still plain http on the
+lan. keep it off on shared wifi, and revoke devices you no longer use.
 
 ## not planned
 

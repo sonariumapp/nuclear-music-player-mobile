@@ -116,16 +116,16 @@ what it exposes:
 
 the routes are in [routes.rs:168-209](../packages/player/src-tauri/src/http_api/routes.rs#L168-L209).
 
-the security tradeoff, stated plainly:
+the security model, stated plainly:
 
-- **no authentication.** anyone who can reach the port can control the player and read the queue, playlists and settings.
-- **lan exposure.** the server binds `0.0.0.0` on ports 4120 to 4129 ([http_api/mod.rs:16-17](../packages/player/src-tauri/src/http_api/mod.rs#L16-L17), [http_api/mod.rs:85-99](../packages/player/src-tauri/src/http_api/mod.rs#L85-L99)).
-- **ip and host filter, not auth.** callers must come from a private, loopback or link-local address, and the host header must be an ip, localhost, or a private dns suffix. public addresses and public domains get a 403 ([access.rs:14-90](../packages/player/src-tauri/src/http_api/access.rs#L14-L90)).
+- **pairing is required.** every browser pairs with the qr code or 6-digit code and receives a per-device bearer token. requests without a valid token get a 401. only sha256 hashes of tokens are stored ([auth.rs:20-40](../packages/player/src-tauri/src/http_api/auth.rs#L20-L40)).
+- **pairing is rate limited.** 5 attempts per minute per source address ([auth.rs:150-158](../packages/player/src-tauri/src/http_api/auth.rs#L150-L158)).
+- **lan exposure.** the server binds `0.0.0.0` on ports 4120 to 4129 ([http_api/mod.rs:16-17](../packages/player/src-tauri/src/http_api/mod.rs#L16-L17), [http_api/mod.rs:88-99](../packages/player/src-tauri/src/http_api/mod.rs#L88-L99)).
+- **ip and host filter.** callers must come from a private, loopback or link-local address, and the host header must be an ip, localhost, or a private dns suffix. public addresses and public domains get a 403 ([access.rs:14-90](../packages/player/src-tauri/src/http_api/access.rs#L14-L90)).
 - **cleartext http.** the remote browser talks to the phone over plain http on the lan. there is no tls.
-- **no rate-limit layer in the current router.** the boundary is the address and host check, not a password or a throttle.
-- **views registration is narrower.** `/api/views/register` is restricted to loopback only ([routes.rs:211-219](../packages/player/src-tauri/src/http_api/routes.rs#L211-L219)).
+- **revocable devices.** `GET /api/v1/auth/devices` lists paired devices and `DELETE /api/v1/auth/revoke-all` revokes every token. the qr popover exposes the same actions.
 
-the privacy tradeoff is that a convenience feature turns the phone into a lan server. the app's no-telemetry claim still holds, but anyone on the same network can observe and change local playback state while jam is enabled.
+the privacy tradeoff is that a convenience feature turns the phone into a lan server. the app's no-telemetry claim still holds, but anyone on the same network can reach the pairing endpoint and control local playback once paired.
 
 use it at home, then turn it off. do not enable it on cafe, airport, hotel or other shared wifi.
 
@@ -134,5 +134,5 @@ use it at home, then turn it off. do not enable it on cafe, airport, hotel or ot
 - no telemetry libraries, no accounts, no analytics
 - network is used for plugins, themes, lyrics, artwork, metadata and streams
 - downloads, queue, history, settings and caches stay in app-private storage
-- jam is opt-in, local-only by address filter, and has no authentication
+- jam is opt-in, pairs each browser with a revocable token, and is still plain http on the lan
 - there is no app self-updater

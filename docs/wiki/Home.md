@@ -18,6 +18,7 @@ pages
 - [[building]] build it yourself
 - [[security-model]] what we removed and why
 - [[sonarium-jam]] control the player from a browser
+- [[api]] the jam http api and pairing
 - [[plugins]] how the plugin system works
 - [[playback]] stream resolution and native audio
 - [[roadmap]] where this goes next
@@ -26,7 +27,7 @@ pages
 upstream
 
 we track nuclear selectively. see
-[docs/upstream-sync-policy.md](https://github.com/sonariumapp/sonarium/blob/main/docs/upstream-sync-policy.md)
+[docs/upstream-sync-policy.md](https://github.com/sonariumapp/sonarium/blob/master/docs/upstream-sync-policy.md)
 in the repo.
 
 status

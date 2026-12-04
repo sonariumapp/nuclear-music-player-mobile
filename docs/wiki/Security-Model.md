@@ -40,12 +40,21 @@ android bridge method that uses MediaStore, not raw file writes.
 
 ## sonarium jam
 
-the http remote control server. see [[sonarium-jam]]. opt in, off by
-default, no auth today. it filters callers by source ip and host
-header: private, loopback and link local addresses only, and the host
-header must be an ip, localhost, or a private dns name such as .lan,
-.local, .home, .internal or .localdomain. a public domain gets a 403.
-that is a boundary, not a lock. do not assume it is auth.
+the http remote control server. see [[sonarium-jam]]. it is opt in and
+off by default. every browser pairs with a qr code or a 6 digit code
+and receives a per-device bearer token. only sha256 hashes of tokens
+are stored, pairing is limited to 5 attempts per minute per address,
+and devices can be revoked from the qr popover or with
+`DELETE /api/v1/auth/revoke-all`.
+
+it still filters callers by source ip and host header: private,
+loopback and link local addresses only, and the host header must be an
+ip, localhost, or a private dns name such as .lan, .local, .home,
+.internal or .localdomain. a public domain gets a 403.
+
+pairing is auth, but the transport is still plain http on the lan and
+a hostile device on the same wifi can reach the pairing endpoint. do
+not enable jam on public wifi.
 
 ## plugins
 

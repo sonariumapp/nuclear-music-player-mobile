@@ -10,10 +10,31 @@ player in the pocket. or the other way around.
 1. settings, integrations, jam, enable it
 2. the settings page shows the remote url and the api url. there is
    also a qr code button in the top bar once it is on
-3. open that url on another device in the same network
+3. open that url on another device in the same network and pair it
 
 the server binds one of the ports 4120 to 4129. the remote talks to
-the api and stays in sync over server sent events on /api/events.
+the api and stays in sync over server sent events on `/api/v1/events`.
+the old `/api` paths remain as aliases.
+
+## pairing and auth
+
+every browser pairs once. the qr button shows a qr code and a 6 digit
+pairing code. scanning the qr opens the jam url with the code attached;
+you can also open the url and type the code.
+
+`POST /api/v1/pair` exchanges the code for a per-device bearer token.
+the token is stored in the browser and sent as
+`Authorization: Bearer <token>` on every request. on the phone only a
+sha256 hash of each token is stored, and tokens survive app restarts.
+
+- pairing attempts are limited to 5 per minute per source address
+- the pairing code is regenerated when the server starts
+- server sent events accept the token as `?token=` because
+  `EventSource` cannot set headers
+- `GET /api/v1/health` and `POST /api/v1/pair` are the only
+  unauthenticated routes
+- `GET /api/v1/auth/devices` lists paired devices and
+  `DELETE /api/v1/auth/revoke-all` revokes every one of them
 
 ## what it can do
 
@@ -29,16 +50,14 @@ from the browser you get
 
 ## limits and risks
 
-- no authentication today. anyone on your network who can reach the
-  port controls your player and can read your queue and playlists
-- it is not just a listener. it can change settings and navigate the
-  app
-- the ip filter keeps public addresses out but a hostile device on the
-  same wifi is inside that boundary
+- a paired browser can control playback, change the queue and change
+  some settings. revoke devices you no longer use from the qr popover
+- the server is still plain http on the lan, with no tls
+- the ip filter keeps public addresses out, but a hostile device on the
+  same wifi can still reach the pairing endpoint
 - so: do not enable it on public wifi. cafe, airport, hotel, do not.
   enable at home, disable after
 - it is off by default and the server process does not exist until you
   turn it on
 
-if you want this to become an authenticated feature it is on the
-[[roadmap]]. no date promised.
+see the [[api]] reference for endpoints and payloads.
