@@ -7,11 +7,26 @@ import { ApiClient } from './ApiClient';
 
 class ThemeRegistryApi extends ApiClient {
   constructor() {
-    // jsDelivr caches the master branch for ~12h at the edge, which delays
-    // theme updates; raw.githubusercontent revalidates in ~5 minutes.
-    super(
-      'https://raw.githubusercontent.com/sonariumapp/sonarium-themes/master',
-    );
+    // GitCafe is the primary forge; GitHub is the mirror and the fallback.
+    // raw.githubusercontent revalidates in ~5 minutes, unlike jsDelivr.
+    super([
+      {
+        name: 'git.cafe',
+        url: (path) => {
+          const url = new URL(
+            'https://git.cafe/api/repos/sonariumapp/sonarium-themes/raw',
+          );
+          url.searchParams.set('ref', 'master');
+          url.searchParams.set('path', path.replace(/^\/+/, ''));
+          return url.toString();
+        },
+      },
+      {
+        name: 'github',
+        url: (path) =>
+          `https://raw.githubusercontent.com/sonariumapp/sonarium-themes/master${path}`,
+      },
+    ]);
   }
 
   async getThemes() {
