@@ -141,3 +141,13 @@ jobs:
           files: sonarium-${{ steps.version.outputs.version }}.apk
           draft: true
           body_path: release-notes.md
+
+      - name: Upload APK to GitCafe draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GITCAFE_TOKEN: ${{ secrets.GITCAFE_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          APK_PATH: sonarium-${{ steps.version.outputs.version }}.apk
+          RELEASE_NOTES: release-notes.md
+        run: node scripts/upload-gitcafe-release.mjs

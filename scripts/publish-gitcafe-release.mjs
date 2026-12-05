@@ -1,0 +1,57 @@
+const OWNER = 'sonariumapp';
+const REPO = 'sonarium';
+const API = `https://git.cafe/api/repos/${OWNER}/${REPO}`;
+
+const token = process.env.GITCAFE_TOKEN;
+const tag = process.env.RELEASE_TAG;
+
+if (!token) {
+  console.log('GITCAFE_TOKEN is not set; skipping the GitCafe release publish.');
+  process.exit(0);
+}
+
+if (!tag) {
+  throw new Error('RELEASE_TAG is required.');
+}
+
+const request = async (method, path) => {
+  const response = await fetch(`${API}${path}`, {
+    method,
+    headers: {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+      'User-Agent': 'sonarium-release',
+    },
+    signal: AbortSignal.timeout(120000),
+  });
+  const text = await response.text();
+
+  if (!response.ok) {
+    const error = new Error(
+      `${method} ${path}: HTTP ${response.status} ${text.slice(0, 400)}`,
+    );
+    error.status = response.status;
+    throw error;
+  }
+
+  return text ? JSON.parse(text) : null;
+};
+
+let release;
+try {
+  release = await request('GET', `/releases/tags/${encodeURIComponent(tag)}`);
+} catch (error) {
+  if (error.status === 404) {
+    console.log(`no GitCafe release exists for ${tag}; nothing to publish.`);
+    process.exit(0);
+  }
+  throw error;
+}
+
+if (!release.draft) {
+  console.log(`GitCafe release ${tag} is already published.`);
+  process.exit(0);
+}
+
+await request('POST', `/releases/${release.id}/publish`);
+console.log(`published GitCafe release ${tag}.`);

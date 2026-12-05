@@ -1,0 +1,20 @@
+name: Publish GitCafe release
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Publish GitCafe release
+        env:
+          GITCAFE_TOKEN: ${{ secrets.GITCAFE_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: node scripts/publish-gitcafe-release.mjs
