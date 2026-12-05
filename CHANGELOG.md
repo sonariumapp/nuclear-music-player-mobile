@@ -2,6 +2,15 @@
 
 all notable changes to sonarium. format follows keep a changelog.
 
+## [1.0.0-beta.8.1] - 2026-12-05
+
+hotfix for registry and release sources.
+
+### changed
+
+- plugins and themes now load from GitCafe first, with GitHub as the fallback.
+- release builds are mirrored to GitCafe; publishing the GitHub release publishes the GitCafe release.
+
 ## [1.0.0-beta.8] - 2026-12-05
 
 theme and plugin reliability plus a real local library.

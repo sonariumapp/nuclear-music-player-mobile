@@ -1,6 +1,36 @@
 [
   {
     "date": "2026-12-05",
+    "description": "plugins and themes load from git.cafe first, with github as the fallback",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.8.1",
+        "color": "blue"
+      },
+      {
+        "label": "Plugins",
+        "color": "purple"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
+    "description": "release builds are mirrored to git.cafe and github, and publishing one publishes the other",
+    "type": "feature",
+    "tags": [
+      {
+        "label": "beta.8.1",
+        "color": "blue"
+      },
+      {
+        "label": "Releases",
+        "color": "gray"
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "description": "Jam pairs each browser with a QR code and a revocable device token; the API is versioned under /api/v1",
     "type": "feature",
     "tags": [
